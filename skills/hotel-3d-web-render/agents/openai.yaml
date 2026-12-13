@@ -1,0 +1,4 @@
+interface:
+  display_name: "酒店五机位实景图"
+  short_description: "核对酒店房间平面朝向，通过已登录的网页生成并保存五机位实景效果图"
+  default_prompt: "使用 $hotel-3d-web-render 核对酒店平面图，在我指定的已登录网页生成并下载五张 3000K 暖光无主灯效果图。"
