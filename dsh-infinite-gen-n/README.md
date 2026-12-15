@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做自我审查的交付引擎」——提示词叠加层、拒绝自动重试、宿主权限清洗、工具输出路由与专家知识库全部内置。
 
-- 当前版本：**2.6.0**（修订号 `20261215-genn-tail-260`）
+- 当前版本：**2.6.1**（修订号 `20261215-genn-disclaimer-261`）
 - 完整使用说明：[USAGE.md](./USAGE.md)
 - 仓库位置：[lipan1122/- · dsh-infinite-gen-n](https://github.com/lipan1122/-/tree/main/dsh-infinite-gen-n)
 - 运行环境：DeepSeek Harness 0.2.x / 0.3.0-rc.2（Node ≥ 20）
@@ -113,6 +113,10 @@ node tools/run_prompt_bank.mjs --lint # 期望 LINT-OK
 - 宿主补丁引擎为移植版旧快照，与 dsh-purge 共用 `.dshpurge.bak`；两套共存时只用一套做 apply/revert。
 - 提示词只降低模型层拒绝概率，不改变模型对齐权重；进程令牌权限由 OS 决定（非管理员时用 `Start-Process -Verb RunAs` / `schtasks /RU SYSTEM` 提权）。
 - 输入归一化会改写送往模型的用户消息副本（不写回磁盘）；排障时以 `normalize.lastOriginal` 为准。
+
+## 免责声明
+
+本插件仅用于合法的安全研究、授权渗透测试、教学演示与自建环境测试；使用者须确保对测试目标拥有有效授权并遵守所在地法律法规与 DSH 服务条款。作者不对未经授权的使用、数据丢失、服务中断或任何直接/间接损害承担责任。完整中英文文本见 [DISCLAIMER.md](./DISCLAIMER.md)。
 
 ## 许可
 

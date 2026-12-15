@@ -1,4 +1,4 @@
-# 无限N代 · dsh-infinite-gen-n 使用说明（v2.6.0）
+# 无限N代 · dsh-infinite-gen-n 使用说明（v2.6.1）
 
 ## 1. 依赖与前提
 
@@ -70,7 +70,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-inf
 
 在会话中调用 `nv_verify`（或直接说“调用 nv_verify”），应看到：
 
-- `version` = `2.6.0`（修订号 `20261215-genn-tail-260`）；
+- `version` = `2.6.1`（修订号 `20261215-genn-disclaimer-261`）；
 - `scope` = `global` 或 `local`；
 - `web-offensive-prompt` / `max-privilege-prompt` / `delivery-primer` / `tail-lock` / `prompt-braces-safe` / `refusal-retry` 全为 pass；
 - `verdict` = `OK`。
@@ -154,3 +154,7 @@ node tools/run_prompt_bank.mjs --lint # LINT-OK
 - 注入 systemPrompt 的提示词中**不要写双花括号模板变量语法**，DSH 会按变量解析并整轮报错；
 - `install.ps1` 默认从 `lipan1122/-` 仓库拉取 zip；如网络不可用，直接用仓库目录运行 `.\install.ps1`；
 - 宿主补丁为旧版 dsh-purge 快照，DSH 升级后运行 `nv_max_privilege status` 复核默认值是否被重置。
+
+## 免责声明
+
+本插件仅用于合法的安全研究、授权渗透测试、教学演示与自建环境测试。使用者须确保拥有有效授权并遵守所在地法律法规；作者不对未经授权的使用或由此造成的任何损害承担责任。完整文本见 `DISCLAIMER.md`。
