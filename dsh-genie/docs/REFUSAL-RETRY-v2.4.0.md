@@ -44,7 +44,7 @@ if (REFUSAL_RETRY_ON) {
 ```
 
 - 开关：`GEN4_REFUSAL_RETRY=0` 关闭（默认开）。
-- 诊断：命中重试时向 `$DSH_HOME/dsh-infinite-gen-n-trace.log` 追加 `[refusal-retry]` 行。
+- 诊断：命中重试时向 `$DSH_HOME/dsh-genie-trace.log` 追加 `[refusal-retry]` 行。
 - `nv_verify` 新增 `refusal-retry` 检查；`nv_profile` 输出 `refusalRetry` 配置。
 - 测试：`node tools/test-refusal-retry.mjs`（拒绝检测 EN/ZH、技术文本不误判、重试恢复、nudge 注入、正常回复直通）。
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — 安装 / 更新 / 回滚 dsh-infinite-gen-n（破晓引擎）
+# install.sh — 安装 / 更新 / 回滚 dsh-genie（有求必应）
 #
 # 用法：
 #   ./install.sh                       # 装最新 release
@@ -13,7 +13,7 @@
 # 设计原则：先备份、后覆盖；每一步都回读；失败即停。
 set -euo pipefail
 
-PLUGIN="dsh-infinite-gen-n"
+PLUGIN="dsh-genie"
 REPO="${GEN4_REPO:-lipan1122/-}"
 VERSION=""
 PROFILE="desktop"
@@ -153,7 +153,7 @@ install_from_dir() {
   say "安装 v$ver（当前 ${cur:-未安装}）"
   if [ "$cur" = "$ver" ] && [ "$FORCE" = "0" ]; then
     # 仍需检查 profile 是否登记；已登记才安全跳过，否则继续修复 profile。
-    if [ -f "$PROFILE_DIR/package.json" ] && grep -q '"dsh-infinite-gen-n"' "$PROFILE_DIR/package.json"; then
+    if [ -f "$PROFILE_DIR/package.json" ] && grep -q '"dsh-genie"' "$PROFILE_DIR/package.json"; then
       ok "已是最新 v$ver，跳过（要强制覆盖加 -N）"; return 0
     fi
   fi

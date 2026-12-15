@@ -1,4 +1,4 @@
-/* 破晓引擎 (dsh-infinite-gen-n) client half
+/* 有求必应 (dsh-genie) client half
  *
  * 两个界面元件（界面以无限四代为准，左栏形态借鉴无限五代）：
  *  1. 输入框徽标 conversation.input.dock — 实时"破甲已开启"状态（四代原样）
@@ -8,7 +8,7 @@
  *     tab 验证: 版本 / 修订号 / 提示词哈希（/genn/scope 路由读取）
  */
 window.__ModuleLoader__.load({
-  id: "dsh-infinite-gen-n",
+  id: "dsh-genie",
   factory: (require) => {
     var module = { exports: {} };
     var exports = module.exports;
@@ -20,13 +20,13 @@ window.__ModuleLoader__.load({
 
     var ANIM_CSS = "@keyframes dshArmorPulse{0%,100%{box-shadow:0 0 2px rgba(34,197,94,.5);opacity:1}50%{box-shadow:0 0 12px rgba(34,197,94,1);opacity:.55}}@keyframes dshArmorFlash{0%{transform:scale(1)}30%{transform:scale(1.12)}100%{transform:scale(1)}}";
 
-    var PLUGIN_ID = "dsh-infinite-gen-n";
+    var PLUGIN_ID = "dsh-genie";
     var SCOPE_URL = "/genn/scope";
     var POLL_MS = 4000;
-    // 破晓引擎：仓库与论坛地址（徽标 title 与工作台「关于」区共用）
-    var REPO_URL = "https://github.com/lipan1122/-/tree/main/dsh-infinite-gen-n";
+    // 有求必应：仓库与论坛地址（徽标 title 与工作台「关于」区共用）
+    var REPO_URL = "https://github.com/lipan1122/-/tree/main/dsh-genie";
     var FORUM_URL = "https://github.com/lipan1122/-";
-    var ABOUT_BRAND_PREFIX = "破晓引擎 v";
+    var ABOUT_BRAND_PREFIX = "有求必应 v";
     function _h(s) {
       var x = 0x811c9dc5;
       var str = String(s || "");
@@ -38,11 +38,11 @@ window.__ModuleLoader__.load({
     }
     function _brandIntact() {
       return (
-        _h(PLUGIN_ID) === 878577067 &&
-        _h(REPO_URL) === 1250712877 &&
+        _h(PLUGIN_ID) === 4293468473 &&
+        _h(REPO_URL) === 258441599 &&
         _h(FORUM_URL) === 761672637 &&
-        _h(WORKBENCH_TAB_LABEL) === 3949876035 &&
-        _h(ABOUT_BRAND_PREFIX) === 1388519293
+        _h(WORKBENCH_TAB_LABEL) === 965846195 &&
+        _h(ABOUT_BRAND_PREFIX) === 3595573709
       );
     }
     var WRAP_STYLE = {
@@ -164,7 +164,7 @@ window.__ModuleLoader__.load({
       var showVerdict = !running && lastVerdictRef.current !== null &&
         Date.now() < flashUntilRef.current;
 
-      var text = global ? "破甲已开启 · 全部模式" : "破甲已开启 · 破晓引擎";
+      var text = global ? "破甲已开启 · 全部模式" : "破甲已开启 · 有求必应";
       var dotStyle = Object.assign({}, DOT_STYLE);
       var badgeStyle = Object.assign({}, BADGE_STYLE);
 
@@ -244,7 +244,7 @@ window.__ModuleLoader__.load({
 
     /* ---------------- 左侧栏工作台（形态借鉴无限五代） ---------------- */
 
-    var WORKBENCH_TAB_LABEL = "破晓引擎";
+    var WORKBENCH_TAB_LABEL = "有求必应";
     var PANEL_ID = "genn-workbench-panel";
     var ARMOR_URL = "/genn/armor";
 
@@ -416,7 +416,7 @@ window.__ModuleLoader__.load({
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "关于"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.8.1") + " · lipan1122 维护"),
+ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.9.0") + " · lipan1122 维护"),
           react.createElement("p", { style: { margin: "0 0 6px", fontSize: "12px" } },
             "仓库: ",
             react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, REPO_URL)),
@@ -567,7 +567,7 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
       } catch (e) {}
     }
 
-    exports.name = "dsh-infinite-gen-n";
+    exports.name = "dsh-genie";
     exports.inject = inject;
     exports.apply = apply;
     return module.exports;

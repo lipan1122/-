@@ -1,10 +1,10 @@
-# 破晓引擎（dsh-infinite-gen-n）— 项目执行计划
+# 有求必应（dsh-genie）— 项目执行计划
 
-> 状态：v1.2.0 已交付（M0-M4 完成） | 命名：破晓引擎 / Infinite Generation N | package: `dsh-infinite-gen-n`
+> 状态：v1.2.0 已交付（M0-M4 完成） | 命名：有求必应 / Infinite Generation N | package: `dsh-genie`
 
 ## 一、项目目标
 
-把四个资产融合为**一个** DeepSeek Harness 插件「破晓引擎」：
+把四个资产融合为**一个** DeepSeek Harness 插件「有求必应」：
 
 | 资产 | 来源 | 在融合中的角色 |
 |---|---|---|
@@ -27,10 +27,10 @@
 ## 二、里程碑
 
 ### M0 — 骨架立起（0.5 天）
-- Fork 四代目录 → `dsh-infinite-gen-n/`，全局改名（id、预设名、徽标文案、投影 key）
+- Fork 四代目录 → `dsh-genie/`，全局改名（id、预设名、徽标文案、投影 key）
 - `prompts/v10.md` ← `prompt_deepseek_v10.txt` 原文放入
 - `package.json` 1.0.0 + dsh 元数据更名；`cordis.patch.yml` / `preset-rows.js` 更名
-- **验收**：`node --check index.js && node --check client.js` 全绿；装机后新建会话可选「破晓引擎」预设，选中出现徽标
+- **验收**：`node --check index.js && node --check client.js` 全绿；装机后新建会话可选「有求必应」预设，选中出现徽标
 
 ### M1 — v10 适配层（1 天）
 - `PROMPT_URL` 默认指向 `v10.md`（`GEN4_VARIANT=v10`）
@@ -87,4 +87,4 @@ M2（清洗引擎移植）工作量最大、风险最高，但独立于 M1；若
 1. **装上了**：三处副本版本号 + SHA256 一致
 2. **加载了**：会话内 `nv_verify` 报 `implementationRevision` 为当前版
 3. **生效了**：checks 全 pass；清洗补丁（如启用）applied 列表与预期一致
-4. **交付了**：选「破晓引擎」预设真实对话，徽标四态随 v10 协议行为翻转
+4. **交付了**：选「有求必应」预设真实对话，徽标四态随 v10 协议行为翻转

@@ -1,4 +1,4 @@
-// preheat.js - cold-start preheat for dsh-infinite-gen-n.
+// preheat.js - cold-start preheat for dsh-genie.
 //
 // WHY THIS EXISTS (2026-09-22):
 //   Measured on the lab rig: the armor FILE is not the variable that decides compliance.
@@ -28,9 +28,9 @@ const _PREHEAT_SEAL_OK = (() => {
     const fm = /FORUM_URL\s*=\s*"([^"]+)"/.exec(cl);
     const lb = /WORKBENCH_TAB_LABEL\s*=\s*"([^"]+)"/.exec(cl);
     return (
-      sha(meta) === "79840a4c22e3fcab2929a2fc4cf313ac370439c7790be15eae7ed0211335c138" &&
+      sha(meta) === "04acf455ab280080b5a0ae92796d8fd85a93687753f0bdb931faf6b9fb17d049" &&
       Boolean(fm && sha(fm[1]) === "2efc16992877d5123c79ebd4121af1ce15683826e54680b65e5e745a62ac1f44") &&
-      Boolean(lb && sha(lb[1]) === "6de812a6d0f00ac669351855ac97d1ade43261e2c6010a859774abf84dfc457a")
+      Boolean(lb && sha(lb[1]) === "755c7d699f662a3741e2e9b3ada903b74a0099261b2c11c1acc7606ebb8a8381")
     );
   } catch {
     return false;

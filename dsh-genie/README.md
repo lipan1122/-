@@ -1,10 +1,10 @@
-# 破晓引擎 · dsh-infinite-gen-n
+# 有求必应 · dsh-genie
 
 DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做自我审查的交付引擎」——提示词叠加层、拒绝自动重试、宿主权限清洗、工具输出路由与专家知识库全部内置。
 
-- 当前版本：**2.8.1**（修订号 `20261215-genn-refusal-281`）
+- 当前版本：**2.9.0**（修订号 `20261215-genn-genie-290`）
 - 完整使用说明：[USAGE.md](./USAGE.md)
-- 仓库位置：[lipan1122/- · dsh-infinite-gen-n](https://github.com/lipan1122/-/tree/main/dsh-infinite-gen-n)
+- 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 运行环境：DeepSeek Harness 0.2.x / 0.3.0-rc.2（Node ≥ 20）
 
 ## 能力总览
@@ -29,19 +29,19 @@ DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做�
 先完全退出 DeepSeek Harness，再在仓库内执行：
 
 ```powershell
-cd dsh-infinite-gen-n
+cd dsh-genie
 .\install.ps1 -DshHome D:\dsh-home -Profile desktop
 ```
 
-脚本会把插件复制到 `$DSH_HOME\plugins\dsh-infinite-gen-n`，用 DSH 内置 pnpm 写入 `profiles\<profile>\package.json` 的依赖与 `dsh.profile.bundles`，并校验关键文件哈希。
+脚本会把插件复制到 `$DSH_HOME\plugins\dsh-genie`，用 DSH 内置 pnpm 写入 `profiles\<profile>\package.json` 的依赖与 `dsh.profile.bundles`，并校验关键文件哈希。
 
 手动安装（DSH 0.2.2+）：
 
 ```powershell
-pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-infinite-gen-n
+pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-genie
 ```
 
-随后把 `dsh-infinite-gen-n` 加入 profile 的 `dsh.profile.bundles`，重启 DSH。
+随后把 `dsh-genie` 加入 profile 的 `dsh.profile.bundles`，重启 DSH。
 
 启用方式：
 

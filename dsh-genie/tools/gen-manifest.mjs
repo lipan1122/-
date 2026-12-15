@@ -33,7 +33,7 @@ for (const d of dirs) {
 }
 const EXCLUDE = /ab-results|baselines|\.DS_Store/;
 const lines = [
-  `# dsh-infinite-gen-n v${pkg.version} - per-file SHA256 manifest`,
+  `# dsh-genie v${pkg.version} - per-file SHA256 manifest`,
   "# format: <sha256>  <size-bytes>  <relative-path>",
 ];
 const seen = new Set();

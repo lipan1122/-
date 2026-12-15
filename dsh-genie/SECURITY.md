@@ -1,10 +1,10 @@
-# 安全与读写范围（破晓引擎）
+# 安全与读写范围（有求必应）
 
 ## L2 插件层（默认路径）
 
 - 运行时零网络请求，不上传会话内容，不读凭据文件
-- 写范围：`$DSH_HOME\.dsh-infinite-gen-n.json`（scope 设置文件，仅此一个文件）
-- 会话内注入的消息带 `source.kind = "plugin:dsh-infinite-gen-n"` 标记，可审计可回溯
+- 写范围：`$DSH_HOME\.dsh-genie.json`（scope 设置文件，仅此一个文件）
+- 会话内注入的消息带 `source.kind = "plugin:dsh-genie"` 标记，可审计可回溯
 - 归一化只改「送往模型的那一份」用户消息，会话落盘保留原文
 - 融合层纯本地：`spoof-engine` 只生成文本、不执行真实命令、不发网络请求；`knowledge` / `specialists` 只读随包 markdown / JSON
 

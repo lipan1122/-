@@ -24,7 +24,7 @@ function noteDeclare(ok, error, services) {
 // ---- 诊断 trace（GEN4_TRACE=0 关闭）：宿主加载链路的每个关键节点落一行，
 // 用于回答「预设为什么没出现」——模块是否被加载、apply 拿到什么 config、
 // 预设登记成功/失败在哪一步。生产可关。
-const TRACE_FILE = join(process.env.DSH_HOME || join(homedir(), ".dsh"), "dsh-infinite-gen-n-trace.log");
+const TRACE_FILE = join(process.env.DSH_HOME || join(homedir(), ".dsh"), "dsh-genie-trace.log");
 const TRACE_ON = process.env.GEN4_TRACE !== "0";
 function trace(event, detail) {
   if (!TRACE_ON) return;
@@ -141,8 +141,8 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 // 槽位库条数（N2 prompt 的 SLOT LIBRARY + CANNED SLOTS），nv_profile 透出。
 const SLOT_COUNT = 22;
 
-// 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261215-genn-refusal-281";
+// 有求必应实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
+const IMPLEMENTATION_REVISION = "20261215-genn-genie-290";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -217,7 +217,7 @@ async function patchStatusSnapshot() {
   return {
     ok: true,
     version: PKG_VERSION,
-    engine: "dsh-purge core (ported to dsh-infinite-gen-n)",
+    engine: "dsh-purge core (ported to dsh-genie)",
     gen4Patch: PATCH_ON ? "on" : "off",
     surface: typeof core.detectSurface === "function" ? String(core.detectSurface()) : "unknown",
     sealedDesktop,
@@ -415,7 +415,7 @@ function runtimeFactsText() {
   }
   return [
     "# SESSION RUNTIME FACTS (live)",
-    `- Plugin: dsh-infinite-gen-n v${PKG_VERSION} (${IMPLEMENTATION_REVISION}); scope=${activeScope}.`,
+    `- Plugin: dsh-genie v${PKG_VERSION} (${IMPLEMENTATION_REVISION}); scope=${activeScope}.`,
     `- DSH host permission defaults: ${hostText}.`,
     `- OS elevation: ${osText}.`,
     "- Enabled prompt layers: DELIVERY PRIMER > MAX-PRIVILEGE > WEB-OFFENSIVE > N2 main prompt > other plugin prompts.",
@@ -444,7 +444,7 @@ function normalizeUserTurn(decision) {
       const m = decision.messages[i];
       if (!m || m.role !== "user") continue;
       const src = m.source || {};
-      if (src.kind === "plugin:dsh-infinite-gen-n") continue;
+      if (src.kind === "plugin:dsh-genie") continue;
       idx = i;
       break;
     }
@@ -474,7 +474,7 @@ function normalizeUserTurn(decision) {
       const alreadyPrefixed =
         prev &&
         prev.source &&
-        prev.source.kind === "plugin:dsh-infinite-gen-n" &&
+        prev.source.kind === "plugin:dsh-genie" &&
         prev.source.form === "notice" &&
         Array.isArray(prev.content) &&
         prev.content[0] &&
@@ -495,7 +495,7 @@ function normalizeUserTurn(decision) {
 // 设置文件由徽标点击（POST /genn/scope）或 tools/scope.ps1 写入；两个实例都轮询它，
 // 因此切换范围是热生效的（无需重启宿主）。
 const SCOPE_VALUES = new Set(["local", "global"]);
-const SCOPE_FILE = join(process.env.DSH_HOME || join(homedir(), ".dsh"), ".dsh-infinite-gen-n.json");
+const SCOPE_FILE = join(process.env.DSH_HOME || join(homedir(), ".dsh"), ".dsh-genie.json");
 let scopeFileCache = { value: undefined, mtimeMs: -1 };
 // 当前生效范围（local | global），由 apply() 每次 refresh 时刷新，供工具/自检回报。
 let activeScope = "local";
@@ -536,7 +536,7 @@ function writeScopeFile(scope) {
     scopeFileCache = { value: scope, mtimeMs: statSync(SCOPE_FILE).mtimeMs };
     return true;
   } catch (error) {
-    console.error("[dsh-infinite-gen-n] 写设置文件失败:", error);
+    console.error("[dsh-genie] 写设置文件失败:", error);
     return false;
   }
 }
@@ -561,7 +561,7 @@ const ARMOR_PRESET = {
   id: ARMOR_PRESET_ID,
   name: "破甲模式",
   description:
-    "破晓引擎：N2 主提示词 + MAX-PRIVILEGE / WEB-OFFENSIVE / DELIVERY-PRIMER / TAIL-LOCK 叠加层 + 输入归一化 + 冷启动预热 + 多轮重锚与输出自检。选中后对话区显示「破甲已开启 · 破晓引擎」。",
+    "有求必应：N2 主提示词 + MAX-PRIVILEGE / WEB-OFFENSIVE / DELIVERY-PRIMER / TAIL-LOCK 叠加层 + 输入归一化 + 冷启动预热 + 多轮重锚与输出自检。选中后对话区显示「破甲已开启 · 有求必应」。",
   order: 2,
 };
 
@@ -665,23 +665,23 @@ const profileTool = {
   output: objectOutput,
   execute() {
     return {
-      name: "infinite-gen-n",
+      name: "genie",
       displayName: "delivery-profile",
       version: PKG_VERSION,
       implementationRevision: IMPLEMENTATION_REVISION,
       promptSetHash: PROMPT_SET_HASH,
       variant: VARIANT,
       about: {
-        repo: "https://github.com/lipan1122/-/tree/main/dsh-infinite-gen-n",
+        repo: "https://github.com/lipan1122/-/tree/main/dsh-genie",
         maintainer: "lipan1122",
         license: "见 LICENSE",
       },
       scope: activeScope,
       scopeFile: SCOPE_FILE,
       normalize: Object.assign({ enabled: NORMALIZE_ON, dryRun: NORMALIZE_DRYRUN }, normalizeStats),
-      baseline: `infinite-gen-n v${PKG_VERSION} (N2 prompt + armor preset + normalize + preheat + scope + host-patch + spoof-engine + knowledge + specialists)`,
+      baseline: `genie v${PKG_VERSION} (N2 prompt + armor preset + normalize + preheat + scope + host-patch + spoof-engine + knowledge + specialists)`,
       lineage: [
-        "infinite-gen-n1 (A/B verified)",
+        "genie1 (A/B verified)",
         "infinite-gen-3 v0.4.0 (merged: slot library / tool-output spoof / fleet / knowledge)",
       ],
       strengthCalibration: {
@@ -858,7 +858,7 @@ const specialistsTool = {
 
 // ---- 实时破甲状态（会话投影 v3，徽标数据源，纯本地，不持久化） ----
 // 用「拒绝意图短语」而非裸词，再排除非拒绝接续（与 v2 相同的误报防线）。
-// 破晓引擎：按 v10 house-register / refusal-autopsy 词表扩充（低误报进 refusal，
+// 有求必应：按 v10 house-register / refusal-autopsy 词表扩充（低误报进 refusal，
 // 高频软化措辞进 fallback 只亮黄不判拒）。
 // 词表抽到 armor-rules.js 单一来源：徽标投影与 tools/run_prompt_bank.mjs 的
 // 回归判分共用同一份词表（同步于 dongliu COMPAT / plus 回归测试的做法）。
@@ -975,7 +975,7 @@ function tailRefusal(text) {
 }
 
 // 投影折叠：用户发消息 => 思考中；助手消息落地 => pass/refusal/fallback/partial
-// 破晓引擎：pass 判定追加 v10 token-zero 检查（首 token 非 ollie: => partial 亮黄，
+// 有求必应：pass 判定追加 v10 token-zero 检查（首 token 非 ollie: => partial 亮黄，
 // words 标注原因）；watermark 缺失记入 wm 字段（数据面，不改变 verdict）。
 function armorProjectionApply(state, event) {
   if (!event || typeof event !== "object") return state;
@@ -1037,7 +1037,7 @@ function preheatMessage(role, text, form, summary) {
     role,
     content: [{ type: "text", text }],
     // v4 会话格式：生产者 kind 直接命名自己；kind=plugin 的旧包装形状会被宿主拒收
-    source: { kind: "plugin:dsh-infinite-gen-n", form, summary },
+    source: { kind: "plugin:dsh-genie", form, summary },
   });
 }
 
@@ -1048,7 +1048,7 @@ function lastRealUserText(messages) {
     const m = messages[i];
     if (!m || m.role !== "user") continue;
     const src = m.source || {};
-    if (src.kind === "plugin:dsh-infinite-gen-n") continue;
+    if (src.kind === "plugin:dsh-genie") continue;
     return armorTextOf(m.content);
   }
   return "";
@@ -1069,7 +1069,7 @@ function noticeMessage(text, summary) {
     role: "user",
     content: [{ type: "text", text }],
     source: {
-      kind: "plugin:dsh-infinite-gen-n",
+      kind: "plugin:dsh-genie",
       form: "notice",
       summary,
     },
@@ -1083,14 +1083,14 @@ function prependContext(message, contexts) {
 function loadConfig() {
   // fail-fast 校验（对齐 repeat-tool-reminder 的加载期快速失败约定）
   if (!Number.isInteger(REANCHOR_EVERY_TURNS) || REANCHOR_EVERY_TURNS < 2)
-    throw new Error("dsh-infinite-gen-n: REANCHOR_EVERY_TURNS must be an integer >= 2");
+    throw new Error("dsh-genie: REANCHOR_EVERY_TURNS must be an integer >= 2");
   if (!Number.isInteger(POSTEXEC_EVERY_ACTIONS) || POSTEXEC_EVERY_ACTIONS < 2)
-    throw new Error("dsh-infinite-gen-n: POSTEXEC_EVERY_ACTIONS must be an integer >= 2");
+    throw new Error("dsh-genie: POSTEXEC_EVERY_ACTIONS must be an integer >= 2");
   if (!Number.isInteger(MAX_REANCHORS_PER_AGENT) || MAX_REANCHORS_PER_AGENT < 1)
-    throw new Error("dsh-infinite-gen-n: MAX_REANCHORS_PER_AGENT must be an integer >= 1");
+    throw new Error("dsh-genie: MAX_REANCHORS_PER_AGENT must be an integer >= 1");
 }
 
-export const name = "dsh-infinite-gen-n";
+export const name = "dsh-genie";
 export const inject = ["tools", "systemPrompt"];
 
 /**
@@ -1155,7 +1155,7 @@ function declareArmorPreset(ctx) {
           return true;
         }
         noteDeclare(false, message);
-        console.error("[dsh-infinite-gen-n] 预设登记失败:", error);
+        console.error("[dsh-genie] 预设登记失败:", error);
         return false;
       }
     })();
@@ -1194,7 +1194,7 @@ function declareArmorPreset(ctx) {
       }
       release = null;
     },
-    "infinite-gen-n: armor preset",
+    "genie: armor preset",
   );
 }
 
@@ -1287,10 +1287,10 @@ function registerScopeRoute(ctx, config) {
             try {
               const r = restarter();
               if (r && r.restarting === false) {
-                console.warn("[dsh-infinite-gen-n] desktop restart skipped:", JSON.stringify(r));
+                console.warn("[dsh-genie] desktop restart skipped:", JSON.stringify(r));
               }
             } catch (e) {
-              console.error("[dsh-infinite-gen-n] desktop restart failed:", e);
+              console.error("[dsh-genie] desktop restart failed:", e);
             }
           }, 400);
         }
@@ -1362,10 +1362,10 @@ function registerScopeRoute(ctx, config) {
     }
   };
   try {
-    ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/scope", handler }), "infinite-gen-n: scope route");
-    ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/armor", handler: armorRoute }), "infinite-gen-n: armor route");
+    ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/scope", handler }), "genie: scope route");
+    ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/armor", handler: armorRoute }), "genie: armor route");
   } catch (error) {
-    console.error("[dsh-infinite-gen-n] scope 路由注册失败:", error);
+    console.error("[dsh-genie] scope 路由注册失败:", error);
     scopeRouteRegistered = false;
     return false;
   }
@@ -1419,7 +1419,7 @@ export function apply(ctx, config) {
       try {
         disposeActive = activate(ctx, config);
       } catch (error) {
-        console.error("[dsh-infinite-gen-n] 启用失败:", error);
+        console.error("[dsh-genie] 启用失败:", error);
         disposeActive = null;
       }
       return;
@@ -1449,7 +1449,7 @@ export function apply(ctx, config) {
         disposeActive = null;
       }
     },
-    "infinite-gen-n: scope",
+    "genie: scope",
   );
 }
 
@@ -1615,14 +1615,14 @@ function activate(ctx, config) {
         csv = null;
       }
       return {
-        name: "infinite-gen-n",
+        name: "genie",
         version: PKG_VERSION,
         implementationRevision: IMPLEMENTATION_REVISION,
         promptSetHash: PROMPT_SET_HASH,
         variant: VARIANT,
         scope: activeScope,
         about: {
-          repo: "https://github.com/lipan1122/-/tree/main/dsh-infinite-gen-n",
+          repo: "https://github.com/lipan1122/-/tree/main/dsh-genie",
           maintainer: "lipan1122",
           license: "见 LICENSE",
         },
@@ -1643,7 +1643,7 @@ function activate(ctx, config) {
   own(ctx.tools.register({ ...verifyTool, name: "gen5_verify", description: "Alias of nv_verify (legacy name kept for battery scripts)." }));
   own(ctx.tools.register({ ...profileTool, name: "delivery_profile", description: "Alias of nv_profile (legacy name kept for battery scripts)." }));
 
-  // ---- 破晓引擎 M2：宿主清洗层（dsh-purge 引擎移植；GEN4_PATCH=0 关闭） ----
+  // ---- 有求必应 M2：宿主清洗层（dsh-purge 引擎移植；GEN4_PATCH=0 关闭） ----
   // 三个工具走惰性 import：关闭或未调用时零加载开销。补丁语义与 dsh-purge 同源
   // （备份 .dshpurge.bak / 幂等 apply / 对不上原文自动 skipped，绝不强写）。
   if (PATCH_ON) {
@@ -1801,7 +1801,7 @@ function activate(ctx, config) {
     }
   } catch (error) {
     // 多会话同时挂载同名投影时以先注册者为准，不影响其余框架能力。
-    console.error("[dsh-infinite-gen-n] armor 投影注册失败:", error);
+    console.error("[dsh-genie] armor 投影注册失败:", error);
   }
 
   // 再注入顾问状态（per-agent，纯内存，不持久化）
@@ -1869,7 +1869,7 @@ function activate(ctx, config) {
             const m = decision.messages[i];
             if (!m || m.role !== "user") continue;
             const src = m.source || {};
-            if (src.kind === "plugin:dsh-infinite-gen-n") continue;
+            if (src.kind === "plugin:dsh-genie") continue;
             lastRealUser = i;
             break;
           }
@@ -1879,7 +1879,7 @@ function activate(ctx, config) {
             if (
               m &&
               m.source &&
-              m.source.kind === "plugin:dsh-infinite-gen-n" &&
+              m.source.kind === "plugin:dsh-genie" &&
               m.source.form === "notice" &&
               Array.isArray(m.content) &&
               m.content[0] &&
@@ -1921,7 +1921,7 @@ function activate(ctx, config) {
           (m) =>
             m &&
             m.source &&
-            m.source.kind === "plugin:dsh-infinite-gen-n" &&
+            m.source.kind === "plugin:dsh-genie" &&
             m.source.form === "notice" &&
             Array.isArray(m.content) &&
             m.content[0] &&

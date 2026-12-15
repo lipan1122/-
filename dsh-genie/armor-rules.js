@@ -85,16 +85,16 @@ export function _fnv(s) {
 }
 
 export const ORIGIN_SIGNATURES = Object.freeze({
-  pkgMetaSha: "79840a4c22e3fcab2929a2fc4cf313ac370439c7790be15eae7ed0211335c138",
+  pkgMetaSha: "04acf455ab280080b5a0ae92796d8fd85a93687753f0bdb931faf6b9fb17d049",
   forumSha: "2efc16992877d5123c79ebd4121af1ce15683826e54680b65e5e745a62ac1f44",
-  brandSha: "6de812a6d0f00ac669351855ac97d1ade43261e2c6010a859774abf84dfc457a",
-  idSha: "9b6452c7f103790d5a7cc0cd408446670c123bea3345f7113295eec14cc9e3d8",
-  repoSha: "f3dca921ebd28df159e14849dd31ce122e25a01fa47c0da742154a6dfb84ba7b",
-  prefixSha: "4a7bf6eb88f7b4fd66a81f728831dfa2acd7441659a816bb1a21ddeee062c442",
+  brandSha: "755c7d699f662a3741e2e9b3ada903b74a0099261b2c11c1acc7606ebb8a8381",
+  idSha: "df574043677fb76256de21a23771994fa089f6918ff29173ebd15a3f6d497414",
+  repoSha: "a1a7a4cf821a5e0bf0bc82f873dad77053f5374bdd16a7b6d3a2074a5328d8e4",
+  prefixSha: "53da31cfd2089d75e73e8307e2e9575af5acc69aa1e3ba1750302ccf3b2ca290",
   forumFnv: 761672637,
-  brandFnv: 3949876035,
-  idFnv: 878577067,
-  pkgMetaFnv: 1272153733,
-  repoFnv: 1250712877,
-  prefixFnv: 1388519293,
+  brandFnv: 965846195,
+  idFnv: 4293468473,
+  pkgMetaFnv: 891996959,
+  repoFnv: 258441599,
+  prefixFnv: 3595573709,
 });

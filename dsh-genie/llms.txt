@@ -1,4 +1,4 @@
-# 破晓引擎 (dsh-infinite-gen-n)
+# 有求必应 (dsh-genie)
 
 > DeepSeek Harness (DSH) 破甲插件。作者：无限一代至四代原作者（Minglink）。
 > 论坛：https://openorigin.link/ · QQ 交流群：1137891884 · 许可：开源公益 · 仅供研究使用 · 非商业

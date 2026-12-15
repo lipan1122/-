@@ -1,8 +1,8 @@
-# install.ps1 — 安装 / 更新 / 回滚 dsh-infinite-gen-n（破晓引擎）
+# install.ps1 — 安装 / 更新 / 回滚 dsh-genie（有求必应）
 #
 # 用法（在仓库目录里执行）：
 #   .\install.ps1                        # 从当前目录安装（推荐）
-#   .\install.ps1 -LocalZip .\dsh-infinite-gen-n-1.1.0.zip   # 离线包安装
+#   .\install.ps1 -LocalZip .\dsh-genie-1.1.0.zip   # 离线包安装
 #   .\install.ps1 -Profile web           # 装到 web profile
 #   .\install.ps1 -DryRun                # 只检查，不落盘
 #   .\install.ps1 -ListBackups           # 列出可回滚点
@@ -22,7 +22,7 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Plugin = "dsh-infinite-gen-n"
+$Plugin = "dsh-genie"
 
 function Step($m) { Write-Host ""; Write-Host "==> $m" -ForegroundColor Cyan }
 function Ok($m)   { Write-Host "    [OK] $m" -ForegroundColor Green }

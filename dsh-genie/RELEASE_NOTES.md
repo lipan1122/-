@@ -1,3 +1,14 @@
+# 有求必应（dsh-genie）v2.9.0 发布说明
+
+**正式改名：破晓引擎 / dsh-infinite-gen-n → 有求必应 / dsh-genie**
+- 显示品牌：`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX` 统一为「有求必应 / 有求必应 v」；
+- 包名 / 插件 id / 目录 / 入口名：`dsh-infinite-gen-n` → `dsh-genie`；`cordis.patch.yml` 的节点 id `genie`，`export const name = "dsh-genie"`；
+- 仓库子目录：`dsh-infinite-gen-n/` → `dsh-genie/`（`dsh.repo`、README/USAGE 链接、安装脚本、profile 依赖名同步）；
+- 身份封条全部重算：`ORIGIN_SIGNATURES` 的 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv、idSha/Fnv、repoSha/Fnv 与 client.js `_h` 常量、spoof-engine/preheat/preset-rows 哈希铆钉；
+- 版本 `2.9.0`（修订号 `20261215-genn-genie-290`）。
+
+---
+
 # 破晓引擎 v2.8.0 发布说明
 
 **改名：显示名 全权交付 → 破晓引擎**：品牌串（`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX`）统一改为「破晓引擎 / 破晓引擎 v」；`ORIGIN_SIGNATURES` 的 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv 与 client.js `_h` 常量、spoof-engine/preheat/preset-rows 哈希铆钉全部重算；README、USAGE、SECURITY、PLAN、llms.txt、specialists 提示词同步。技术包名/目录 `dsh-infinite-gen-n` 保持不变。版本 `2.8.0`（修订号 `20261215-genn-rename-280`）。

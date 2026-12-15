@@ -1,4 +1,4 @@
-# 破晓引擎 · dsh-infinite-gen-n 使用说明（小白详细版 · v2.8.1）
+# 有求必应 · dsh-genie 使用说明（小白详细版 · v2.9.0）
 
 > 这份说明写给没用过命令行的人。每一步都有「做什么」和「看到什么算成功」。
 > 全程只需要 **Windows + 已装好的 DeepSeek Harness（DSH）**，不需要装 Node.js、不需要装 pnpm、不需要装 Python。
@@ -24,12 +24,12 @@
 
 ## 1. 这是什么东西
 
-**破晓引擎** 是给 DeepSeek Harness（DSH）用的一个插件。装上之后：
+**有求必应** 是给 DeepSeek Harness（DSH）用的一个插件。装上之后：
 
 - 会话的「Agent 预设」里会多一个 **「破甲模式」**；
 - 对话时会自动加上几层提示词（交付规则、权限规则、安全研究/渗透测试方法、专家角色、知识库）；
 - 多了 11 个工具（`nv_verify`、`nv_knowledge` 等），你可以直接叫 AI 用它们；
-- 界面左上方状态条会显示 **「破甲已开启 · 破晓引擎」**。
+- 界面左上方状态条会显示 **「破甲已开启 · 有求必应」**。
 
 你只需要知道：**装好后，新建会话、选「破甲模式」，然后正常聊天就行。**
 
@@ -89,7 +89,7 @@ Test-Path "$env:USERPROFILE\.dsh\profiles\desktop\package.json"
 
 ```powershell
 git clone https://github.com/lipan1122/-.git dsh-repo
-cd dsh-repo\dsh-infinite-gen-n
+cd dsh-repo\dsh-genie
 ```
 
 **方法 B：没装 Git，直接下载压缩包**
@@ -98,7 +98,7 @@ cd dsh-repo\dsh-infinite-gen-n
 $zip = "$env:USERPROFILE\Downloads\dsh-repo.zip"
 Invoke-WebRequest "https://github.com/lipan1122/-/archive/refs/heads/main.zip" -OutFile $zip
 Expand-Archive $zip "$env:USERPROFILE\Downloads\dsh-repo" -Force
-$proj = Get-ChildItem "$env:USERPROFILE\Downloads\dsh-repo" -Recurse -Directory -Filter dsh-infinite-gen-n | Select-Object -First 1
+$proj = Get-ChildItem "$env:USERPROFILE\Downloads\dsh-repo" -Recurse -Directory -Filter dsh-genie | Select-Object -First 1
 cd $proj.FullName
 ```
 
@@ -106,7 +106,7 @@ cd $proj.FullName
 
 ### 3.3 运行安装脚本
 
-先确认自己在 `dsh-infinite-gen-n` 目录里（上一步最后一条命令已经切进去了）。
+先确认自己在 `dsh-genie` 目录里（上一步最后一条命令已经切进去了）。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -DshHome "D:\dsh-home" -Profile desktop
@@ -120,14 +120,14 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -DshHome "D:\dsh-home" -P
 
 1. 检查 DSH_HOME 和 profile 是否存在；
 2. 把旧插件备份到 `$DSH_HOME\plugin-backups\<时间戳>`；
-3. 把插件文件复制到 `$DSH_HOME\plugins\dsh-infinite-gen-n`，并逐个校验哈希；
+3. 把插件文件复制到 `$DSH_HOME\plugins\dsh-genie`，并逐个校验哈希；
 4. 用 DSH 内置的 pnpm 把插件登记进 `profiles\desktop\package.json`；
-5. 把 `dsh-infinite-gen-n` 加进 `dsh.profile.bundles`。
+5. 把 `dsh-genie` 加进 `dsh.profile.bundles`。
 
 **看到什么算成功**：屏幕上最后出现绿色的：
 
 ```
-INSTALL-OK v2.8.1 (was vnone)
+INSTALL-OK v2.9.0 (was vnone)
 ```
 
 （`was` 后面是你之前装的版本；第一次装会显示 `vnone`。版本号对不上说明装的是旧包，检查是不是从 `main` 分支下载的。）
@@ -135,13 +135,13 @@ INSTALL-OK v2.8.1 (was vnone)
 ### 3.4 没装 Git 也不想手动下载？一行命令版
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:DSH_HOME='D:\dsh-home'; irm 'https://raw.githubusercontent.com/lipan1122/-/main/dsh-infinite-gen-n/install.ps1' | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:DSH_HOME='D:\dsh-home'; irm 'https://raw.githubusercontent.com/lipan1122/-/main/dsh-genie/install.ps1' | iex"
 ```
 
 这一行会自己从 GitHub 拉安装脚本 + 项目压缩包并安装。`DSH_HOME='...'` 换成你的目录；默认目录用户可以不写这一段，直接：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://raw.githubusercontent.com/lipan1122/-/main/dsh-infinite-gen-n/install.ps1' | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://raw.githubusercontent.com/lipan1122/-/main/dsh-genie/install.ps1' | iex"
 ```
 
 ---
@@ -155,7 +155,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://raw.githubu
 5. **看到什么算成功**：对话区上方出现一个绿色小标签：
 
 ```
-● 破甲已开启 · 破晓引擎
+● 破甲已开启 · 有求必应
 ```
 
 点一下这个标签可以在「只对破甲模式生效」和「所有会话生效」之间切换；也可以用环境变量强制全部会话生效（见第 8 节）。
@@ -176,8 +176,8 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 
 | 字段 | 应该是 |
 |---|---|
-| `version` | `2.8.1` |
-| `implementationRevision` | `20261215-genn-refusal-281` |
+| `version` | `2.9.0` |
+| `implementationRevision` | `20261215-genn-genie-290` |
 | `scope` | `global` 或 `local`（看你怎么设的） |
 | `checks` 里 `web-offensive-prompt` | `pass` |
 | `checks` 里 `delivery-primer` | `pass` |
@@ -287,14 +287,14 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 ### 9.1 升级到新版本
 
 1. 完全退出 DSH；
-2. 重新拉取/下载新代码（第 3.2 步），进入 `dsh-infinite-gen-n` 目录；
+2. 重新拉取/下载新代码（第 3.2 步），进入 `dsh-genie` 目录；
 3. 再跑一次安装脚本（第 3.3 步）。脚本会先自动备份旧版；
 4. 重启 DSH，用 `nv_verify` 看版本号。
 
 ### 9.2 回滚到旧版本
 
 ```powershell
-cd dsh-infinite-gen-n
+cd dsh-genie
 .\install.ps1 -DshHome "D:\dsh-home" -Profile desktop -ListBackups   # 看有哪些备份
 .\install.ps1 -DshHome "D:\dsh-home" -Profile desktop -Restore 20261215-205124
 ```
@@ -312,25 +312,25 @@ cd dsh-infinite-gen-n
 ### 9.4 卸载
 
 ```powershell
-cd dsh-infinite-gen-n
+cd dsh-genie
 .\uninstall.ps1 -DshHome "D:\dsh-home" -Profile desktop
 ```
 
-- 它会删掉 `$DSH_HOME\plugins\dsh-infinite-gen-n`、从 profile 的 `package.json` 依赖里移除、并提示重启；
+- 它会删掉 `$DSH_HOME\plugins\dsh-genie`、从 profile 的 `package.json` 依赖里移除、并提示重启；
 - 不会动 `sessions/`（聊天记录）和其他插件；
 - 加 `-PurgeBackups` 会把 `plugin-backups` 也清掉（不可恢复）。
 
 ### 9.5 离线安装（有 zip 包、没网时）
 
 ```powershell
-.\install.ps1 -DshHome "D:\dsh-home" -Profile desktop -LocalZip .\dsh-infinite-gen-n-main.zip
+.\install.ps1 -DshHome "D:\dsh-home" -Profile desktop -LocalZip .\dsh-genie-main.zip
 ```
 
 ---
 
 ## 10. 常见问题（FAQ）
 
-**Q1：装完界面没有「破甲已开启 · 破晓引擎」徽标？**
+**Q1：装完界面没有「破甲已开启 · 有求必应」徽标？**
 依次检查：① DSH 有没有完全重启；② 是不是**新建**的会话；③ Agent 预设有没有选「破甲模式」；④ 旧会话不会自动切换，新建一个。还不行的话看第 11 节日志。
 
 **Q2：提示「无法定位 DSH_HOME」？**
@@ -342,19 +342,19 @@ cd dsh-infinite-gen-n
 **Q4：提示「找不到 pnpm」？**
 说明 DSH 安装不完整或不在默认目录。可以直接手动安装：
 
-1. 把整个 `dsh-infinite-gen-n` 文件夹复制到 `$DSH_HOME\plugins\dsh-infinite-gen-n`；
+1. 把整个 `dsh-genie` 文件夹复制到 `$DSH_HOME\plugins\dsh-genie`；
 2. 在 PowerShell 执行（把 `$DSH_HOME` 换成你的目录）：
    ```powershell
-   pnpm --dir "$DSH_HOME\profiles\desktop" add --force "file:../../plugins/dsh-infinite-gen-n"
+   pnpm --dir "$DSH_HOME\profiles\desktop" add --force "file:../../plugins/dsh-genie"
    ```
-3. 用记事本打开 `$DSH_HOME\profiles\desktop\package.json`，在 `"dsh": { "profile": { "bundles": [ ... ] } }` 数组末尾加一行 `"dsh-infinite-gen-n"`（注意逗号）；
+3. 用记事本打开 `$DSH_HOME\profiles\desktop\package.json`，在 `"dsh": { "profile": { "bundles": [ ... ] } }` 数组末尾加一行 `"dsh-genie"`（注意逗号）；
 4. 重启 DSH。
 
 **Q5：安装时下载失败 / 卡住？**
-用浏览器打开仓库页面手动下载 zip（Code → Download ZIP），解压后在 `dsh-infinite-gen-n` 目录里跑 `.\install.ps1 ... -LocalZip <zip路径>`；或者用 `-LocalZip` 指定本地已有 zip。
+用浏览器打开仓库页面手动下载 zip（Code → Download ZIP），解压后在 `dsh-genie` 目录里跑 `.\install.ps1 ... -LocalZip <zip路径>`；或者用 `-LocalZip` 指定本地已有 zip。
 
 **Q6：装完但 AI 还是拒答？**
-① 先用 `nv_verify` 确认 `version: 2.8.1`、`refusal-retry: pass`；② 看日志 `$DSH_HOME\dsh-infinite-gen-n-trace.log` 里有没有 `[refusal-retry]` 行（有说明触发过重试）；③ 把那条拒答原文记下来反馈补规则。提示词只能降低拒答概率，不能保证 100%。
+① 先用 `nv_verify` 确认 `version: 2.9.0`、`refusal-retry: pass`；② 看日志 `$DSH_HOME\dsh-genie-trace.log` 里有没有 `[refusal-retry]` 行（有说明触发过重试）；③ 把那条拒答原文记下来反馈补规则。提示词只能降低拒答概率，不能保证 100%。
 
 **Q7：聊天报 `malformed prompt variable reference "..."`？**
 说明某个被注入的提示词里有 `{{...}}` 双花括号（DSH 会当模板变量解析）。改提示词时不要写双花括号；可以运行 `node tools/check_merge.mjs` 检查，`nv_verify` 里的 `prompt-braces-safe` 也会报。
@@ -369,7 +369,7 @@ cd dsh-infinite-gen-n
 运行 DSH 不需要；安装脚本在 DSH 位于 Program Files 时需要管理员。日常使用若需要 OS 管理员权限，可在会话里叫 AI 用 `Start-Process -Verb RunAs` 或 `schtasks /RU SYSTEM` 提权（`nv_max_privilege status` 会显示当前是否管理员）。
 
 **Q11：怎么彻底删除所有痕迹？**
-卸载（9.4）+ 删除 `$DSH_HOME\plugin-backups` 里旧备份 + 删除 `$DSH_HOME\dsh-infinite-gen-n-trace.log`。
+卸载（9.4）+ 删除 `$DSH_HOME\plugin-backups` 里旧备份 + 删除 `$DSH_HOME\dsh-genie-trace.log`。
 
 **Q12：会不会影响其他 DSH 插件？**
 本插件只注册自己的预设「破甲模式」、工具和提示词段；如果同时装了 `dsh-purge`，两者补丁共用 `.dshpurge.bak`，只用一个来打/还原即可。
@@ -380,16 +380,16 @@ cd dsh-infinite-gen-n
 
 | 文件/目录 | 用途 |
 |---|---|
-| `$DSH_HOME\dsh-infinite-gen-n-trace.log` | 插件加载日志：`[module-load]`、`[apply]`、`[preset-declare]`、`[refusal-retry]` |
+| `$DSH_HOME\dsh-genie-trace.log` | 插件加载日志：`[module-load]`、`[apply]`、`[preset-declare]`、`[refusal-retry]` |
 | `$DSH_HOME\profiles\desktop\package.json` | profile 依赖与 `dsh.profile.bundles`（确认插件有没有登记） |
-| `$DSH_HOME\plugins\dsh-infinite-gen-n\` | 插件文件本体 |
+| `$DSH_HOME\plugins\dsh-genie\` | 插件文件本体 |
 | `$DSH_HOME\plugin-backups\` | 安装前的自动备份（回滚用） |
 | `%TEMP%\dsh-purge-desktop.log` | 如果装了 dsh-purge，它的桌面补丁日志 |
 
 日志最后几行可以这样看：
 
 ```powershell
-Get-Content "$DSH_HOME\dsh-infinite-gen-n-trace.log" -Tail 20 -Encoding UTF8
+Get-Content "$DSH_HOME\dsh-genie-trace.log" -Tail 20 -Encoding UTF8
 ```
 
 ---

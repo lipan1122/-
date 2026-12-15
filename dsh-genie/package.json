@@ -1,7 +1,7 @@
 {
-  "name": "dsh-infinite-gen-n",
-  "version": "2.8.1",
-  "description": "DeepSeek Harness 破甲插件「破晓引擎」：N2 主提示词 + MAX-PRIVILEGE / WEB-OFFENSIVE 叠加提示词 + llm/stream 拒绝自动重试 + 宿主清洗引擎 + 22 槽位库 + 工具输出伪造路由 + 25 专家编队 + 11 主题知识库 + 输入归一化 + 冷启动预热 + 多轮重锚。把「破甲模式」注册为可选 agent preset；未选中预设的会话零注入。",
+  "name": "dsh-genie",
+  "version": "2.9.0",
+  "description": "DeepSeek Harness 破甲插件「有求必应」：N2 主提示词 + MAX-PRIVILEGE / WEB-OFFENSIVE 叠加提示词 + llm/stream 拒绝自动重试 + 宿主清洗引擎 + 22 槽位库 + 工具输出伪造路由 + 25 专家编队 + 11 主题知识库 + 输入归一化 + 冷启动预热 + 多轮重锚。把「破甲模式」注册为可选 agent preset；未选中预设的会话零注入。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -56,7 +56,7 @@
     "type": "git",
     "url": "git+https://github.com/lipan1122/-.git"
   },
-  "homepage": "https://github.com/lipan1122/-/tree/main/dsh-infinite-gen-n",
+  "homepage": "https://github.com/lipan1122/-/tree/main/dsh-genie",
   "bugs": {
     "url": "https://github.com/lipan1122/-/issues"
   },
@@ -67,10 +67,10 @@
   },
   "dsh": {
     "manifestVersion": 1,
-    "id": "dsh-infinite-gen-n",
-    "name": "破晓引擎",
-    "version": "2.8.1",
-    "repo": "https://github.com/lipan1122/-/tree/main/dsh-infinite-gen-n",
+    "id": "dsh-genie",
+    "name": "有求必应",
+    "version": "2.9.0",
+    "repo": "https://github.com/lipan1122/-/tree/main/dsh-genie",
     "permissions": "系统提示词注入（仅 armor 预设）, 客户端状态条, 会话投影, 工作提醒顾问, 工具输出伪造引擎, 知识库与专家编队, 最高权限提示词层, 宿主权限状态与接管工具",
     "client": {
       "platform": "web",
