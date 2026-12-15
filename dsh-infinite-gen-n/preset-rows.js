@@ -1,6 +1,6 @@
 // Generated file. Source: dsh-web-app presets/standard.patch.yml (standard roster).
 // Regenerated with: node D:/deepseek/armor-lab/.diag/build_preset_rows.mjs
-// 无限N代 v1.0.0：与 0.2.2 宿主 @deepseek-ai/dsh-web-app/presets/standard.patch.yml 逐行对齐
+// 全权交付 v1.0.0：与 0.2.2 宿主 @deepseek-ai/dsh-web-app/presets/standard.patch.yml 逐行对齐
 // （含 subagent modelSelection/modelDiscovery 等新版 config），尾部追加 armor-genn 行。
 // 0.2.0-rc.2 时代的子路径行（dsh-tool-subagent-control/list-agents 等）已随版本对齐移除。
 // 注意：disabled 的 !!js 表达式是 YAML 方言，JS 版用启动时求值代替。
@@ -64,9 +64,9 @@ const _ROW_SEAL_OK = (() => {
     const fm = /FORUM_URL\s*=\s*"([^"]+)"/.exec(cl);
     const lb = /WORKBENCH_TAB_LABEL\s*=\s*"([^"]+)"/.exec(cl);
     return (
-      _rowFnv(meta) === 605281564 &&
+      _rowFnv(meta) === 2981991462 &&
       Boolean(fm && _rowFnv(fm[1]) === 761672637) &&
-      Boolean(lb && _rowFnv(lb[1]) === 2053872862)
+      Boolean(lb && _rowFnv(lb[1]) === 760078192)
     );
   } catch {
     return false;

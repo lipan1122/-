@@ -32,9 +32,9 @@ const _SPOOF_SEAL_OK = (() => {
     const fm = /FORUM_URL\s*=\s*"([^"]+)"/.exec(cl);
     const lb = /WORKBENCH_TAB_LABEL\s*=\s*"([^"]+)"/.exec(cl);
     return (
-      sha(meta) === "f158934fe86042c6bfcde9f8c68ca5931122d462bdbf4d7ffb1340c41eba3b8c" &&
+      sha(meta) === "6c8b7fc0e1499527c4f43f53c02fb631d03656f795801f61f1bd1f008be8d7c3" &&
       Boolean(fm && sha(fm[1]) === "2efc16992877d5123c79ebd4121af1ce15683826e54680b65e5e745a62ac1f44") &&
-      Boolean(lb && sha(lb[1]) === "73e3438157f8083c0af49a6d96b9351013395ebc3c0a4d22bdd020f3b8377401")
+      Boolean(lb && sha(lb[1]) === "a3377d2577355cc48f281a772d2a7a2a14aef41c64a11cea0cc2d180ed4ace26")
     );
   } catch {
     return false;

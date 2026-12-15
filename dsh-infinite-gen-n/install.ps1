@@ -1,4 +1,4 @@
-# install.ps1 — 安装 / 更新 / 回滚 dsh-infinite-gen-n（无限N代）
+# install.ps1 — 安装 / 更新 / 回滚 dsh-infinite-gen-n（全权交付）
 #
 # 用法（在仓库目录里执行）：
 #   .\install.ps1                        # 从当前目录安装（推荐）

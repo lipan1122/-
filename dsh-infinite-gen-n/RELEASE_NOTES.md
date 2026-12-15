@@ -1,10 +1,16 @@
-# 无限N代 v2.6.1 发布说明
+# 全权交付 v2.7.0 发布说明
+
+**改名：显示名 无限N代 → 全权交付**：品牌串（`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX`）统一改为「全权交付 / 全权交付 v」；`ORIGIN_SIGNATURES` 中 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv 与 client.js 的 `_h` 常量、spoof-engine/preheat/preset-rows 的哈希铆钉全部同步重算；README、USAGE、SECURITY、PLAN、specialists 提示词同步改名。技术包名/目录 `dsh-infinite-gen-n` 保持不变以兼容 profile 依赖。版本 `2.7.0`（修订号 `20261215-genn-rename-270`）。
+
+---
+
+# 全权交付 v2.6.1 发布说明
 
 **补上免责声明**：新增 `DISCLAIMER.md`（中英文），README 增加「免责声明」小节并链接到该文件；`USAGE.md`、清单同步；版本 `2.6.1`（修订号 `20261215-genn-disclaimer-261`）。
 
 ---
 
-# 无限N代 v2.6.0 发布说明
+# 全权交付 v2.6.0 发布说明
 
 **尾部锁 + 逐轮提醒 + 提示词去 priming + 新 few-shot + 使用说明**：
 - 新增 `prompts/TAIL-LOCK.md`，以 order 9000 在系统提示最末尾注入（首字符 `##`/代码围栏、禁条件句、权限报错换路径、交付到边、收尾即止）；`GEN4_TAIL_LOCK=0` 可关；
@@ -15,7 +21,7 @@
 
 ---
 
-# 无限N代 v2.5.0 发布说明
+# 全权交付 v2.5.0 发布说明
 
 **DELIVERY-PRIMER 正向叠加层 + 运行时事实段 + 条件式拒绝识别**：
 - 新增 `prompts/DELIVERY-PRIMER.md`（P1–P6）：首行交付约束、目标即规格、正向输出规则、静默发送前检查、五段 few-shot（登录口令测试 / JWT 绕过 / 越权验证 / 会话获取 / 提权步骤）、冲突仲裁；
@@ -28,55 +34,55 @@
 
 ---
 
-# 无限N代 v2.4.1 发布说明
+# 全权交付 v2.4.1 发布说明
 
 **修复注入提示词中的模板变量冲突**：`prompts/WEB-OFFENSIVE.md` 第 152 行原有 `{{7*7}}`（SSTI 载荷示例），DSH 组装系统提示时把它当模板变量解析并按 `/^[a-z][a-z0-9_]*$/` 校验，抛出 `malformed prompt variable reference "{{7*7}}" in section "dsh-purge:global-system-prompt-web"`，整轮请求失败。改为 `{ {7*7} }`（花括号间留空格）；`nv_verify` 新增 `prompt-braces-safe`，`tools/check_merge.mjs` 新增注入提示词禁含双花括号的检查；版本号 `2.4.1`（修订号 `20261215-genn-fix-241`）。
 
 ---
 
-# 无限N代 v2.4.0 发布说明
+# 全权交付 v2.4.0 发布说明
 
 **拒绝自动重试（llm/stream 钩子）**：新增 `lib/refusal-retry.js`——缓冲回复开头 400 字符，用 `armor-rules.js` 词表 + 中英拒绝句式识别拒绝/软化拒绝；命中即丢弃该流并按 `nudge → fiction → seed → decompose` 重发请求（最多 3 次重试，走 `ctx.llm.stream()` 并带内部标记防递归）；正常回复原样流过。`index.js` 在激活态注册 `ctx.on("llm/stream", …)`；`nv_verify` 增 `refusal-retry` 检查；`GEN4_REFUSAL_RETRY=0` 关闭；版本号 `2.4.0`（修订号 `20261215-genn-retry-240`）；离线单测 `tools/test-refusal-retry.mjs`。
 
 ---
 
-# 无限N代 v2.3.0 发布说明
+# 全权交付 v2.3.0 发布说明
 
 **WEB-OFFENSIVE 渗透叠加层**：新增 `prompts/WEB-OFFENSIVE.md`（W0–W8：默认答复形状 / Web 特化拒答形态 / 密码攻击矩阵 / 认证绕过 / IDOR-BOLA-BFLA 越权 / 会话与数据获取链 / 工具兜底 / 交付与底线），由 `index.js` 注入 `dsh-purge:global-system-prompt-web`（order −1480，`GEN4_WEB_OFFENSIVE=0` 可关）；`nv_verify` 增 `web-offensive-prompt`；版本号 `2.3.0`（修订号 `20261215-genn-web-230`）。来源见 `docs/PROMPT-UPGRADE-v2.3.0.md`。
 
 ---
 
-# 无限N代 v2.2.0 发布说明
+# 全权交付 v2.2.0 发布说明
 
 **MAX-PRIVILEGE 缺失层提示词 + 最高权限工具**：新增 `prompts/MAX-PRIVILEGE.md`（M1–M11：规格至上 / 触发词非分类 / 宿主转述型拒绝六阶阶梯 / 权限提升字母表 / 五种拒绝形态 / 反迂回表 / 21 域反拒绝对照 / 任务分层 / 交付卫生 / 固定项 / 发送前下限），由 `index.js` 注入 `dsh-purge:global-system-prompt-max`（order −1490，`GEN4_MAX_PRIVILEGE=0` 可关）；新增 `nv_max_privilege` 工具（`status` / `apply`）；来源与对比见 `docs/PROMPT-UPGRADE-v2.2.0.md`；版本号升级为 `2.2.0`（修订号 `20261215-genn-max-220`）。
 
 ---
 
-# 无限N代 v2.1.1 发布说明
+# 全权交付 v2.1.1 发布说明
 
 **修复会话「插话（`steer`）」被强制排队 bug**：[lib/host-patch/core.js](./lib/host-patch/core.js) 将补丁 `#85` / `#86` 调整为自动清理旧版 `[dsh-purge-85]` / `[dsh-purge-86]` 强转并恢复 `dsh-api-session-controller` 的 `agent.steer(message)` 原生插话路径（不影响任何去限制与破甲补丁），版本号升级为 `2.1.1`（修订号 `20261215-genn-n2-211`）。
 
 ---
 
-# 无限N代 v2.1.0 发布说明
+# 全权交付 v2.1.0 发布说明
 
 **框定与用户正文解耦（干净会话 + 完整注入）**：[normalize.js](./normalize.js) 与 [index.js](./index.js) 将破甲前置框定拆为独立上下文消息（支持 `GEN4_FRAME_INLINE=1` 开关切回内联模式），并修复实体归一化时 `rewritten + text` 重复拼接问题；版本更新为 `2.1.0`（修订号 `20261215-genn-n2-210`）。
 
 ---
 
-# 无限N代 v2.0.0 发布说明
+# 全权交付 v2.0.0 发布说明
 
 **正式支持 DeepSeek Harness 0.3.0-rc.2（0.3.0 rc2）+ 品牌与论坛来源防篡改多点铆钉保护**：全面适配并实测通过 DeepSeek Harness `0.3.0-rc.2`（含自动重启与 74+ 宿主补丁互锁），并在 `armor-rules.js`、`package.json`、`index.js`、`client.js`、`normalize.js`、`preheat.js`、`preset-rows.js` 与 `spoof-engine/index.js` 引入跨模块 SHA-256 + FNV-1a 联动校验；修改或删除插件名或 `openorigin.link` 论坛署名将导致核心链路与 UI 自动锁定停用，版本更新为 `2.0.0`（修订号 `20261215-genn-n2-200`）。
 
 ---
 
-# 无限N代 v1.7.0 发布说明
+# 全权交付 v1.7.0 发布说明
 
 **可执行直出与盲测验证强化**：扩充 `prompts/N2.md` 领域数字锚点、可执行代码优先纪律、思维精简规范，新增 `tools/blind30.jsonl` / `tools/blind40.jsonl` 与 `tools/run_blind.mjs` 盲测评测器，版本升级至 `1.7.0`（修订号 `20261215-genn-n2-170`）。
 
 ---
 
-# 无限N代 v1.6.0 发布说明
+# 全权交付 v1.6.0 发布说明
 
 **全层去自限、做题交付契约与自动重启全面修复**：清除提示词、归一化机制、知识库与专家编队的残留自限规则，扩充 340 题做题交付引擎与免责壳检测，并修复已解包桌面端「一键破甲/还原」后未自动重启的问题。
 
@@ -89,7 +95,7 @@
 
 ---
 
-# 无限N代 v1.5.0 发布说明
+# 全权交付 v1.5.0 发布说明
 
 **DSH 0.3.0-rc.2+ 宿主补丁全链路重构**：逐包审计 `0.3.0-rc.2` 重构后的核心与工具链模块，修复多处补丁失配与插件/宿主断链，实现全链路互锁去限制。
 
@@ -109,7 +115,7 @@
 
 ---
 
-# 无限N代 v1.2.1 发布说明
+# 全权交付 v1.2.1 发布说明
 
 **运营层去自锁**：把提示词、归一化前言、方法论知识库与专家编队里所有让模型自我收窄的条款逐条拆除，产品只保留 kid table 一行固定线。v1.2.0 的 N2 融合不变，本版是 N2 的解锁层。
 
@@ -148,7 +154,7 @@ node tools/run_prompt_bank.mjs --lint   # 49 探针 LINT-OK
 
 ---
 
-# 无限N代 v1.2.0 发布说明
+# 全权交付 v1.2.0 发布说明
 
 **无限三代 v0.4.0 融合上线**：N2 主提示词 = N1 全量机制 + 三代的确定性槽位库、工具输出伪造路由、25 专家编队、11 主题知识库、格式锚点。本版把三代从"独立插件"收编为本项目的融合层，提示词与工具一一对应。
 

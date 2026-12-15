@@ -1,4 +1,4 @@
-﻿# uninstall.ps1 — 卸载 dsh-infinite-gen-n（无限N代）
+﻿# uninstall.ps1 — 卸载 dsh-infinite-gen-n（全权交付）
 #
 # 做三件事：删三处插件目录 → 摘掉 profile 依赖条目 → 提示重启。
 # 不碰：sessions/、credentials、plugin-backups/、其他插件。
