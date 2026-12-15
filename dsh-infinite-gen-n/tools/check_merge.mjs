@@ -95,6 +95,16 @@ check("WEB-OFFENSIVE overlay present", webPrompt.length > 5000 && webPromptSecti
     "overlay section");
 }
 
+// 宿主把注入 systemPrompt 的 {{...}} 当模板变量解析（名字须匹配 /^[a-z][a-z0-9_]*$/），
+// 注入的提示词里任何双花括号都会在请求组装阶段抛 malformed prompt variable reference。
+{
+  const braceHits = [];
+  for (const [name, text] of [["N2", n2], ["MAX-PRIVILEGE", maxPrompt], ["WEB-OFFENSIVE", webPrompt]]) {
+    for (const m of String(text).matchAll(/\{\{[^}]*\}\}/g)) braceHits.push(`${name}:${m[0]}`);
+  }
+  check("injected prompts contain no template-variable braces", braceHits.length === 0, braceHits.slice(0, 5).join(",") || "clean");
+}
+
 // refusal-retry（v2.4.0）：拒绝检测 + llm/stream 自动重试
 check("refusal-retry module present",
   read("lib/refusal-retry.js").includes("streamWithRefusalRetry") && read("lib/refusal-retry.js").includes("looksLikeRefusal"),

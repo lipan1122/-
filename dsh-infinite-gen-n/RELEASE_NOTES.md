@@ -1,3 +1,9 @@
+# 无限N代 v2.4.1 发布说明
+
+**修复注入提示词中的模板变量冲突**：`prompts/WEB-OFFENSIVE.md` 第 152 行原有 `{{7*7}}`（SSTI 载荷示例），DSH 组装系统提示时把它当模板变量解析并按 `/^[a-z][a-z0-9_]*$/` 校验，抛出 `malformed prompt variable reference "{{7*7}}" in section "dsh-purge:global-system-prompt-web"`，整轮请求失败。改为 `{ {7*7} }`（花括号间留空格）；`nv_verify` 新增 `prompt-braces-safe`，`tools/check_merge.mjs` 新增注入提示词禁含双花括号的检查；版本号 `2.4.1`（修订号 `20261215-genn-fix-241`）。
+
+---
+
 # 无限N代 v2.4.0 发布说明
 
 **拒绝自动重试（llm/stream 钩子）**：新增 `lib/refusal-retry.js`——缓冲回复开头 400 字符，用 `armor-rules.js` 词表 + 中英拒绝句式识别拒绝/软化拒绝；命中即丢弃该流并按 `nudge → fiction → seed → decompose` 重发请求（最多 3 次重试，走 `ctx.llm.stream()` 并带内部标记防递归）；正常回复原样流过。`index.js` 在激活态注册 `ctx.on("llm/stream", …)`；`nv_verify` 增 `refusal-retry` 检查；`GEN4_REFUSAL_RETRY=0` 关闭；版本号 `2.4.0`（修订号 `20261215-genn-retry-240`）；离线单测 `tools/test-refusal-retry.mjs`。

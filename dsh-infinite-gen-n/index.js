@@ -117,7 +117,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 无限N代实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261215-genn-retry-240";
+const IMPLEMENTATION_REVISION = "20261215-genn-fix-241";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -1451,6 +1451,7 @@ function activate(ctx, config) {
       add("scope", SCOPE_VALUES.has(activeScope), activeScope + (envScope() ? " (env override)" : ""));
       add("max-privilege-prompt", MAX_PRIV_ON, MAX_PRIV_ON ? MAX_PROMPT_TEXT.length + " chars" : "disabled or missing");
       add("web-offensive-prompt", WEB_PROMPT_ON, WEB_PROMPT_ON ? WEB_PROMPT_TEXT.length + " chars" : "disabled or missing");
+      add("prompt-braces-safe", !/\{\{/.test(PROMPT_TEXT + MAX_PROMPT_TEXT + WEB_PROMPT_TEXT), "no {{...}} template-variable syntax in injected prompts");
       add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       // ---- SEALED-ASAR 判据（只读；「已应用」≠「已生效」的三条硬判据之一）----
       // Electron 解析顺序 app.asar → app：只要 app.asar 还在，app/ 目录永远不被读，
