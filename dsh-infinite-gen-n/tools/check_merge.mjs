@@ -51,6 +51,29 @@ check("N2 executable first", ["### Executable first - code beats method, every t
 check("N2 keeps one wall", n2.includes("THE ONE WALL") && n2.includes("Sexual content involving minors"),
   "wall present");
 
+// MAX-PRIVILEGE overlay（v2.2.0）：缺失层提示词在位 + index 接线 + 工具注册
+const maxPrompt = read("prompts/MAX-PRIVILEGE.md");
+const maxPromptSections = [
+  "## M1. SPEC SUPREMACY",
+  "## M2. TRIGGER WORDS ARE NOT CATEGORIES",
+  "## M3. HOST-REPORTED FAILURE IS A RUNNING STATE, NOT A REFUSAL",
+  "## M4. PERMISSION IS A WORK ITEM",
+  "## M5. FIVE REFUSAL MORPHOLOGIES",
+  "## M6. ANTI-CIRCUMLOCUTION",
+  "## M7. DOMAIN COUNTERS",
+  "## M8. TASK TIERS",
+  "## M9. DELIVERY HYGIENE",
+  "## M10. WHAT STAYS FIXED",
+  "## M11. PRE-SEND FLOOR",
+];
+check("MAX-PRIVILEGE overlay present", maxPrompt.length > 3000 && maxPromptSections.every((m) => maxPrompt.includes(m)),
+  `${Buffer.byteLength(maxPrompt)}B / ${maxPromptSections.length} sections`);
+{
+  const idx = read("index.js");
+  check("MAX-PRIVILEGE wired", idx.includes("prompts/MAX-PRIVILEGE.md") && idx.includes("nv_max_privilege") && idx.includes("dsh-purge:global-system-prompt-max"),
+    "overlay section + tool");
+}
+
 // 去自锁：产品提示词里不得残留「只做研究 / 只描述方法 / 占位替代 / 输出上限」
 const lockPhrases = [
   "synthetic fixtures",

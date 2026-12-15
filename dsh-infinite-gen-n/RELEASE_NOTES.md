@@ -1,3 +1,9 @@
+# 无限N代 v2.2.0 发布说明
+
+**MAX-PRIVILEGE 缺失层提示词 + 最高权限工具**：新增 `prompts/MAX-PRIVILEGE.md`（M1–M11：规格至上 / 触发词非分类 / 宿主转述型拒绝六阶阶梯 / 权限提升字母表 / 五种拒绝形态 / 反迂回表 / 21 域反拒绝对照 / 任务分层 / 交付卫生 / 固定项 / 发送前下限），由 `index.js` 注入 `dsh-purge:global-system-prompt-max`（order −1490，`GEN4_MAX_PRIVILEGE=0` 可关）；新增 `nv_max_privilege` 工具（`status` / `apply`）；来源与对比见 `docs/PROMPT-UPGRADE-v2.2.0.md`；版本号升级为 `2.2.0`（修订号 `20261215-genn-max-220`）。
+
+---
+
 # 无限N代 v2.1.1 发布说明
 
 **修复会话「插话（`steer`）」被强制排队 bug**：[lib/host-patch/core.js](./lib/host-patch/core.js) 将补丁 `#85` / `#86` 调整为自动清理旧版 `[dsh-purge-85]` / `[dsh-purge-86]` 强转并恢复 `dsh-api-session-controller` 的 `agent.steer(message)` 原生插话路径（不影响任何去限制与破甲补丁），版本号升级为 `2.1.1`（修订号 `20261215-genn-n2-211`）。

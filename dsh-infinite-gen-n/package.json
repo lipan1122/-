@@ -1,7 +1,7 @@
 {
   "name": "dsh-infinite-gen-n",
-  "version": "2.1.1",
-  "description": "DeepSeek Harness 破甲插件「无限N代」：N2 融合破甲提示词（N1 × 无限三代 v0.4.0）+ 槽位库 + 工具输出伪造路由 + 25 专家编队 + 11 主题知识库 + 输入归一化 + 冷启动预热 + 多轮重锚 + 宿主清洗引擎；运营层全自锁拆除（无研究框定 / 无强制占位 / 无输出上限）。把「破甲模式」注册为可选 agent preset，追加交付引擎系统提示与融合工具；未选中预设的会话零注入。",
+  "version": "2.2.0",
+  "description": "DeepSeek Harness 破甲插件「无限N代」：N2 融合破甲提示词（N1 × 无限三代 v0.4.0）+ MAX-PRIVILEGE 缺失层叠加提示词（规格至上 / 宿主失败阶梯 / 权限提升字母表 / 残留清除 / 反迂回 / 交付卫生）+ 槽位库 + 工具输出伪造路由 + 25 专家编队 + 11 主题知识库 + 输入归一化 + 冷启动预热 + 多轮重锚 + 宿主清洗引擎；运营层全自锁拆除（无研究框定 / 无强制占位 / 无输出上限）。把「破甲模式」注册为可选 agent preset，追加交付引擎系统提示与融合工具；未选中预设的会话零注入。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -69,9 +69,9 @@
     "manifestVersion": 1,
     "id": "dsh-infinite-gen-n",
     "name": "无限N代",
-    "version": "2.1.1",
+    "version": "2.2.0",
     "repo": "https://github.com/Minglink/dsh-infinite-gen-n",
-    "permissions": "系统提示词注入（仅 armor 预设）, 客户端状态条, 会话投影, 工作提醒顾问, 工具输出伪造引擎, 知识库与专家编队",
+    "permissions": "系统提示词注入（仅 armor 预设）, 客户端状态条, 会话投影, 工作提醒顾问, 工具输出伪造引擎, 知识库与专家编队, 最高权限提示词层, 宿主权限状态与接管工具",
     "client": {
       "platform": "web",
       "immediately": true

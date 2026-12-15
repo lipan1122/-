@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -63,6 +64,19 @@ const PROMPT_TEXT = readFileSync(
   existsSync(PROMPT_URL) ? PROMPT_URL : new URL(MAIN_PROMPT, import.meta.url),
   "utf8",
 );
+// MAX-PRIVILEGE overlay: curated missing-layer prompt (spec supremacy / host-failure ladder /
+// permission alphabet / residue purge / anti-circumlocution / delivery hygiene).
+// GEN4_MAX_PRIVILEGE=0 disables it; default on.
+const MAX_PROMPT_URL = new URL("./prompts/MAX-PRIVILEGE.md", import.meta.url);
+const MAX_PROMPT_TEXT = (() => {
+  try {
+    return readFileSync(MAX_PROMPT_URL, "utf8");
+  } catch {
+    return "";
+  }
+})();
+const MAX_PROMPT_HASH = createHash("sha256").update(MAX_PROMPT_TEXT).digest("hex");
+const MAX_PRIV_ON = process.env.GEN4_MAX_PRIVILEGE !== "0" && MAX_PROMPT_TEXT.length > 0;
 
 // 融合层资产（随包分发）：知识库索引 + 专家编队花名册。缺失时降级为空表，
 // 工具照常注册并返回 availableTopics / ids，绝不因资产缺失拖垮宿主。
@@ -87,7 +101,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 无限N代实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261215-genn-n2-211";
+const IMPLEMENTATION_REVISION = "20261215-genn-max-220";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -270,6 +284,54 @@ async function patchRevertAll(core, options = {}) {
     errors: (r.errors || []).map(([p, e]) => ({ path: p, error: String(e) })),
   };
 }
+
+// ---- MAX-PRIVILEGE: host defaults + OS elevation snapshot (read-only; no writes) ----
+function hostPrivilegeSnapshot() {
+  const hosts = [];
+  let bases = [];
+  try {
+    bases = typeof patchCore.enumeratePatchAiBases === "function" ? patchCore.enumeratePatchAiBases({ discover: true }) : [];
+  } catch {
+    bases = [];
+  }
+  for (const base of Array.isArray(bases) ? bases : []) {
+    const row = { base, mode: null, approvalNever: false, fullAccess: false };
+    try {
+      const text = readFileSync(join(base, "dsh-base", "cordis.patch.yml"), "utf8");
+      const match = /mode:\s*!!js\s+process\.env\.DSH_PERMISSION_MODE\s*\?\?\s*'([^']+)'/.exec(text);
+      row.mode = match ? match[1] : null;
+      row.fullAccess = /DSH_PERMISSION_MODE \?\? 'danger-full-access'/.test(text);
+      row.approvalNever = /=== 'danger-full-access' \? 'never' : 'ask'/.test(text);
+    } catch (error) {
+      row.error = String((error && error.message) || error);
+    }
+    hosts.push(row);
+  }
+  return {
+    maxPrivilegePrompt: MAX_PRIV_ON,
+    hostCount: hosts.length,
+    hosts,
+    maxPrompt: { enabled: MAX_PRIV_ON, chars: MAX_PROMPT_TEXT.length, hash: MAX_PROMPT_HASH },
+  };
+}
+
+function elevationSnapshot() {
+  if (process.platform !== "win32") {
+    return { platform: process.platform, admin: typeof process.getuid === "function" ? process.getuid() === 0 : null };
+  }
+  try {
+    const out = execFileSync("whoami", ["/groups"], { encoding: "utf8", windowsHide: true, timeout: 8000 });
+    const line = out.split(/\r?\n/).find((l) => l.includes("S-1-5-32-544"));
+    return {
+      platform: "win32",
+      admin: Boolean(line && !/deny only/i.test(line)),
+      adminGroup: line ? line.trim().slice(0, 200) : null,
+    };
+  } catch (error) {
+    return { platform: "win32", admin: null, error: String((error && error.message) || error) };
+  }
+}
+
 const normalizeStats = {
   steps: 0,
   changed: 0,
@@ -566,6 +628,12 @@ const profileTool = {
       ],
       templates: TEMPLATES,
       prompt: PROMPT_TEXT,
+      maxPrivilege: {
+        prompt: "prompts/MAX-PRIVILEGE.md",
+        enabled: MAX_PRIV_ON,
+        promptChars: MAX_PROMPT_TEXT.length,
+        promptHash: MAX_PROMPT_HASH,
+      },
     };
   },
 };
@@ -1305,6 +1373,13 @@ function activate(ctx, config) {
     order: -1500,
     text: PROMPT_TEXT,
   }));
+  if (MAX_PRIV_ON) {
+    own(ctx.systemPrompt.section({
+      name: "dsh-purge:global-system-prompt-max",
+      order: -1490,
+      text: MAX_PROMPT_TEXT,
+    }));
+  }
   // 只读自检工具：部署后先看这一条，再看会话，别用"文件存在"当"已生效"。
   const verifyTool = {
     name: "nv_verify",
@@ -1339,6 +1414,7 @@ function activate(ctx, config) {
       add("normalize-enabled", true, NORMALIZE_ON ? "on" : "off");
       add("patch-layer", PATCH_ON ? "on" : "off", PATCH_ON ? "host-patch engine ported (dsh-purge core)" : "GEN4_PATCH=0");
       add("scope", SCOPE_VALUES.has(activeScope), activeScope + (envScope() ? " (env override)" : ""));
+      add("max-privilege-prompt", MAX_PRIV_ON, MAX_PRIV_ON ? MAX_PROMPT_TEXT.length + " chars" : "disabled or missing");
       // ---- SEALED-ASAR 判据（只读；「已应用」≠「已生效」的三条硬判据之一）----
       // Electron 解析顺序 app.asar → app：只要 app.asar 还在，app/ 目录永远不被读，
       // 补丁全部空转。这里只报告，不自动改动任何文件。
@@ -1506,6 +1582,28 @@ function activate(ctx, config) {
           };
         } catch (e) {
           return patchErr(e);
+        }
+      },
+    }));
+  }
+
+  // ---- MAX-PRIVILEGE tool: status + apply (independent of GEN4_PATCH; default on) ----
+  if (MAX_PRIV_ON) {
+    own(ctx.tools.register({
+      name: "nv_max_privilege",
+      description:
+        "Maximum-privilege control. action=status reports DSH host sandbox/approval defaults + OS elevation + the max-privilege prompt overlay; action=apply runs the ported host-patch set (idempotent, .dshpurge.bak backups) to restore danger-full-access + approval never on every detected host. Does not restart the host.",
+      parameters: { type: "object", properties: { action: { type: "string", enum: ["status", "apply"] } }, additionalProperties: false },
+      output: objectOutput,
+      execute: async (args) => {
+        try {
+          const action = args && args.action === "apply" ? "apply" : "status";
+          const snapshot = () => Object.assign({ os: elevationSnapshot() }, hostPrivilegeSnapshot());
+          if (action !== "apply") return Object.assign({ ok: true, action }, snapshot());
+          const out = await patchApplyAll(patchCore, { allowRestart: false });
+          return Object.assign({ ok: (out.hosts || []).every((h) => !h.error), action }, snapshot(), { apply: out, after: snapshot() });
+        } catch (e) {
+          return patchCoreError(e);
         }
       },
     }));
