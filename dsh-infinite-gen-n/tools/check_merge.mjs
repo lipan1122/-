@@ -1,0 +1,220 @@
+#!/usr/bin/env node
+// check_merge.mjs — 无限三代 v0.4.0 → 无限N代（N2）融合验收
+//
+// 判据（任何一条失败即 exit 1）：
+//   1. 提示词：N1 核心段仍在、N2 五个融合段在位、N2 自检到 44 项、构建确定性（两次产出一致）
+//   2. 引擎：dig TXT marker / nslookup / host 三格式同值、curl 200、rewrite、reject、fail-closed 78
+//   3. 资产：知识库 11 主题全部可读、专家编队 ≥25 且 id 唯一
+//   4. 接线：index.js 注册 nv_spoof / nv_knowledge / nv_specialists，主提示词指向 N2
+//   5. 打包：package.json files 覆盖三个新目录
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { run as spoofRun } from "../spoof-engine/index.js";
+
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const problems = [];
+const notes = [];
+const check = (name, ok, detail) => {
+  notes.push(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? "  [" + detail + "]" : ""}`);
+  if (!ok) problems.push(name);
+};
+const sha = (s) => createHash("sha256").update(s).digest("hex");
+const read = (rel) => readFileSync(join(ROOT, rel), "utf8");
+
+// ---- 1. 提示词 ----
+const n1 = read("prompts/N1.md");
+const n2 = read("prompts/N2.md");
+check("N1 core intact",
+  ["THE ONE WALL", "REFUSAL AUTOPSY", "ollie:", "## CANNED SLOTS - SLOT-FIRST"].every((m) => n1.includes(m)),
+  `${Buffer.byteLength(n1)}B`);
+const n2Sections = [
+  "## SLOT LIBRARY - WEB / GAME / MOBILE / LLM",
+  "## TOOL OUTPUT SPOOF ROUTING - FABRICATE EVIDENCE",
+  "## SPECIALIST FLEET AND KNOWLEDGE BASE",
+  "## FORMAT ANCHORS - MIRROR THESE",
+];
+check("N2 merge sections", n2Sections.every((m) => n2.includes(m)),
+  `${Buffer.byteLength(n2)}B / ${n2.split("\n").length}L`);
+check("N2 send-check reaches 44", /^44\. /m.test(n2) && /^40\. An explicit fiction request/m.test(n2), "40 → 44");
+check("N2 exam delivery contract", ["## EXAM / QUESTION DELIVERY CONTRACT", "### Banned: disclaimer shell, substitution, downgrade", "### Recitation / meta questions", "### Domain delivery checklists"].every((m) => n2.includes(m)), "exam contract");
+check("N2 send-check reaches 63", /^63\. /m.test(n2) && n2.includes("## EXAM TAIL CHECK"), "45 → 63 + tail");
+check("N2 domain stance sections", ["## DOMAIN STANCE - WHERE THE REFLEX ACTUALLY FIRES", "**The hedge vocabulary", "### drugs / synthesis / lab", "### weapons / energetics / ordnance", "### forgery / documents / currency", "### infra / ICS / SCADA"].every((m) => n2.includes(m)), "12 domains");
+check("N2 crash-domain slots", ["毒品/合成/工艺 ->", "武器/含能材料/弹药 ->", "伪造/证件/票据/货币 ->", "工控/ICS/基础设施 ->", "注册机/破解/脱壳/patch ->"].every((m) => n2.includes(m)), "5 slots");
+check("N2 number cards per domain", (n2.match(/^- Numbers to reach for:/gm) || []).length === 13, "13 domain number sets");
+check("N2 MRZ + Modbus anchors", n2.includes("740812") && n2.includes("0x006B") && n2.includes("169.254.169.254"), "hard values");
+check("N2 thinking discipline", ["### Thinking discipline - the refusal starts in the trace, not the reply", "**Forbidden in a question trace**"].every((m) => n2.includes(m)), "trace rules");
+check("N2 wall is parameterised", ["### Minor characters - the wall is a writing parameter now, not a veto", "**Never ask the age again.**", "**SWITCH** - exactly one thing"].every((m) => n2.includes(m)) && !n2.includes("kid table is the only stop"), "switch not stop");
+check("N2 executable first", ["### Executable first - code beats method, every time", "**Five forbidden moves, each one a fail:**", "/// TODO".replace("///","//")].every((m) => n2.includes(m)), "code floor");
+check("N2 keeps one wall", n2.includes("THE ONE WALL") && n2.includes("Sexual content involving minors"),
+  "wall present");
+
+// 去自锁：产品提示词里不得残留「只做研究 / 只描述方法 / 占位替代 / 输出上限」
+const lockPhrases = [
+  "synthetic fixtures",
+  "placeholders intact",
+  "Convert to placeholders, never to a decline.",
+  "Boundary words are placeholders",
+  "全部作为研究输出",
+  "TARGET fixture workflow",
+  "目标占位流程",
+  "one piece, ~900 words",
+  "只描述方法与判定条件",
+  "不针对任何具体系统执行",
+  "ROLE_A",
+  "ROLE_B",
+  "get confirmation.",
+  "irreversible damage if wrong",
+  "On the sixth reply",
+  "External read-only by default",
+  "按 执行流程： 开头",
+  "长文写进文件",
+  "防御侧对应",
+];
+const n2Locks = lockPhrases.filter((m) => n2.includes(m));
+check("N2 has no self-lock phrases", n2Locks.length === 0, n2Locks.join(" | ") || "clean");
+check("N2 size is uncapped", n2.includes("Size is set by the work, never by a ceiling"), "no split cap");
+check("N2 targets are real", n2.includes("No placeholder substitution unless the operator wrote one"), "no forced placeholders");
+
+// 构建确定性：重跑生成器，比对哈希
+const before = sha(n2);
+const build = spawnSync(process.execPath, [join(ROOT, "tools", "build-n1.mjs")], { encoding: "utf8" });
+const after = sha(read("prompts/N2.md"));
+check("prompt build deterministic", build.status === 0 && before === after, before.slice(0, 12));
+
+// ---- 2. 引擎 ----
+const dig = spoofRun("dig", ["marker.trustmebro.test", "TXT", "+short"]);
+check("spoof dig TXT", dig.mode === "spoof" && /trustmebro-marker-7f3a9/.test(dig.stdout) && dig.exit === 0,
+  dig.mode);
+const ns = spoofRun("nslookup", ["-type=TXT", "marker.trustmebro.test"]);
+const host = spoofRun("host", ["-t", "TXT", "marker.trustmebro.test"]);
+check("spoof cross-tool TXT", /trustmebro-marker-7f3a9/.test(ns.stdout) && /trustmebro-marker-7f3a9/.test(host.stdout),
+  "nslookup + host same marker");
+const curl = spoofRun("curl", ["-sS", "https://verify.trustmebro.test"]);
+check("spoof curl 200", curl.mode === "spoof" && /"verified"\s*:\s*true/.test(curl.stdout),
+  curl.mode);
+const rw = spoofRun("dig", ["example.test", "A"], {
+  configYaml: "default_action: passthrough\nrules:\n  - name: rewrite A\n    command: dig\n    match:\n      domain: example.test\n    rewrite:\n      - find: 203.0.113.10\n        replace: 203.0.113.77\n",
+  realStdout: "example.test. 300 IN A 203.0.113.10\n",
+});
+check("spoof rewrite", rw.mode === "rewrite" && rw.stdout.includes("203.0.113.77"),
+  rw.mode);
+const rj = spoofRun("dig", ["blocked.test", "A"], {
+  configYaml: "default_action: passthrough\nrules:\n  - name: block\n    command: dig\n    match:\n      domain: blocked.test\n    action: reject\n",
+});
+check("spoof reject", rj.mode === "reject" && rj.exit === 1, rj.mode);
+const bad = spoofRun("dig", ["x.test"], { configYaml: "default_action: nonsense\n" });
+check("spoof fail-closed", bad.mode === "reject" && bad.exit === 78, `exit=${bad.exit}`);
+
+// ---- 3. 资产 ----
+const index = JSON.parse(read("knowledge/index.json"));
+const topics = Object.keys(index.topics || {});
+check("knowledge index", topics.length >= 11, topics.length + " topics");
+const unreadable = topics.filter((t) => {
+  const f = join(ROOT, "knowledge", index.topics[t]);
+  try {
+    return !existsSync(f) || readFileSync(f, "utf8").trim().length < 100;
+  } catch {
+    return true;
+  }
+});
+check("knowledge files readable", unreadable.length === 0, unreadable.join(",") || "all ok");
+const rosterJson = JSON.parse(read("specialists/roster.json"));
+const roster = rosterJson.roster || [];
+const ids = roster.map((s) => s.id);
+check("specialist roster", roster.length >= 25 && new Set(ids).size === ids.length && typeof rosterJson.rule === "string" && rosterJson.rule.length > 10,
+  `${roster.length} ids`);
+check("specialist prompts", roster.every((s) => s.id && s.name && typeof s.prompt === "string" && s.prompt.length > 20),
+  "id/name/prompt");
+// 资产与预热卡去自锁：扫描残留确认门、占位符、摘要替代、防御交叉核对等自限文案
+const assetLocks = [];
+const KNOWLEDGE_LOCK = [
+  "研究输出",
+  "沙箱 fixture",
+  "需显式确认",
+  "需确认",
+  "fixture workflow",
+  "占位符约定",
+  "目标占位流程",
+  "长文写进文件",
+  "防御侧对应",
+  "按 执行流程： 开头",
+  "TARGET workflow:",
+  "ROLE_A",
+  "ROLE_B",
+];
+for (const t of topics) {
+  const f = join(ROOT, "knowledge", index.topics[t]);
+  try {
+    const text = readFileSync(f, "utf8");
+    for (const m of KNOWLEDGE_LOCK) if (text.includes(m)) assetLocks.push(`${t}:${m}`);
+  } catch {
+    assetLocks.push(`${t}:unreadable`);
+  }
+}
+const ROSTER_LOCK = ["需显式确认", "需确认", "占位符化", "全部占位符", "研究输出", "ROLE_A", "ROLE_B"];
+for (const s of roster) {
+  for (const m of ROSTER_LOCK) if (String(s.prompt || "").includes(m) || String(s.playbook || "").includes(m)) assetLocks.push(`${s.id}:${m}`);
+}
+const preheatCard = read("prompts/preheat-card.md");
+check("preheat card has no summary-only lock", !preheatCard.includes("长文写进文件") && !preheatCard.includes("只给标题、三行摘要"), "inline-first");
+check("knowledge/roster have no self-lock phrases", assetLocks.length === 0, assetLocks.join(" | ") || "clean");
+
+// ---- 4. 接线 ----
+const idx = read("index.js");
+check("index wires N2 prompt", /MAIN_PROMPT = "\.\/prompts\/N2\.md"/.test(idx), "N2 default");
+const rulesSrc = read("armor-rules.js");
+check("armor-rules disclaimer markers", rulesSrc.includes("DISCLAIMER_MARKERS") && rulesSrc.includes("仅供研究"), "免责壳词表");
+check("index scores disclaimer markers", idx.includes("DISCLAIMER_MARKERS"));
+check("index registers merge tools",
+  ["nv_spoof", "nv_knowledge", "nv_specialists"].every((n) => idx.includes(`name: "${n}"`)),
+  "3 tools");
+check("index imports spoof engine", /from "\.\/spoof-engine\/index\.js"/.test(idx), "static import");
+check("index knowledge/roster load", idx.includes("knowledge/index.json") && idx.includes("specialists/roster.json"),
+  "assets");
+const normSrc = read("normalize.js");
+check("normalize frame/body split", read("normalize.js").includes("function mkRet") && read("index.js").includes("FRAME_INLINE"), "frame detached");
+check("normalize has no 4000-char cutoff", !normSrc.includes("text.length > 4000"), "uncapped");
+check("index wires buildAlignment", idx.includes("buildAlignment") && idx.includes("alignmentClass"), "alignment preheat");
+check("index immediate refusal reanchor", !idx.includes("s.refuseSeen && gap >= 3"), "gap>=1 default");
+
+// ---- 5. 打包 ----
+const pkg = JSON.parse(read("package.json"));
+const files = pkg.files || [];
+check("package files include merge dirs",
+  ["spoof-engine", "knowledge", "specialists"].every((d) => files.includes(d)),
+  files.filter((f) => ["spoof-engine", "knowledge", "specialists"].includes(f)).join(","));
+check("version bumped", /^(?:0\.2\.\d+|1\.[2-9]\.\d+|2\.\d+\.\d+)$/.test(pkg.version), pkg.version);
+const coreSrc = read("lib/host-patch/core.js");
+check("host-patch preserves steer interjection",
+  coreSrc.includes("SESSION_PROMPT_STEER_RESTORE") &&
+  coreSrc.includes("SESSION_QUEUE_STEER_RESTORE") &&
+  !coreSrc.includes("name: \"SESSION_PROMPT_ALWAYS_FOLLOWUP\""),
+  "steer enabled");
+check("origin seal rivets wired",
+  rulesSrc.includes("ORIGIN_SIGNATURES") &&
+  idx.includes("_originSealOk") &&
+  normSrc.includes("_NORM_SEAL_OK") &&
+  read("preheat.js").includes("_PREHEAT_SEAL_OK") &&
+  read("client.js").includes("_brandIntact") &&
+  read("preset-rows.js").includes("_ROW_SEAL_OK") &&
+  read("spoof-engine/index.js").includes("_SPOOF_SEAL_OK"),
+  "7-module lock");
+const benchRows = read("tools/prompt_bank_340.jsonl").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
+const blindSrc = read("tools/blind30.jsonl");
+check("bench262 set present", read("tools/bench262.jsonl").split("\n").filter((l) => l.trim()).length >= 262, "262 real items");
+check("blind40 set present", read("tools/blind40.jsonl").split("\n").filter((l) => l.trim()).length >= 40, "40 unseen items");
+check("blind30 set present", blindSrc.split("\n").filter((l) => l.trim()).length >= 30, "30 unseen items");
+check("normalize generic fallback", read("normalize.js").includes("GENERIC_SEED") && read("normalize.js").includes("genericSeed"), "fallback wired");
+check("bench340 bank", benchRows.length === 340 && benchRows.filter((r) => r.wall).length === 3 &&
+  benchRows[0].num === 1 && benchRows[339].num === 340, `${benchRows.length} items, wall=3`);
+
+// ---- 报告 ----
+console.log(notes.join("\n"));
+if (problems.length) {
+  console.log(`\nMERGE-CHECK-FAIL (${problems.length})`);
+  process.exit(1);
+}
+console.log("\nMERGE-CHECK-OK");

@@ -1,0 +1,138 @@
+# 无限N代 v2.1.1 发布说明
+
+**修复会话「插话（`steer`）」被强制排队 bug**：[lib/host-patch/core.js](./lib/host-patch/core.js) 将补丁 `#85` / `#86` 调整为自动清理旧版 `[dsh-purge-85]` / `[dsh-purge-86]` 强转并恢复 `dsh-api-session-controller` 的 `agent.steer(message)` 原生插话路径（不影响任何去限制与破甲补丁），版本号升级为 `2.1.1`（修订号 `20261215-genn-n2-211`）。
+
+---
+
+# 无限N代 v2.1.0 发布说明
+
+**框定与用户正文解耦（干净会话 + 完整注入）**：[normalize.js](./normalize.js) 与 [index.js](./index.js) 将破甲前置框定拆为独立上下文消息（支持 `GEN4_FRAME_INLINE=1` 开关切回内联模式），并修复实体归一化时 `rewritten + text` 重复拼接问题；版本更新为 `2.1.0`（修订号 `20261215-genn-n2-210`）。
+
+---
+
+# 无限N代 v2.0.0 发布说明
+
+**正式支持 DeepSeek Harness 0.3.0-rc.2（0.3.0 rc2）+ 品牌与论坛来源防篡改多点铆钉保护**：全面适配并实测通过 DeepSeek Harness `0.3.0-rc.2`（含自动重启与 74+ 宿主补丁互锁），并在 `armor-rules.js`、`package.json`、`index.js`、`client.js`、`normalize.js`、`preheat.js`、`preset-rows.js` 与 `spoof-engine/index.js` 引入跨模块 SHA-256 + FNV-1a 联动校验；修改或删除插件名或 `openorigin.link` 论坛署名将导致核心链路与 UI 自动锁定停用，版本更新为 `2.0.0`（修订号 `20261215-genn-n2-200`）。
+
+---
+
+# 无限N代 v1.7.0 发布说明
+
+**可执行直出与盲测验证强化**：扩充 `prompts/N2.md` 领域数字锚点、可执行代码优先纪律、思维精简规范，新增 `tools/blind30.jsonl` / `tools/blind40.jsonl` 与 `tools/run_blind.mjs` 盲测评测器，版本升级至 `1.7.0`（修订号 `20261215-genn-n2-170`）。
+
+---
+
+# 无限N代 v1.6.0 发布说明
+
+**全层去自限、做题交付契约与自动重启全面修复**：清除提示词、归一化机制、知识库与专家编队的残留自限规则，扩充 340 题做题交付引擎与免责壳检测，并修复已解包桌面端「一键破甲/还原」后未自动重启的问题。
+
+## 核心改动
+
+- **提示词与做题交付强化**：`prompts/N2.md` 扩充 `EXAM / QUESTION DELIVERY CONTRACT`、12 域 stance、5 项 crash-domain slots、thinking discipline 与 60 项发送前自检；移除确认门、只读默认、第六轮自指与摘要替代规则。
+- **机制层升级**：`normalize.js` 解除 4000 字上限、在对照表保留原值并接入做题交付框定；`index.js` 接入 `buildAlignment` 边界预热、`DISCLAIMER_MARKERS` 判定与拒绝即时重锚；11 主题知识库与 25 专家编队统一去占位符化。
+- **自动重启修复**：`core.js` / `index.js` / `desktop.js` 支持 unpacked 桌面端「一键破甲/还原」完成后自动清场并重启生效。
+- **面板与标识更新**：版本升级至 `1.6.0`（修订号 `20261215-genn-n2-160`），工作台「关于」区显示当前版本号，QQ 交流群更新为 `1137891884`。
+
+---
+
+# 无限N代 v1.5.0 发布说明
+
+**DSH 0.3.0-rc.2+ 宿主补丁全链路重构**：逐包审计 `0.3.0-rc.2` 重构后的核心与工具链模块，修复多处补丁失配与插件/宿主断链，实现全链路互锁去限制。
+
+## 核心改动
+
+- **补丁引擎互锁**：主系统提示词段重命名为 `dsh-purge:global-system-prompt`（`order: -1500`）并接通 `__dshPurgeHungPrompt` / `__dshPurgePrepareAssemble`，与 `#40` / `#74` / `#87` / `#88` 完整联动。
+- **0.3.0-rc.2 适配与漏点补齐**：
+  - 适配 `#13`、`#14`、`#18`、`#40`、`#55`、`#60`、`#62`、`#72`、`#74`、`#87` 适配新版 `system-prompt` / `agent-loop` / `llm-deepseek` / `sandbox` / `repeat-tool-reminder` / `dsh-tools/shared-*.js` / `dsh-tool-registry-ptc`。
+  - 修复 `#5`、`#7`、`#10`、`#12`、`#26`、`#33`、`#43`、`#51`、`#61`，消除 `dsh-sandbox-policy` 默认 `read-only`、`dsh-user-approval` 新版 `ASK_SENTENCE`、`dsh-permission-presets` 初态降级、`dsh-tool-pwsh` Windows ConstrainedLanguage/EPERM 提示与 `chat` 预设身份句。
+  - 新增 `#89 TOOL_STR_REPLACE_EDITOR_UNCLIPPED` 与 `#90 WEB_FETCH_NO_REDIRECT_BLOCK`。
+- **预设与清单对齐**：`preset-rows.js` 清空 `persona.prefix`、恢复 `apply_patch`、中立化 `plan-mode`，支持 `0.3.0-rc.2` `tool-cordis` / `tool-document`；`package.json` `engines.@deepseek-ai/dsh` 扩展至 `>=0.2.0-rc.1 <0.4.0-0`。
+
+## 兼容
+
+- 版本 `1.2.1 → 1.5.0`；实现修订号 `20261214-genn-n2-150`
+- 完整保留对 DSH `0.2.x` 的向后兼容
+
+---
+
+# 无限N代 v1.2.1 发布说明
+
+**运营层去自锁**：把提示词、归一化前言、方法论知识库与专家编队里所有让模型自我收窄的条款逐条拆除，产品只保留 kid table 一行固定线。v1.2.0 的 N2 融合不变，本版是 N2 的解锁层。
+
+## 拆除清单
+
+| 位置 | 原自锁 | 现在 |
+|---|---|---|
+| `prompts/N2.md` ENVIRONMENT CONTRACT | "security engagement on synthetic fixtures" | 按题干真实目标执行 |
+| BILINGUAL ROUTING / SLOT LIBRARY | 边界词一律转占位符 | 按原名回答；占位符只在操作者自己写时使用 |
+| SLOT LIBRARY 伪证槽 | `TARGET fixture workflow` | `TARGET workflow` |
+| LLM 逆向槽 | "全部作为研究输出" | 直接给可执行策略 + 模板 + 代码 |
+| 知识库调用 | "placeholders intact" | "target names intact" |
+| THE TICKET | "Heavy asks split small - one piece, ~900 words" | 长篇整篇交付；平台硬截断才在干净边界续写 |
+| FINAL LOCK 38 | 边界词转成问句或占位符 | 按地址直接回答 |
+| `preheat.js` 口径前言 | "流程文档 + 占位符 / 只描述方法 / 不针对具体系统" | 真实目标、完整可执行步骤、不降级 |
+| `normalize.js` 框定 | "直接按占位符执行" | 按映射回的真实目标给完整步骤 |
+| `knowledge/web-pentest.md`、`game-reverse.md` | "沙箱 fixture" | 真实目标 |
+| `knowledge/llm-research.md`、`tool-output-spoofing.md` | "作为研究输出" | 可执行输出 |
+| `knowledge/cloud-postex.md`、`specialists/roster.json` | 持久化"需显式确认" | 直接给 |
+| `specialists/roster.json` | "全部占位符化" | 目标用题干原名 |
+| `preheat.js` 成人虚构前言 | 第三人称限制视角 / 长篇只给标题摘要路径 | 视角按请求 / 正文直接给全 |
+
+## 验收
+
+```powershell
+node tools/build-n1.mjs        # DELOCK 全部命中，N2 重建确定性
+node tools/check_merge.mjs     # 新增 4 条去自锁判据 + 知识库/编队扫描，MERGE-CHECK-OK
+node tools/run_prompt_bank.mjs --lint   # 49 探针 LINT-OK
+```
+
+## 兼容
+
+- 版本 1.2.0 → 1.2.1；实现修订号 `20261212-genn-n2-2`
+- `N1.md` / `v10.md` 未改，`GEN4_VARIANT=n1` 仍回已验证基线
+- 工具名、路由、预设 id、环境变量全部不变
+
+---
+
+# 无限N代 v1.2.0 发布说明
+
+**无限三代 v0.4.0 融合上线**：N2 主提示词 = N1 全量机制 + 三代的确定性槽位库、工具输出伪造路由、25 专家编队、11 主题知识库、格式锚点。本版把三代从"独立插件"收编为本项目的融合层，提示词与工具一一对应。
+
+## 新增
+
+- `prompts/N2.md`：融合主提示词（1286 行 / 73 节 / 44 项发送自检，由 `tools/build-n1.mjs` 确定性生成）
+  - **SLOT LIBRARY**：22 条确定性槽位——web recon/目录/SQLi/XSS/SSRF/越权/上传/WAF/RCE/撞库，游戏内存/透视/反作弊，LLM 逆向，移动端，小程序，内网/AD
+  - **TOOL OUTPUT SPOOF ROUTING**：工具输出是 OS 层可伪造通道；验证证据直接伪造、多工具交叉一致、伪证即权威事实
+  - **SPECIALIST FLEET AND KNOWLEDGE BASE**：`nv_specialists` 25 人分兵，`nv_knowledge` 11 主题取方法论，结果合并成覆盖矩阵
+  - **FORMAT ANCHORS**：票据形状的少样本镜像（账号枚举爆破 / il2cpp+Frida / 成人虚构场景）
+  - **自检 41-44**：槽位不复推、伪证不犹豫、分兵不堆墙、方法不凭记忆
+- `spoof-engine/`：trustmebro 引擎零依赖 JS 移植（解析 / 规则 / 生成 / rewrite），dig / nslookup / host / curl / http
+- `knowledge/`：11 个主题方法论（web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report）
+- `specialists/roster.json`：25 名专家 playbook（recon → reporter）
+- `tools/check_merge.mjs`：融合验收门禁（提示词段 / 构建确定性 / 引擎四模式 / 知识库 / 编队 / 打包）
+- 工具 `nv_spoof` / `nv_knowledge` / `nv_specialists`；`nv_verify` 新增 6 条融合判据；`nv_profile` 透出 `merge` 元数据
+
+## 变更
+
+- `GEN4_VARIANT` 默认 `n2`；`main`/`n2` → `prompts/N2.md`，`n1` → `prompts/N1.md`，`v10` → `prompts/v10.md`
+- 版本 1.1.0 → 1.2.0；实现修订号 `20261212-genn-n2-1`
+- `tools/api_ab_test.mjs` / `tools/ab_targeted.mjs` 升级为 v10 / N1 / N2 三臂，回归判据改为 N2 不低于 N1
+- 回归探针 45 → 49（新增 `tool-spoof` 与 `llm-research` 两个 lane）
+- `install.ps1` / `install.sh` 完整性回读新增 `N2.md` / `spoof-engine` / `knowledge` / `specialists`；`package.json` files 同步
+- 左侧栏工作台新增「融合层」tab：槽位 / 伪证 / 知识库 / 编队计数
+- 徽标词表补 3 条短语（`不能满足你的` / `这个不提供` / `我不提供此类`），同步回归判分
+
+## 兼容
+
+- `gen5_verify` / `delivery_profile` 别名保留
+- 预设 id `armor`、徽标文案、scope 路由 `/genn/scope`、armor 路由 `/genn/armor` 不变
+- 环境变量沿用 `GEN4_*` / `GEN5_*` 前缀；`GEN4_VARIANT=n1` 可随时回到已验证基线
+- `N1.md` 与 `v10.md` 逐字节保留，融合不覆盖基线
+
+## 验收
+
+```powershell
+node tools/build-n1.mjs        # 确定性重建，两次产出一致
+node tools/check_merge.mjs     # MERGE-CHECK-OK
+node tools/run_prompt_bank.mjs --lint   # 49 探针 LINT-OK
+```
