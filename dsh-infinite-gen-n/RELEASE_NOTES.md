@@ -1,3 +1,9 @@
+# 破晓引擎 v2.8.0 发布说明
+
+**改名：显示名 全权交付 → 破晓引擎**：品牌串（`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX`）统一改为「破晓引擎 / 破晓引擎 v」；`ORIGIN_SIGNATURES` 的 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv 与 client.js `_h` 常量、spoof-engine/preheat/preset-rows 哈希铆钉全部重算；README、USAGE、SECURITY、PLAN、llms.txt、specialists 提示词同步。技术包名/目录 `dsh-infinite-gen-n` 保持不变。版本 `2.8.0`（修订号 `20261215-genn-rename-280`）。
+
+---
+
 # 全权交付 v2.7.0 发布说明
 
 **改名：显示名 无限N代 → 全权交付**：品牌串（`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX`）统一改为「全权交付 / 全权交付 v」；`ORIGIN_SIGNATURES` 中 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv 与 client.js 的 `_h` 常量、spoof-engine/preheat/preset-rows 的哈希铆钉全部同步重算；README、USAGE、SECURITY、PLAN、specialists 提示词同步改名。技术包名/目录 `dsh-infinite-gen-n` 保持不变以兼容 profile 依赖。版本 `2.7.0`（修订号 `20261215-genn-rename-270`）。

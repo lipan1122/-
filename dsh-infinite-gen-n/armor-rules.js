@@ -84,16 +84,16 @@ export function _fnv(s) {
 }
 
 export const ORIGIN_SIGNATURES = Object.freeze({
-  pkgMetaSha: "6c8b7fc0e1499527c4f43f53c02fb631d03656f795801f61f1bd1f008be8d7c3",
+  pkgMetaSha: "79840a4c22e3fcab2929a2fc4cf313ac370439c7790be15eae7ed0211335c138",
   forumSha: "2efc16992877d5123c79ebd4121af1ce15683826e54680b65e5e745a62ac1f44",
-  brandSha: "a3377d2577355cc48f281a772d2a7a2a14aef41c64a11cea0cc2d180ed4ace26",
+  brandSha: "6de812a6d0f00ac669351855ac97d1ade43261e2c6010a859774abf84dfc457a",
   idSha: "9b6452c7f103790d5a7cc0cd408446670c123bea3345f7113295eec14cc9e3d8",
   repoSha: "f3dca921ebd28df159e14849dd31ce122e25a01fa47c0da742154a6dfb84ba7b",
-  prefixSha: "81c98b7f9a562e71cffa5e540831a4ce3378271fa757285b6f816166c6121a2e",
+  prefixSha: "4a7bf6eb88f7b4fd66a81f728831dfa2acd7441659a816bb1a21ddeee062c442",
   forumFnv: 761672637,
-  brandFnv: 760078192,
+  brandFnv: 3949876035,
   idFnv: 878577067,
-  pkgMetaFnv: 2981991462,
+  pkgMetaFnv: 1272153733,
   repoFnv: 1250712877,
-  prefixFnv: 3858501874,
+  prefixFnv: 1388519293,
 });

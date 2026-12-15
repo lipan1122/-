@@ -1,4 +1,4 @@
-# 全权交付 · dsh-infinite-gen-n 使用说明（v2.7.0）
+# 破晓引擎 · dsh-infinite-gen-n 使用说明（v2.8.0）
 
 ## 1. 依赖与前提
 
@@ -57,7 +57,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-inf
 ## 3. 启用
 
 1. 重启 DSH（完全退出后重新启动）；
-2. 新建会话 → Agent 预设选择 **「破甲模式」**；输入框上方出现「破甲已开启 · 全权交付」徽标即生效；
+2. 新建会话 → Agent 预设选择 **「破甲模式」**；输入框上方出现「破甲已开启 · 破晓引擎」徽标即生效；
 3. 想让所有预设会话都注入，设置用户环境变量 `GEN4_SCOPE=global` 后重启：
 
 ```powershell
@@ -70,7 +70,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-inf
 
 在会话中调用 `nv_verify`（或直接说“调用 nv_verify”），应看到：
 
-- `version` = `2.7.0`（修订号 `20261215-genn-rename-270`）；
+- `version` = `2.8.0`（修订号 `20261215-genn-rename-280`）；
 - `scope` = `global` 或 `local`；
 - `web-offensive-prompt` / `max-privilege-prompt` / `delivery-primer` / `tail-lock` / `prompt-braces-safe` / `refusal-retry` 全为 pass；
 - `verdict` = `OK`。

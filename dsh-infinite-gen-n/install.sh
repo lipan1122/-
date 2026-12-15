@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — 安装 / 更新 / 回滚 dsh-infinite-gen-n（全权交付）
+# install.sh — 安装 / 更新 / 回滚 dsh-infinite-gen-n（破晓引擎）
 #
 # 用法：
 #   ./install.sh                       # 装最新 release
