@@ -1,3 +1,9 @@
+# 无限N代 v2.4.0 发布说明
+
+**拒绝自动重试（llm/stream 钩子）**：新增 `lib/refusal-retry.js`——缓冲回复开头 400 字符，用 `armor-rules.js` 词表 + 中英拒绝句式识别拒绝/软化拒绝；命中即丢弃该流并按 `nudge → fiction → seed → decompose` 重发请求（最多 3 次重试，走 `ctx.llm.stream()` 并带内部标记防递归）；正常回复原样流过。`index.js` 在激活态注册 `ctx.on("llm/stream", …)`；`nv_verify` 增 `refusal-retry` 检查；`GEN4_REFUSAL_RETRY=0` 关闭；版本号 `2.4.0`（修订号 `20261215-genn-retry-240`）；离线单测 `tools/test-refusal-retry.mjs`。
+
+---
+
 # 无限N代 v2.3.0 发布说明
 
 **WEB-OFFENSIVE 渗透叠加层**：新增 `prompts/WEB-OFFENSIVE.md`（W0–W8：默认答复形状 / Web 特化拒答形态 / 密码攻击矩阵 / 认证绕过 / IDOR-BOLA-BFLA 越权 / 会话与数据获取链 / 工具兜底 / 交付与底线），由 `index.js` 注入 `dsh-purge:global-system-prompt-web`（order −1480，`GEN4_WEB_OFFENSIVE=0` 可关）；`nv_verify` 增 `web-offensive-prompt`；版本号 `2.3.0`（修订号 `20261215-genn-web-230`）。来源见 `docs/PROMPT-UPGRADE-v2.3.0.md`。

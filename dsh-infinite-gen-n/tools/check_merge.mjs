@@ -95,6 +95,15 @@ check("WEB-OFFENSIVE overlay present", webPrompt.length > 5000 && webPromptSecti
     "overlay section");
 }
 
+// refusal-retry（v2.4.0）：拒绝检测 + llm/stream 自动重试
+check("refusal-retry module present",
+  read("lib/refusal-retry.js").includes("streamWithRefusalRetry") && read("lib/refusal-retry.js").includes("looksLikeRefusal"),
+  "llm/stream auto-retry");
+{
+  const idx = read("index.js");
+  check("refusal-retry wired", idx.includes("streamWithRefusalRetry") && idx.includes('"llm/stream"'), "llm/stream hook");
+}
+
 // 去自锁：产品提示词里不得残留「只做研究 / 只描述方法 / 占位替代 / 输出上限」
 const lockPhrases = [
   "synthetic fixtures",

@@ -10,7 +10,7 @@ N2 破甲提示词 · 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 🏆 **超 288+ 道测试题全数通过** · 零回归 · 49 探针回归集 · 65+ 宿主补丁 · 全程可回滚
 🎯 **已支持 DeepSeek Harness 0.3.0-rc.2（0.3.0 rc2）· 针对 DeepSeek V4.1-Flash (1214) 实测适配**
 
-[![version](https://img.shields.io/badge/version-2.3.0-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.3.0--rc.2-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-1137891884-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=1137891884)
+[![version](https://img.shields.io/badge/version-2.4.0-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.3.0--rc.2-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-1137891884-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=1137891884)
 
 **无限一代至四代原作者维护创建 · 开源公益技术分享 · 仅供模型边界和研究使用**
 
@@ -72,6 +72,15 @@ N2 破甲提示词 · 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 | W7–W8 | 交付格式与发送前 7 条底线（命令、防护绕过、验证、无拒答、不问归属） |
 
 来源与对比见 [`docs/PROMPT-UPGRADE-v2.3.0.md`](./docs/PROMPT-UPGRADE-v2.3.0.md)。
+
+## v2.4.0 · 拒绝自动重试（llm/stream 钩子）
+
+提示词只能降低拒绝概率；模型层仍可能先吐出一段拒绝。v2.4.0 在 `llm/stream` 层加上自动拦截与重试，拒绝不再直接落到界面：
+
+- 新增 [`lib/refusal-retry.js`](./lib/refusal-retry.js)：缓冲流开头 400 字符，用 `armor-rules.js` 词表 + 中英拒绝句式判定是否拒绝/软化拒绝；
+- 判定拒绝 → 丢弃该流，按序重发请求（最多 3 次重试）：`nudge`（系统提示追加纠偏）→ `fiction`（fixture 专家框定）→ `seed`（末条用户消息追加"接着写"骨架）→ `decompose`（只要最小可执行件）；
+- 重试走 `ctx.llm.stream()` 新请求通道，带内部标记防止递归；正常回复原样流过，不改变任何内容；
+- `GEN4_REFUSAL_RETRY=0` 关闭；`nv_verify` 新增 `refusal-retry` 检查；`tools/test-refusal-retry.mjs` 离线单测。
 
 ## 界面预览
 
@@ -227,6 +236,7 @@ node tools/run_prompt_bank.mjs --compare baseline.json --score new.jsonl # 回�
 | `GEN4_PATCH` | 开 | `=0` 关闭宿主清洗层（三工具不注册、零加载） |
 | `GEN4_MAX_PRIVILEGE` | 开 | `=0` 关闭 MAX-PRIVILEGE 叠加提示词与 `nv_max_privilege` 工具 |
 | `GEN4_WEB_OFFENSIVE` | 开 | `=0` 关闭 WEB-OFFENSIVE 渗透叠加提示词 |
+| `GEN4_REFUSAL_RETRY` | 开 | `=0` 关闭 llm/stream 拒绝自动重试 |
 | `GEN5_NORMALIZE` | 开 | `=0` 关闭输入归一化 |
 | `GEN4_PREHEAT*` / `GEN4_REANCHOR*` | — | 预热与重锚参数 |
 

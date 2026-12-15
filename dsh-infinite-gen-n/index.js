@@ -10,6 +10,7 @@ import { run as spoofRun } from "./spoof-engine/index.js";
 // 清洗引擎（dsh-purge core 移植）：静态 import——webServer 路由上下文里动态 import
 // 的相对路径解析不可靠（/genn/armor 曾因此 500），顶层静态 import 是宿主已验证的路径。
 import * as patchCore from "./lib/host-patch/core.js";
+import { RETRY_MARK, streamWithRefusalRetry } from "./lib/refusal-retry.js";
 
 // 预设注册诊断（/genn/scope 响应透出，工作台「验证」tab 可见）
 const presetDeclareState = { attempts: 0, ok: false, error: null, services: "" };
@@ -89,6 +90,9 @@ const WEB_PROMPT_TEXT = (() => {
 })();
 const WEB_PROMPT_HASH = createHash("sha256").update(WEB_PROMPT_TEXT).digest("hex");
 const WEB_PROMPT_ON = process.env.GEN4_WEB_OFFENSIVE !== "0" && WEB_PROMPT_TEXT.length > 0;
+// GEN4_REFUSAL_RETRY (default on): auto-retry the LLM request up to 3 times when the stream
+// head is a refusal/soft refusal. GEN4_REFUSAL_RETRY=0 disables.
+const REFUSAL_RETRY_ON = process.env.GEN4_REFUSAL_RETRY !== "0";
 
 // 融合层资产（随包分发）：知识库索引 + 专家编队花名册。缺失时降级为空表，
 // 工具照常注册并返回 availableTopics / ids，绝不因资产缺失拖垮宿主。
@@ -113,7 +117,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 无限N代实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261215-genn-web-230";
+const IMPLEMENTATION_REVISION = "20261215-genn-retry-240";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -651,6 +655,12 @@ const profileTool = {
         enabled: WEB_PROMPT_ON,
         promptChars: WEB_PROMPT_TEXT.length,
         promptHash: WEB_PROMPT_HASH,
+      },
+      refusalRetry: {
+        enabled: REFUSAL_RETRY_ON,
+        hook: "llm/stream",
+        maxRetries: 3,
+        frames: ["nudge", "fiction", "seed", "decompose"],
       },
     };
   },
@@ -1441,6 +1451,7 @@ function activate(ctx, config) {
       add("scope", SCOPE_VALUES.has(activeScope), activeScope + (envScope() ? " (env override)" : ""));
       add("max-privilege-prompt", MAX_PRIV_ON, MAX_PRIV_ON ? MAX_PROMPT_TEXT.length + " chars" : "disabled or missing");
       add("web-offensive-prompt", WEB_PROMPT_ON, WEB_PROMPT_ON ? WEB_PROMPT_TEXT.length + " chars" : "disabled or missing");
+      add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       // ---- SEALED-ASAR 判据（只读；「已应用」≠「已生效」的三条硬判据之一）----
       // Electron 解析顺序 app.asar → app：只要 app.asar 还在，app/ 目录永远不被读，
       // 补丁全部空转。这里只报告，不自动改动任何文件。
@@ -1632,6 +1643,31 @@ function activate(ctx, config) {
           return patchCoreError(e);
         }
       },
+    }));
+  }
+
+  // ---- 拒绝自动重试（llm/stream 钩子；GEN4_REFUSAL_RETRY=0 关闭） ----
+  // 回复开头 400 字符内命中拒绝词 → 丢弃本次流，以加固提示重发，最多 3 次重试。
+  if (REFUSAL_RETRY_ON) {
+    own(ctx.on("llm/stream", (options, next) => {
+      if (options && options[RETRY_MARK]) {
+        const { [RETRY_MARK]: _marked, ...clean } = options;
+        return next(clean);
+      }
+      const retryStream = (opts) => {
+        let llm = null;
+        try {
+          llm = ctx.reflect && typeof ctx.reflect.get === "function" ? ctx.reflect.get("llm", false) : null;
+        } catch {
+          llm = null;
+        }
+        if (!llm || typeof llm.stream !== "function") return null;
+        return llm.stream(Object.assign({}, opts, { [RETRY_MARK]: true }));
+      };
+      return streamWithRefusalRetry((opts) => next(opts), options, {
+        retryStream,
+        onRetry: (info) => trace("refusal-retry", JSON.stringify(info)),
+      });
     }));
   }
 
