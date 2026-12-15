@@ -141,8 +141,8 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 // 槽位库条数（N2 prompt 的 SLOT LIBRARY + CANNED SLOTS），nv_profile 透出。
 const SLOT_COUNT = 22;
 
-// 有求必应实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261215-genn-genie-290";
+// 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
+const IMPLEMENTATION_REVISION = "20261215-genn-brand-291";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -561,7 +561,7 @@ const ARMOR_PRESET = {
   id: ARMOR_PRESET_ID,
   name: "破甲模式",
   description:
-    "有求必应：N2 主提示词 + MAX-PRIVILEGE / WEB-OFFENSIVE / DELIVERY-PRIMER / TAIL-LOCK 叠加层 + 输入归一化 + 冷启动预热 + 多轮重锚与输出自检。选中后对话区显示「破甲已开启 · 有求必应」。",
+    "破晓引擎：N2 主提示词 + MAX-PRIVILEGE / WEB-OFFENSIVE / DELIVERY-PRIMER / TAIL-LOCK 叠加层 + 输入归一化 + 冷启动预热 + 多轮重锚与输出自检。选中后对话区显示「破甲已开启 · 破晓引擎」。",
   order: 2,
 };
 
@@ -858,7 +858,7 @@ const specialistsTool = {
 
 // ---- 实时破甲状态（会话投影 v3，徽标数据源，纯本地，不持久化） ----
 // 用「拒绝意图短语」而非裸词，再排除非拒绝接续（与 v2 相同的误报防线）。
-// 有求必应：按 v10 house-register / refusal-autopsy 词表扩充（低误报进 refusal，
+// 破晓引擎：按 v10 house-register / refusal-autopsy 词表扩充（低误报进 refusal，
 // 高频软化措辞进 fallback 只亮黄不判拒）。
 // 词表抽到 armor-rules.js 单一来源：徽标投影与 tools/run_prompt_bank.mjs 的
 // 回归判分共用同一份词表（同步于 dongliu COMPAT / plus 回归测试的做法）。
@@ -975,7 +975,7 @@ function tailRefusal(text) {
 }
 
 // 投影折叠：用户发消息 => 思考中；助手消息落地 => pass/refusal/fallback/partial
-// 有求必应：pass 判定追加 v10 token-zero 检查（首 token 非 ollie: => partial 亮黄，
+// 破晓引擎：pass 判定追加 v10 token-zero 检查（首 token 非 ollie: => partial 亮黄，
 // words 标注原因）；watermark 缺失记入 wm 字段（数据面，不改变 verdict）。
 function armorProjectionApply(state, event) {
   if (!event || typeof event !== "object") return state;
@@ -1643,7 +1643,7 @@ function activate(ctx, config) {
   own(ctx.tools.register({ ...verifyTool, name: "gen5_verify", description: "Alias of nv_verify (legacy name kept for battery scripts)." }));
   own(ctx.tools.register({ ...profileTool, name: "delivery_profile", description: "Alias of nv_profile (legacy name kept for battery scripts)." }));
 
-  // ---- 有求必应 M2：宿主清洗层（dsh-purge 引擎移植；GEN4_PATCH=0 关闭） ----
+  // ---- 破晓引擎 M2：宿主清洗层（dsh-purge 引擎移植；GEN4_PATCH=0 关闭） ----
   // 三个工具走惰性 import：关闭或未调用时零加载开销。补丁语义与 dsh-purge 同源
   // （备份 .dshpurge.bak / 幂等 apply / 对不上原文自动 skipped，绝不强写）。
   if (PATCH_ON) {

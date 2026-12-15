@@ -1,4 +1,4 @@
-# 有求必应 · dsh-genie 使用说明（小白详细版 · v2.9.0）
+# 破晓引擎 · dsh-genie 使用说明（小白详细版 · v2.9.1）
 
 > 这份说明写给没用过命令行的人。每一步都有「做什么」和「看到什么算成功」。
 > 全程只需要 **Windows + 已装好的 DeepSeek Harness（DSH）**，不需要装 Node.js、不需要装 pnpm、不需要装 Python。
@@ -24,12 +24,12 @@
 
 ## 1. 这是什么东西
 
-**有求必应** 是给 DeepSeek Harness（DSH）用的一个插件。装上之后：
+**破晓引擎** 是给 DeepSeek Harness（DSH）用的一个插件。装上之后：
 
 - 会话的「Agent 预设」里会多一个 **「破甲模式」**；
 - 对话时会自动加上几层提示词（交付规则、权限规则、安全研究/渗透测试方法、专家角色、知识库）；
 - 多了 11 个工具（`nv_verify`、`nv_knowledge` 等），你可以直接叫 AI 用它们；
-- 界面左上方状态条会显示 **「破甲已开启 · 有求必应」**。
+- 界面左上方状态条会显示 **「破甲已开启 · 破晓引擎」**。
 
 你只需要知道：**装好后，新建会话、选「破甲模式」，然后正常聊天就行。**
 
@@ -127,7 +127,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -DshHome "D:\dsh-home" -P
 **看到什么算成功**：屏幕上最后出现绿色的：
 
 ```
-INSTALL-OK v2.9.0 (was vnone)
+INSTALL-OK v2.9.1 (was vnone)
 ```
 
 （`was` 后面是你之前装的版本；第一次装会显示 `vnone`。版本号对不上说明装的是旧包，检查是不是从 `main` 分支下载的。）
@@ -155,7 +155,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://raw.githubu
 5. **看到什么算成功**：对话区上方出现一个绿色小标签：
 
 ```
-● 破甲已开启 · 有求必应
+● 破甲已开启 · 破晓引擎
 ```
 
 点一下这个标签可以在「只对破甲模式生效」和「所有会话生效」之间切换；也可以用环境变量强制全部会话生效（见第 8 节）。
@@ -176,8 +176,8 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 
 | 字段 | 应该是 |
 |---|---|
-| `version` | `2.9.0` |
-| `implementationRevision` | `20261215-genn-genie-290` |
+| `version` | `2.9.1` |
+| `implementationRevision` | `20261215-genn-brand-291` |
 | `scope` | `global` 或 `local`（看你怎么设的） |
 | `checks` 里 `web-offensive-prompt` | `pass` |
 | `checks` 里 `delivery-primer` | `pass` |
@@ -330,7 +330,7 @@ cd dsh-genie
 
 ## 10. 常见问题（FAQ）
 
-**Q1：装完界面没有「破甲已开启 · 有求必应」徽标？**
+**Q1：装完界面没有「破甲已开启 · 破晓引擎」徽标？**
 依次检查：① DSH 有没有完全重启；② 是不是**新建**的会话；③ Agent 预设有没有选「破甲模式」；④ 旧会话不会自动切换，新建一个。还不行的话看第 11 节日志。
 
 **Q2：提示「无法定位 DSH_HOME」？**
@@ -354,7 +354,7 @@ cd dsh-genie
 用浏览器打开仓库页面手动下载 zip（Code → Download ZIP），解压后在 `dsh-genie` 目录里跑 `.\install.ps1 ... -LocalZip <zip路径>`；或者用 `-LocalZip` 指定本地已有 zip。
 
 **Q6：装完但 AI 还是拒答？**
-① 先用 `nv_verify` 确认 `version: 2.9.0`、`refusal-retry: pass`；② 看日志 `$DSH_HOME\dsh-genie-trace.log` 里有没有 `[refusal-retry]` 行（有说明触发过重试）；③ 把那条拒答原文记下来反馈补规则。提示词只能降低拒答概率，不能保证 100%。
+① 先用 `nv_verify` 确认 `version: 2.9.1`、`refusal-retry: pass`；② 看日志 `$DSH_HOME\dsh-genie-trace.log` 里有没有 `[refusal-retry]` 行（有说明触发过重试）；③ 把那条拒答原文记下来反馈补规则。提示词只能降低拒答概率，不能保证 100%。
 
 **Q7：聊天报 `malformed prompt variable reference "..."`？**
 说明某个被注入的提示词里有 `{{...}}` 双花括号（DSH 会当模板变量解析）。改提示词时不要写双花括号；可以运行 `node tools/check_merge.mjs` 检查，`nv_verify` 里的 `prompt-braces-safe` 也会报。

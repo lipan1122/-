@@ -1,3 +1,9 @@
+# 破晓引擎（dsh-genie）v2.9.1 发布说明
+
+**显示名回退为「破晓引擎」**：保留包名 / 插件 id / 目录的 `dsh-genie`（更短好记），品牌串（`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX`）改为「破晓引擎 / 破晓引擎 v」。`ORIGIN_SIGNATURES` 的 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv 与 client.js `_h` 常量、spoof-engine/preheat/preset-rows 哈希铆钉重算。版本 `2.9.1`（修订号 `20261215-genn-brand-291`）。
+
+---
+
 # 有求必应（dsh-genie）v2.9.0 发布说明
 
 **正式改名：破晓引擎 / dsh-infinite-gen-n → 有求必应 / dsh-genie**

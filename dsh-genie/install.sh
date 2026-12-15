@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — 安装 / 更新 / 回滚 dsh-genie（有求必应）
+# install.sh — 安装 / 更新 / 回滚 dsh-genie（破晓引擎）
 #
 # 用法：
 #   ./install.sh                       # 装最新 release

@@ -1,4 +1,4 @@
-﻿# uninstall.ps1 — 卸载 dsh-genie（有求必应）
+﻿# uninstall.ps1 — 卸载 dsh-genie（破晓引擎）
 #
 # 做三件事：删三处插件目录 → 摘掉 profile 依赖条目 → 提示重启。
 # 不碰：sessions/、credentials、plugin-backups/、其他插件。

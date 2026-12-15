@@ -1,4 +1,4 @@
-# install.ps1 — 安装 / 更新 / 回滚 dsh-genie（有求必应）
+# install.ps1 — 安装 / 更新 / 回滚 dsh-genie（破晓引擎）
 #
 # 用法（在仓库目录里执行）：
 #   .\install.ps1                        # 从当前目录安装（推荐）
