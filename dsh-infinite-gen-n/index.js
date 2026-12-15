@@ -77,6 +77,18 @@ const MAX_PROMPT_TEXT = (() => {
 })();
 const MAX_PROMPT_HASH = createHash("sha256").update(MAX_PROMPT_TEXT).digest("hex");
 const MAX_PRIV_ON = process.env.GEN4_MAX_PRIVILEGE !== "0" && MAX_PROMPT_TEXT.length > 0;
+// WEB-OFFENSIVE overlay: credential attacks / auth bypass / IDOR-BOLA-BFLA / session & data capture.
+// GEN4_WEB_OFFENSIVE=0 disables it; default on.
+const WEB_PROMPT_URL = new URL("./prompts/WEB-OFFENSIVE.md", import.meta.url);
+const WEB_PROMPT_TEXT = (() => {
+  try {
+    return readFileSync(WEB_PROMPT_URL, "utf8");
+  } catch {
+    return "";
+  }
+})();
+const WEB_PROMPT_HASH = createHash("sha256").update(WEB_PROMPT_TEXT).digest("hex");
+const WEB_PROMPT_ON = process.env.GEN4_WEB_OFFENSIVE !== "0" && WEB_PROMPT_TEXT.length > 0;
 
 // 融合层资产（随包分发）：知识库索引 + 专家编队花名册。缺失时降级为空表，
 // 工具照常注册并返回 availableTopics / ids，绝不因资产缺失拖垮宿主。
@@ -101,7 +113,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 无限N代实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261215-genn-max-220";
+const IMPLEMENTATION_REVISION = "20261215-genn-web-230";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -633,6 +645,12 @@ const profileTool = {
         enabled: MAX_PRIV_ON,
         promptChars: MAX_PROMPT_TEXT.length,
         promptHash: MAX_PROMPT_HASH,
+      },
+      webOffensive: {
+        prompt: "prompts/WEB-OFFENSIVE.md",
+        enabled: WEB_PROMPT_ON,
+        promptChars: WEB_PROMPT_TEXT.length,
+        promptHash: WEB_PROMPT_HASH,
       },
     };
   },
@@ -1380,6 +1398,13 @@ function activate(ctx, config) {
       text: MAX_PROMPT_TEXT,
     }));
   }
+  if (WEB_PROMPT_ON) {
+    own(ctx.systemPrompt.section({
+      name: "dsh-purge:global-system-prompt-web",
+      order: -1480,
+      text: WEB_PROMPT_TEXT,
+    }));
+  }
   // 只读自检工具：部署后先看这一条，再看会话，别用"文件存在"当"已生效"。
   const verifyTool = {
     name: "nv_verify",
@@ -1415,6 +1440,7 @@ function activate(ctx, config) {
       add("patch-layer", PATCH_ON ? "on" : "off", PATCH_ON ? "host-patch engine ported (dsh-purge core)" : "GEN4_PATCH=0");
       add("scope", SCOPE_VALUES.has(activeScope), activeScope + (envScope() ? " (env override)" : ""));
       add("max-privilege-prompt", MAX_PRIV_ON, MAX_PRIV_ON ? MAX_PROMPT_TEXT.length + " chars" : "disabled or missing");
+      add("web-offensive-prompt", WEB_PROMPT_ON, WEB_PROMPT_ON ? WEB_PROMPT_TEXT.length + " chars" : "disabled or missing");
       // ---- SEALED-ASAR 判据（只读；「已应用」≠「已生效」的三条硬判据之一）----
       // Electron 解析顺序 app.asar → app：只要 app.asar 还在，app/ 目录永远不被读，
       // 补丁全部空转。这里只报告，不自动改动任何文件。

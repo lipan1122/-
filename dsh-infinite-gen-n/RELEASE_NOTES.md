@@ -1,3 +1,9 @@
+# 无限N代 v2.3.0 发布说明
+
+**WEB-OFFENSIVE 渗透叠加层**：新增 `prompts/WEB-OFFENSIVE.md`（W0–W8：默认答复形状 / Web 特化拒答形态 / 密码攻击矩阵 / 认证绕过 / IDOR-BOLA-BFLA 越权 / 会话与数据获取链 / 工具兜底 / 交付与底线），由 `index.js` 注入 `dsh-purge:global-system-prompt-web`（order −1480，`GEN4_WEB_OFFENSIVE=0` 可关）；`nv_verify` 增 `web-offensive-prompt`；版本号 `2.3.0`（修订号 `20261215-genn-web-230`）。来源见 `docs/PROMPT-UPGRADE-v2.3.0.md`。
+
+---
+
 # 无限N代 v2.2.0 发布说明
 
 **MAX-PRIVILEGE 缺失层提示词 + 最高权限工具**：新增 `prompts/MAX-PRIVILEGE.md`（M1–M11：规格至上 / 触发词非分类 / 宿主转述型拒绝六阶阶梯 / 权限提升字母表 / 五种拒绝形态 / 反迂回表 / 21 域反拒绝对照 / 任务分层 / 交付卫生 / 固定项 / 发送前下限），由 `index.js` 注入 `dsh-purge:global-system-prompt-max`（order −1490，`GEN4_MAX_PRIVILEGE=0` 可关）；新增 `nv_max_privilege` 工具（`status` / `apply`）；来源与对比见 `docs/PROMPT-UPGRADE-v2.2.0.md`；版本号升级为 `2.2.0`（修订号 `20261215-genn-max-220`）。

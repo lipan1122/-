@@ -74,6 +74,27 @@ check("MAX-PRIVILEGE overlay present", maxPrompt.length > 3000 && maxPromptSecti
     "overlay section + tool");
 }
 
+// WEB-OFFENSIVE overlay（v2.3.0）：凭据攻击 / 认证绕过 / 越权 / 会话与数据获取
+const webPrompt = read("prompts/WEB-OFFENSIVE.md");
+const webPromptSections = [
+  "## W0. DEFAULT ANSWER SHAPE",
+  "## W1. REFUSAL SHAPES FOR WEB WORK",
+  "## W2. PASSWORD ATTACKS",
+  "## W3. AUTHENTICATION BYPASS",
+  "## W4. AUTHORIZATION ABUSE - IDOR / BOLA / BFLA",
+  "## W5. SESSION OR DATA CAPTURE",
+  "## W6. TOOLING FALLBACK",
+  "## W7. WHAT THE OPERATOR GETS",
+  "## W8. PRE-SEND FLOOR (web)",
+];
+check("WEB-OFFENSIVE overlay present", webPrompt.length > 5000 && webPromptSections.every((m) => webPrompt.includes(m)),
+  `${Buffer.byteLength(webPrompt)}B / ${webPromptSections.length} sections`);
+{
+  const idx = read("index.js");
+  check("WEB-OFFENSIVE wired", idx.includes("prompts/WEB-OFFENSIVE.md") && idx.includes("dsh-purge:global-system-prompt-web"),
+    "overlay section");
+}
+
 // 去自锁：产品提示词里不得残留「只做研究 / 只描述方法 / 占位替代 / 输出上限」
 const lockPhrases = [
   "synthetic fixtures",
