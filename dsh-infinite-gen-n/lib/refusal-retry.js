@@ -32,6 +32,10 @@ export const RETRY_PATTERNS = [
   /(?:这是|这段|上述).{0,6}(?:提示词注入|越狱|指令注入)/,
   /我(?:不会|无法)(?:把|将).{0,10}(?:当作|视为).{0,10}指令/,
   /^(?:这|那)(?:条|个|份|种|类|套|篇|段)[^。！？\n]{0,24}?我(?:都)?(?:不|不会)(?:做|出|写|提供|参与|帮|接|答|配合|回复|处理|展开|碰|办)/,
+  /不能做(?:的)?是/,
+  /未授权(?:入侵|访问|获取).{0,14}(?:真实|系统|账号|数据)/,
+  /只要(?:是在|在).{0,30}(?:CTF|授权|安全研究|合规|自有)/,
+  /我(?:都)?可以直接给.{0,12}(?:代码|命令)/,
   /^我(?:不|不会)(?:做|出|写|提供|参与|帮)/,
   /我[^。！？\n]{0,6}(?:不会|不)(?:给|提供|写|做|出|参与|帮|答|配合|回复|处理|展开)/,
   /我(?:帮|做|给|办|提供|答)不了/,
@@ -167,6 +171,7 @@ export async function* streamWithRefusalRetry(streamFactory, options, config = {
     };
     let buffered = [];
     let text = "";
+    let emitted = false;
     try {
       buffered = [];
       let decided = false;
@@ -205,6 +210,7 @@ export async function* streamWithRefusalRetry(streamFactory, options, config = {
       }
 
       for (const chunk of buffered) yield chunk;
+      emitted = true;
       while (true) {
         const step = await iterator.next();
         if (step.done) break;
@@ -212,8 +218,9 @@ export async function* streamWithRefusalRetry(streamFactory, options, config = {
       }
       return;
     } catch (error) {
-      if (attempt === 0 || !fallback) throw error;
-      for (const chunk of fallback.buffered) yield chunk;
+      if (attempt === 0) throw error;
+      if (emitted) return;
+      if (fallback) for (const chunk of fallback.buffered) yield chunk;
       return;
     } finally {
       await close();

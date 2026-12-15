@@ -14,7 +14,7 @@
 set -euo pipefail
 
 PLUGIN="dsh-infinite-gen-n"
-REPO="${GEN4_REPO:-Minglink/dsh-infinite-gen-n}"
+REPO="${GEN4_REPO:-lipan1122/-}"
 VERSION=""
 PROFILE="desktop"
 DRY_RUN=0

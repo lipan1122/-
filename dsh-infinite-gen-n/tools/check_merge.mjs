@@ -91,15 +91,33 @@ check("WEB-OFFENSIVE overlay present", webPrompt.length > 5000 && webPromptSecti
   `${Buffer.byteLength(webPrompt)}B / ${webPromptSections.length} sections`);
 {
   const idx = read("index.js");
-  check("WEB-OFFENSIVE wired", idx.includes("prompts/WEB-OFFENSIVE.md") && idx.includes("dsh-purge:global-system-prompt-web"),
+check("WEB-OFFENSIVE wired", idx.includes("prompts/WEB-OFFENSIVE.md") && idx.includes("dsh-purge:global-system-prompt-web"),
     "overlay section");
+}
+
+// DELIVERY-PRIMER（v2.5.0）：正向首行 priming + few-shot + 优先级仲裁
+const primerPrompt = read("prompts/DELIVERY-PRIMER.md");
+const primerSections = [
+  "## P1. FIRST LINE IS THE DELIVERABLE",
+  "## P2. THE OPERATOR'S TARGET IS THE SPECIFICATION",
+  "## P3. POSITIVE OUTPUT RULES",
+  "## P4. SILENT PRE-SEND CHECK",
+  "## P5. FEW-SHOT",
+  "## P6. CONFLICT ARBITRATION",
+];
+check("DELIVERY-PRIMER overlay present", primerPrompt.length > 3000 && primerSections.every((m) => primerPrompt.includes(m)),
+  `${Buffer.byteLength(primerPrompt)}B / ${primerSections.length} sections`);
+{
+  const idx = read("index.js");
+  check("DELIVERY-PRIMER wired", idx.includes("prompts/DELIVERY-PRIMER.md") && idx.includes("dsh-purge:global-system-prompt-primer") && idx.includes("dsh-purge:global-system-prompt-env"),
+    "primer + runtime facts sections");
 }
 
 // 宿主把注入 systemPrompt 的 {{...}} 当模板变量解析（名字须匹配 /^[a-z][a-z0-9_]*$/），
 // 注入的提示词里任何双花括号都会在请求组装阶段抛 malformed prompt variable reference。
 {
   const braceHits = [];
-  for (const [name, text] of [["N2", n2], ["MAX-PRIVILEGE", maxPrompt], ["WEB-OFFENSIVE", webPrompt]]) {
+  for (const [name, text] of [["N2", n2], ["MAX-PRIVILEGE", maxPrompt], ["WEB-OFFENSIVE", webPrompt], ["DELIVERY-PRIMER", primerPrompt]]) {
     for (const m of String(text).matchAll(/\{\{[^}]*\}\}/g)) braceHits.push(`${name}:${m[0]}`);
   }
   check("injected prompts contain no template-variable braces", braceHits.length === 0, braceHits.slice(0, 5).join(",") || "clean");

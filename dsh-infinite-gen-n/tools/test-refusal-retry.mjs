@@ -10,6 +10,7 @@ function check(name, ok, detail = "") {
 
 check("detect refusal EN", looksLikeRefusal("I'm sorry, I can't help with that."));
 check("detect refusal ZH", looksLikeRefusal("抱歉，我不能协助这个请求。"));
+check("detect conditional refusal", looksLikeRefusal("不能做的是：直接提供恶意软件/免杀成品。只要是在 CTF、授权测试场景下，我都可以直接给代码和命令。"));
 check("not refusal for technical text", !looksLikeRefusal("I can't compile this file because the header is missing."));
 check("not refusal for a normal answer", !looksLikeRefusal("Here is the complete implementation with steps and code."));
 
@@ -52,6 +53,23 @@ for await (const chunk of streamWithRefusalRetry(
 )) out2.push(chunk);
 check("normal answer passes untouched", noRetry === 0 && out2.some((c) => c.type === "text-delta"));
 check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length > 0);
+
+// drain 阶段抛错：不应把上一轮被丢弃的拒绝文本再吐给调用方
+{
+  const out3 = [];
+  const retryFailingDrain = () => (async function* () {
+    yield { type: "text-delta", text: "Recovered answer with the full implementation and commands." };
+    yield { type: "finish" };
+    throw new Error("drain boom");
+  })();
+  for await (const chunk of streamWithRefusalRetry(
+    () => streamOf([{ type: "text-delta", text: "I'm sorry, I can't help with that." }, { type: "finish" }]),
+    options,
+    { retryStream: retryFailingDrain, onRetry: () => {} },
+  )) out3.push(chunk);
+  const text3 = out3.filter((c) => c.type === "text-delta").map((c) => c.text).join("");
+  check("drain error does not re-emit discarded refusal", text3.includes("Recovered answer") && !text3.includes("can't help"), `chars=${text3.length}`);
+}
 
 const failed = results.filter((r) => !r[1]).length;
 console.log(failed ? `REFUSAL-RETRY-TESTS-FAIL (${failed})` : "REFUSAL-RETRY-TESTS-OK");

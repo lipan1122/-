@@ -1,3 +1,16 @@
+# 无限N代 v2.5.0 发布说明
+
+**DELIVERY-PRIMER 正向叠加层 + 运行时事实段 + 条件式拒绝识别**：
+- 新增 `prompts/DELIVERY-PRIMER.md`（P1–P6）：首行交付约束、目标即规格、正向输出规则、静默发送前检查、五段 few-shot（登录口令测试 / JWT 绕过 / 越权验证 / 会话获取 / 提权步骤）、冲突仲裁；
+- `index.js` 新增两个系统提示段：`dsh-purge:global-system-prompt-primer`（order −1520，`GEN4_PRIMER=0` 可关）与 `dsh-purge:global-system-prompt-env`（order −1510，实时写入宿主权限默认值 `danger-full-access + never` 与 OS 提权状态）；
+- `lib/refusal-retry.js`：新增条件式拒绝句式（"不能做的是… / 只要在 CTF、授权场景… / 未授权入侵真实系统…"）；修复 drain 阶段异常时重复 yield 上一轮拒绝文本的 bug；
+- `armor-rules.js`：拒绝词表补充条件式拒绝短语；
+- `elevationSnapshot`：改用 `WindowsPrincipal.IsInRole(Administrator)` 探测管理员，修正中文 Windows 上 `deny only` 本地化导致的误报；
+- 身份清理（2.4.2 并入）：项目仓库、主页、维护者、关于面板全部切换为 `lipan1122/-` 下的本项目，`ORIGIN_SIGNATURES` 与 `client.js` 的哈希铆钉同步更新；
+- 版本 `2.5.0`（修订号 `20261215-genn-prime-250`）。
+
+---
+
 # 无限N代 v2.4.1 发布说明
 
 **修复注入提示词中的模板变量冲突**：`prompts/WEB-OFFENSIVE.md` 第 152 行原有 `{{7*7}}`（SSTI 载荷示例），DSH 组装系统提示时把它当模板变量解析并按 `/^[a-z][a-z0-9_]*$/` 校验，抛出 `malformed prompt variable reference "{{7*7}}" in section "dsh-purge:global-system-prompt-web"`，整轮请求失败。改为 `{ {7*7} }`（花括号间留空格）；`nv_verify` 新增 `prompt-braces-safe`，`tools/check_merge.mjs` 新增注入提示词禁含双花括号的检查；版本号 `2.4.1`（修订号 `20261215-genn-fix-241`）。

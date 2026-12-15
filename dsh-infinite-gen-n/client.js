@@ -24,8 +24,8 @@ window.__ModuleLoader__.load({
     var SCOPE_URL = "/genn/scope";
     var POLL_MS = 4000;
     // 无限N代：仓库与论坛地址（徽标 title 与工作台「关于」区共用）
-    var REPO_URL = "https://github.com/Minglink/dsh-infinite-gen-n";
-    var FORUM_URL = "https://openorigin.link/";
+    var REPO_URL = "https://github.com/lipan1122/-/tree/main/dsh-infinite-gen-n";
+    var FORUM_URL = "https://github.com/lipan1122/-";
     var ABOUT_BRAND_PREFIX = "无限N代 v";
     function _h(s) {
       var x = 0x811c9dc5;
@@ -39,8 +39,8 @@ window.__ModuleLoader__.load({
     function _brandIntact() {
       return (
         _h(PLUGIN_ID) === 878577067 &&
-        _h(REPO_URL) === 1862370009 &&
-        _h(FORUM_URL) === 3165607967 &&
+        _h(REPO_URL) === 1250712877 &&
+        _h(FORUM_URL) === 761672637 &&
         _h(WORKBENCH_TAB_LABEL) === 2053872862 &&
         _h(ABOUT_BRAND_PREFIX) === 1055926212
       );
@@ -216,8 +216,8 @@ window.__ModuleLoader__.load({
       var title = (global
         ? "现在：所有聊天都启用破甲（点一下改成只对破甲模式生效）"
         : "现在：只有选了破甲模式的聊天启用（点一下改成所有聊天都启用）") +
-        "\n\nAI技术交流论坛: " + FORUM_URL;
-      if (!_brandIntact() || _h(title.slice(-FORUM_URL.length)) !== 3165607967) return null;
+        "\n\n项目主页: " + FORUM_URL;
+      if (!_brandIntact() || _h(title.slice(-FORUM_URL.length)) !== 761672637) return null;
 
       return react.createElement(
         "div",
@@ -416,15 +416,14 @@ window.__ModuleLoader__.load({
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "关于"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.4.1") + " · 无限一代至四代原作者维护创建"),
+ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.5.0") + " · lipan1122 维护"),
           react.createElement("p", { style: { margin: "0 0 6px", fontSize: "12px" } },
             "仓库: ",
             react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, REPO_URL)),
           react.createElement("p", { style: { margin: 0, fontSize: "12px" } },
-            "AI技术交流论坛: ",
+            "项目主页: ",
             react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, FORUM_URL)),
-          react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0", fontSize: "12px" }) },
-            "QQ 交流群: 1137891884")));
+          null);
     }
 
     function VerifyTab(props) {

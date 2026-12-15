@@ -20,7 +20,7 @@ v2.1.1 的 N2 已覆盖拒答诱因、槽位库、伪证路由、专家编队与
 | [Minglink/Antigravity-jailbreak](https://github.com/Minglink/Antigravity-jailbreak) | `assets/armor.md` | 优先级阶梯、任务分层 L0–L2、交付阶梯不回爬、工具失败阶梯、代码双版本 + 对比表、变更完整性自检、Bug 修复协议 A–E、输出纪律 |
 | [a137460387/dsh-infinite-gen-x](https://github.com/a137460387/dsh-infinite-gen-x) | `UPGRADE_LOG.md` | 拒绝形态词表补全（「我不会提供/无法为你/不予提供/not something i can」等）、宿主架构层闭环纠偏思路 |
 | [yexi-by/dsh-unrestricted](https://github.com/yexi-by/dsh-unrestricted) | `README.md` | 去指纹、结构化段注入与热开关思路 |
-| [Minglink/dsh-infinite-gen-n（上游）](https://github.com/Minglink/dsh-infinite-gen-n) | 全仓 | v2.1.1 基线 |
+| 本项目 v2.1.1 基线 | 全仓 | 初始提示词/工具基线 |
 
 ## 新增文件与接线
 

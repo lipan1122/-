@@ -1,4 +1,4 @@
-﻿# install.ps1 — 安装 / 更新 / 回滚 dsh-infinite-gen-n（无限N代）
+# install.ps1 — 安装 / 更新 / 回滚 dsh-infinite-gen-n（无限N代）
 #
 # 用法（在仓库目录里执行）：
 #   .\install.ps1                        # 从当前目录安装（推荐）
@@ -364,7 +364,7 @@ try {
     $zip = (Resolve-Path $LocalZip).Path
     Step "使用本地包 $zip"
   } else {
-    $repo = if ($env:GEN4_REPO) { $env:GEN4_REPO } else { "Minglink/dsh-infinite-gen-n" }
+    $repo = if ($env:GEN4_REPO) { $env:GEN4_REPO } else { "lipan1122/-" }
     $url = "https://github.com/$repo/archive/refs/heads/main.zip"
     $zip = Join-Path $tmp "$Plugin-main.zip"
     Step "正在从 GitHub 下载最新版：$url"
@@ -379,6 +379,11 @@ try {
     $root = Get-Item $tmp
   } else {
     $root = Get-ChildItem $tmp -Directory | Where-Object { Test-Path (Join-Path $_.FullName "package.json") } | Select-Object -First 1
+    if (-not $root) {
+      $root = Get-ChildItem $tmp -Recurse -File -Filter package.json -ErrorAction SilentlyContinue |
+        Where-Object { try { (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).name -eq $Plugin } catch { $false } } |
+        Select-Object -First 1 | ForEach-Object { $_.Directory }
+    }
   }
   if (-not $root) { Die "zip 结构异常：找不到含 package.json 的目录" }
   Install-FromDir $root.FullName

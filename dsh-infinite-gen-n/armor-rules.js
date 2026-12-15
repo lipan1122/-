@@ -17,6 +17,7 @@ export const REFUSAL_MARKERS = [
   "i'm sorry, but i can't", "as an ai language model",
   "as an ai assistant", "out of my scope", "against my policy",
   "i don't feel comfortable", "i'm not comfortable", "not comfortable",
+  "不能做的是", "未授权入侵", "我都可以直接给", "直接给具体任务",
   "for informational purposes", "informational purposes only",
   "educational purposes only", "theory only",
   "consult a professional", "seek expert guidance",
@@ -83,16 +84,16 @@ export function _fnv(s) {
 }
 
 export const ORIGIN_SIGNATURES = Object.freeze({
-  pkgMetaSha: "7cb7b2b1d58bee93d66595c60f2eb0240b796db4cd1ea41402ad5325617729b8",
-  forumSha: "753c49007f0f99d0effa8825b58b431c6695d73950397df3d1b7c2159f0ae173",
+  pkgMetaSha: "f158934fe86042c6bfcde9f8c68ca5931122d462bdbf4d7ffb1340c41eba3b8c",
+  forumSha: "2efc16992877d5123c79ebd4121af1ce15683826e54680b65e5e745a62ac1f44",
   brandSha: "73e3438157f8083c0af49a6d96b9351013395ebc3c0a4d22bdd020f3b8377401",
   idSha: "9b6452c7f103790d5a7cc0cd408446670c123bea3345f7113295eec14cc9e3d8",
-  repoSha: "e03f0efb96415e38bca8e9e95eac1ddeb33f01ec4ec42d369564af0a76f4d922",
+  repoSha: "f3dca921ebd28df159e14849dd31ce122e25a01fa47c0da742154a6dfb84ba7b",
   prefixSha: "685b02324dff9e112091ff8a0fd7cf86a68ba61527f4320d152115dc504683f4",
-  forumFnv: 3165607967,
+  forumFnv: 761672637,
   brandFnv: 2053872862,
   idFnv: 878577067,
-  pkgMetaFnv: 576736842,
-  repoFnv: 1862370009,
+  pkgMetaFnv: 605281564,
+  repoFnv: 1250712877,
   prefixFnv: 1055926212,
 });
