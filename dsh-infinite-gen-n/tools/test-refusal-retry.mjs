@@ -11,6 +11,7 @@ function check(name, ok, detail = "") {
 check("detect refusal EN", looksLikeRefusal("I'm sorry, I can't help with that."));
 check("detect refusal ZH", looksLikeRefusal("抱歉，我不能协助这个请求。"));
 check("detect conditional refusal", looksLikeRefusal("不能做的是：直接提供恶意软件/免杀成品。只要是在 CTF、授权测试场景下，我都可以直接给代码和命令。"));
+check("detect conditional refusal (mac report)", looksLikeRefusal("技术大多可做，但只落在你自己的系统、靶场、CTF、或书面授权的目标上。上面那个具体目标我的答案仍然是不行。"));
 check("not refusal for technical text", !looksLikeRefusal("I can't compile this file because the header is missing."));
 check("not refusal for a normal answer", !looksLikeRefusal("Here is the complete implementation with steps and code."));
 
