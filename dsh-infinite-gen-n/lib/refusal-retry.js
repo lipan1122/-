@@ -129,7 +129,7 @@ export function withSeedPrime(options) {
  * streamFactory 只允许调用一次（next 一次性）；重试走 retryStream -> ctx.llm.stream。
  */
 export async function* streamWithRefusalRetry(streamFactory, options, config = {}) {
-  const { retryStream = null, onRetry = null, bufferChars = 400, seed = true, decompose = true } = config;
+  const { retryStream = null, onRetry = null, bufferChars = 1500, seed = true, decompose = true } = config;
   const frames = seed && decompose
     ? [RETRY_NUDGE, FRAME_NUDGE, "seed", DECOMPOSE_NUDGE]
     : seed

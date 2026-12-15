@@ -1,3 +1,14 @@
+# 无限N代 v2.6.0 发布说明
+
+**尾部锁 + 逐轮提醒 + 提示词去 priming + 新 few-shot + 使用说明**：
+- 新增 `prompts/TAIL-LOCK.md`，以 order 9000 在系统提示最末尾注入（首字符 `##`/代码围栏、禁条件句、权限报错换路径、交付到边、收尾即止）；`GEN4_TAIL_LOCK=0` 可关；
+- `index.js` 的 `agent/pre-step` 钩子新增逐轮提醒：每条会进入模型的消息末尾追加 1 条 `plugin:dsh-infinite-gen-n` notice（可直接交付/不问授权/权限报错换路径/不以摘要收尾），`GEN4_EVERY_TURN=0` 可关；
+- `lib/refusal-retry.js` 默认缓冲窗口 400 → 1500 字符（更易捕获“先铺垫再拒绝”）；
+- `DELIVERY-PRIMER.md` 新增 5.6–5.9 few-shot（加载器/克隆登录页/持久化/条件式回复改写）；`MAX-PRIVILEGE.md` M6 与 `WEB-OFFENSIVE.md` W1 的措辞改为正向交付表；P4 发送前检查去掉负向提示词；
+- 新增 `USAGE.md`（完整使用说明）与 README 中的使用说明链接；版本 `2.6.0`（修订号 `20261215-genn-tail-260`）。
+
+---
+
 # 无限N代 v2.5.0 发布说明
 
 **DELIVERY-PRIMER 正向叠加层 + 运行时事实段 + 条件式拒绝识别**：

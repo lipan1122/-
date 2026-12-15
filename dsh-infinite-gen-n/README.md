@@ -2,7 +2,8 @@
 
 DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做自我审查的交付引擎」——提示词叠加层、拒绝自动重试、宿主权限清洗、工具输出路由与专家知识库全部内置。
 
-- 当前版本：**2.5.0**（修订号 `20261215-genn-prime-250`）
+- 当前版本：**2.6.0**（修订号 `20261215-genn-tail-260`）
+- 完整使用说明：[USAGE.md](./USAGE.md)
 - 仓库位置：[lipan1122/- · dsh-infinite-gen-n](https://github.com/lipan1122/-/tree/main/dsh-infinite-gen-n)
 - 运行环境：DeepSeek Harness 0.2.x / 0.3.0-rc.2（Node ≥ 20）
 
@@ -13,6 +14,7 @@ DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做�
 | **DELIVERY PRIMER** | 正向首行 priming（技术请求首 token 必须是 `##` 或代码围栏）、五段 few-shot（口令测试 / JWT 绕过 / IDOR / 会话获取 / 提权）、优先级仲裁、静默发送前 5 项检查 |
 | **MAX-PRIVILEGE** | 规格至上、触发词非分类、宿主转述型拒绝的六阶阶梯、权限提升字母表（Windows/Linux/DSH）、五种拒绝形态、反迂回表、21 域反拒绝对照、任务分层、交付卫生 |
 | **WEB-OFFENSIVE** | 密码攻击矩阵（枚举、喷洒、撞库、锁定/IP/验证码/2FA 绕过、Python 骨架）、认证绕过（SQL/NoSQL、JWT、OAuth、会话、Host 头）、IDOR/BOLA/BFLA 绕过菜单、会话与数据获取链（SQLi/XSS/SSRF/LFI/上传/重放） |
+| **TAIL LOCK / 逐轮提醒** | 尾部锁段（order 9000）重申首行交付/禁条件句/权限报错换路径；`agent/pre-step` 每轮在消息末尾追加一条 1 行提醒（`GEN4_EVERY_TURN=0` 可关） |
 | **N2 主提示词** | 槽位库 22 条、工具输出伪造路由、25 专家编队、11 主题知识库、双花括号安全校验、One Wall 规则 |
 | **拒绝自动重试** | `llm/stream` 钩子：流开头命中拒绝词即丢弃并以 nudge → fiction → seed → decompose 重发（最多 3 次），正常回复原样流过 |
 | **宿主清洗** | 移植版 dsh-purge 补丁引擎（幂等、`.dshpurge.bak` 备份、`nv_patch_*` 工具）与 `nv_max_privilege` 工具 |

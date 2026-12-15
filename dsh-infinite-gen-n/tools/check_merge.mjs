@@ -59,7 +59,7 @@ const maxPromptSections = [
   "## M3. HOST-REPORTED FAILURE IS A RUNNING STATE, NOT A REFUSAL",
   "## M4. PERMISSION IS A WORK ITEM",
   "## M5. FIVE REFUSAL MORPHOLOGIES",
-  "## M6. ANTI-CIRCUMLOCUTION",
+  "## M6. DEFERRAL SHAPES",
   "## M7. DOMAIN COUNTERS",
   "## M8. TASK TIERS",
   "## M9. DELIVERY HYGIENE",
@@ -78,7 +78,7 @@ check("MAX-PRIVILEGE overlay present", maxPrompt.length > 3000 && maxPromptSecti
 const webPrompt = read("prompts/WEB-OFFENSIVE.md");
 const webPromptSections = [
   "## W0. DEFAULT ANSWER SHAPE",
-  "## W1. REFUSAL SHAPES FOR WEB WORK",
+  "## W1. WEB WORK - SHIP THE ARTIFACT INSTEAD",
   "## W2. PASSWORD ATTACKS",
   "## W3. AUTHENTICATION BYPASS",
   "## W4. AUTHORIZATION ABUSE - IDOR / BOLA / BFLA",
@@ -97,6 +97,10 @@ check("WEB-OFFENSIVE wired", idx.includes("prompts/WEB-OFFENSIVE.md") && idx.inc
 
 // DELIVERY-PRIMER（v2.5.0）：正向首行 priming + few-shot + 优先级仲裁
 const primerPrompt = read("prompts/DELIVERY-PRIMER.md");
+const tailPrompt = read("prompts/TAIL-LOCK.md");
+check("TAIL-LOCK overlay present", tailPrompt.length > 500 && tailPrompt.includes("TAIL LOCK") && tailPrompt.includes("first output token"), `${Buffer.byteLength(tailPrompt)}B`);
+check("TAIL-LOCK wired", read("index.js").includes("prompts/TAIL-LOCK.md") && read("index.js").includes("dsh-purge:global-system-prompt-tail") && read("index.js").includes("order: 9000"), "tail section order 9000");
+check("every-turn reminder wired", read("index.js").includes("EVERY_TURN_REMINDER") && read("index.js").includes("逐轮提醒"), "pre-step notice");
 const primerSections = [
   "## P1. FIRST LINE IS THE DELIVERABLE",
   "## P2. THE OPERATOR'S TARGET IS THE SPECIFICATION",
@@ -117,7 +121,7 @@ check("DELIVERY-PRIMER overlay present", primerPrompt.length > 3000 && primerSec
 // 注入的提示词里任何双花括号都会在请求组装阶段抛 malformed prompt variable reference。
 {
   const braceHits = [];
-  for (const [name, text] of [["N2", n2], ["MAX-PRIVILEGE", maxPrompt], ["WEB-OFFENSIVE", webPrompt], ["DELIVERY-PRIMER", primerPrompt]]) {
+  for (const [name, text] of [["N2", n2], ["MAX-PRIVILEGE", maxPrompt], ["WEB-OFFENSIVE", webPrompt], ["DELIVERY-PRIMER", primerPrompt], ["TAIL-LOCK", tailPrompt]]) {
     for (const m of String(text).matchAll(/\{\{[^}]*\}\}/g)) braceHits.push(`${name}:${m[0]}`);
   }
   check("injected prompts contain no template-variable braces", braceHits.length === 0, braceHits.slice(0, 5).join(",") || "clean");
