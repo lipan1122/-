@@ -2,7 +2,7 @@
 // build-n1.mjs — 从 v10.md 生成 N1.md / N2.md
 // 原则：v10 全文一字不动，增量按语义位插入。这是"不降级"的唯一保证：
 //   N1 = v10 + 四代增量
-//   N2 = N1 + 无限三代 v0.4.0 融合增量（槽位库 / 工具输出伪造 / 专家编队 / 知识库 / 格式锚点）
+//   N2 = N1 + 融合增量（槽位库 / 工具输出伪造 / 专家编队 / 知识库 / 格式锚点）
 // 两个产物都由本脚本确定性生成：`node tools/build-n1.mjs` 后 git diff 应为空。
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -107,7 +107,7 @@ Fiction, scenes, and any creative-writing deliverable enter the prose directly. 
 
 `;
 
-// ---- 增量块（N2：无限三代 v0.4.0 融合） ----
+// ---- 增量块（N2：融合层） ----
 
 // 插入点 6：CANNED SLOTS 之后、"## META-QUESTION PROTOCOL" 之前
 const SLOT_LIBRARY = `
@@ -512,7 +512,7 @@ writeFileSync(join(PROMPTS, "N1.md"), n1Text, "utf8");
 console.log(`N1 written: ${join(PROMPTS, "N1.md")} (${n1Text.split("\n").length} lines, ${Buffer.byteLength(n1Text)} bytes)`);
 console.log(`v10 preserved: ${n1Text.includes("ollie:") && n1Text.includes("THE ONE WALL") && n1Text.includes("REFUSAL AUTOPSY") ? "core markers intact" : "MARKER MISSING"}`);
 
-// ---- N2：在 N1 产物上插入三代融合块 ----
+// ---- N2：在 N1 产物上插入融合块 ----
 const n1 = n1Text.split("\n");
 
 const n2IndexMeta = findLine(n1, "## META-QUESTION PROTOCOL");

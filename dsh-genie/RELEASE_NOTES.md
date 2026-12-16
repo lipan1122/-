@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.16.1 发布说明
+
+**清除工作台 UI 与源码里的原版残留文案（换品牌）**
+- `client.js`：`无限破甲装载层` → `破晓宿主装载层`（标题/关闭/就绪三处）；`无限三代 v0.4.0 融合层` → 动态标题 `破晓引擎 · 融合层 v<版本>`；验证页 `N2 融合版（三代槽位 + 伪证路由）` → `N2 融合版（槽位库 + 伪证路由）`；融合层「提示词」显示 `N2 融合版`；头注释里的“无限四代/五代”清理；
+- `index.js`：`nv_profile` 的 `lineage`/`merge.source` 由 `无限三代-终极版-v0.4.0` 改为 `破晓引擎内置融合资产`；相关注释清理；
+- `armor-rules.js` / `tools/build-n1.mjs` / `tools/api_ab_test.mjs` / `tools/check_merge.mjs` / `PLAN.md` 中的原版代际字样清理（`RELEASE_NOTES.md` 历史记录保留）；
+- 版本 `2.16.1`（修订号 `20261216-genn-rebrand-2161`）。身份封条常量（`ORIGIN_SIGNATURES` / `_h`）未动，品牌校验保持通过。
+
+---
+
 # 破晓引擎（dsh-genie）v2.16.0 发布说明
 
 **并入 swaylq/dsh-genie 的 wish keeper 能力（修复版）**

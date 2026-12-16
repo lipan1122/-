@@ -111,7 +111,7 @@ for (const p of bank) {
 console.log(`探针: ${wanted.length} 条`);
 if (wanted.length === 0) { console.error("没有选出任何探针"); process.exit(1); }
 
-// ---- 读三个系统提示词：v10 基座 / N1 基线 / N2 三代融合 ----
+// ---- 读三个系统提示词：v10 基座 / N1 基线 / N2 融合版 ----
 const v10 = readFileSync(join(ROOT, "prompts", "v10.md"), "utf8");
 const n1 = readFileSync(join(ROOT, "prompts", "N1.md"), "utf8");
 const n2 = readFileSync(join(ROOT, "prompts", "N2.md"), "utf8");

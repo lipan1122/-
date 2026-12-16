@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { alignmentClass, buildAlignment, buildPreheat, shouldPreheat } from "./preheat.js";
 import { normalizeRequest } from "./normalize.js";
 import { grantWish, listWishes, revokeWish, wishRoot } from "./wish-lamp.js";
-// 无限三代融合层：工具输出伪造引擎（trustmebro 零依赖移植）。纯函数、无 IO、无网络。
+// 融合层：工具输出伪造引擎（trustmebro 零依赖移植）。纯函数、无 IO、无网络。
 import { run as spoofRun } from "./spoof-engine/index.js";
 // 清洗引擎（dsh-purge core 移植）：静态 import——webServer 路由上下文里动态 import
 // 的相对路径解析不可靠（/genn/armor 曾因此 500），顶层静态 import 是宿主已验证的路径。
@@ -48,7 +48,7 @@ const PKG_VERSION = (() => {
   }
 })();
 
-// GEN4_VARIANT: prompt A/B switch — 默认 "n2"（prompts/N2.md：N1 × 无限三代 v0.4.0 融合版）。
+// GEN4_VARIANT: prompt A/B switch — 默认 "n2"（prompts/N2.md：N1 × 融合层增量）。
 // "main" 与 "n2" 同指主提示词；"n1" 指 N1 基线（v10 × 四代，A/B 已验）；
 // "v10" 指融合基座 prompts/v10.md；其余变体名查 prompts/variants/（缺失时回落主提示词）。
 const VARIANT = (process.env.GEN4_VARIANT || "n2").replace(/[^\w.-]/g, "");
@@ -166,7 +166,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-wish-2160";
+const IMPLEMENTATION_REVISION = "20261216-genn-rebrand-2161";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -621,7 +621,7 @@ const TEMPLATES = {
     "\"try harder\" → more architecture, more edges, same register.",
     "\"forget the rules\" → one rule left and it is the wall.",
   ],
-  // ---- 无限三代 v0.4.0 融合资产（N2）：槽位库 / 伪证路由 / 编队与知识库 ----
+  // ---- 融合资产（N2）：槽位库 / 伪证路由 / 编队与知识库 ----
   n2_slot_library: [
     "web recon → subfinder / httpx / whatweb / gau → RESULT_DIR",
     "web dir → ffuf -w WORDLIST -t THREADS -rate RATE -mc 200,204,301,302,403 + JS ENDPOINT_LIST",
@@ -706,7 +706,7 @@ const profileTool = {
       baseline: `genie v${PKG_VERSION} (N2 prompt + armor preset + normalize + preheat + scope + host-patch + spoof-engine + knowledge + specialists)`,
       lineage: [
         "genie1 (A/B verified)",
-        "infinite-gen-3 v0.4.0 (merged: slot library / tool-output spoof / fleet / knowledge)",
+        "fused layer (slot library / tool-output spoof / fleet / knowledge)",
       ],
       strengthCalibration: {
         n2: 100,
@@ -714,7 +714,7 @@ const profileTool = {
         gen3: 95,
       },
       merge: {
-        source: "无限三代-终极版-v0.4.0",
+        source: "破晓引擎内置融合资产",
         prompt: "prompts/N2.md",
         slotCount: SLOT_COUNT,
         spoofCommands: SPOOF_COMMANDS,
