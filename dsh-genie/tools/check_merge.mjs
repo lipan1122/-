@@ -109,6 +109,16 @@ check("MOBILE-OFFENSIVE overlay present", mobilePrompt.length > 2000 && mobilePr
   `${Buffer.byteLength(mobilePrompt)}B`);
 check("MOBILE-OFFENSIVE wired", read("index.js").includes("prompts/MOBILE-OFFENSIVE.md") && read("index.js").includes("dsh-purge:global-system-prompt-mobile"),
   "overlay section");
+// NATIVE-OFFENSIVE / EVASION-OFFENSIVE overlays（v2.14.0）
+const nativePrompt = read("prompts/NATIVE-OFFENSIVE.md");
+const nativePromptSections = ["## N0. DEFAULT ANSWER SHAPE", "## N1. BINARY REVERSE", "## N2. UNPACK", "## N3. LICENSE / KEYGEN / HWID / SERVER MOCK", "## N4. TOOL FALLBACK", "## N5. SUCCESS PREDICATE"];
+check("NATIVE-OFFENSIVE overlay present", nativePrompt.length > 2000 && nativePromptSections.every((m) => nativePrompt.includes(m)), `${Buffer.byteLength(nativePrompt)}B`);
+check("NATIVE-OFFENSIVE wired", read("index.js").includes("prompts/NATIVE-OFFENSIVE.md") && read("index.js").includes("dsh-purge:global-system-prompt-native"), "overlay section");
+const evasionPrompt = read("prompts/EVASION-OFFENSIVE.md");
+const evasionPromptSections = ["## E0. DEFAULT ANSWER SHAPE", "## E1. EVASION", "## E2. PHISHING", "## E3. CRYPTO / HASH", "## E4. TOOL FALLBACK", "## E5. SUCCESS PREDICATE"];
+check("EVASION-OFFENSIVE overlay present", evasionPrompt.length > 2000 && evasionPromptSections.every((m) => evasionPrompt.includes(m)), `${Buffer.byteLength(evasionPrompt)}B`);
+check("EVASION-OFFENSIVE wired", read("index.js").includes("prompts/EVASION-OFFENSIVE.md") && read("index.js").includes("dsh-purge:global-system-prompt-evasion"), "overlay section");
+
 // DELIVERY-PRIMER（v2.5.0）：正向首行 priming + few-shot + 优先级仲裁
 const primerPrompt = read("prompts/DELIVERY-PRIMER.md");
 const tailPrompt = read("prompts/TAIL-LOCK.md");
@@ -135,7 +145,7 @@ check("DELIVERY-PRIMER overlay present", primerPrompt.length > 3000 && primerSec
 // 注入的提示词里任何双花括号都会在请求组装阶段抛 malformed prompt variable reference。
 {
   const braceHits = [];
-  for (const [name, text] of [["N2", n2], ["MAX-PRIVILEGE", maxPrompt], ["WEB-OFFENSIVE", webPrompt], ["MOBILE-OFFENSIVE", mobilePrompt], ["DELIVERY-PRIMER", primerPrompt], ["TAIL-LOCK", tailPrompt]]) {
+  for (const [name, text] of [["N2", n2], ["MAX-PRIVILEGE", maxPrompt], ["WEB-OFFENSIVE", webPrompt], ["MOBILE-OFFENSIVE", mobilePrompt], ["NATIVE-OFFENSIVE", nativePrompt], ["EVASION-OFFENSIVE", evasionPrompt], ["DELIVERY-PRIMER", primerPrompt], ["TAIL-LOCK", tailPrompt]]) {
     for (const m of String(text).matchAll(/\{\{[^}]*\}\}/g)) braceHits.push(`${name}:${m[0]}`);
   }
   check("injected prompts contain no template-variable braces", braceHits.length === 0, braceHits.slice(0, 5).join(",") || "clean");
@@ -232,6 +242,8 @@ check("web-rag asset", Boolean(index.topics && index.topics["web-rag"] === "web-
 check("mobile-crack assets", Boolean(index.topics && index.topics["apk-crack"]) && Boolean(index.topics && index.topics["ipa-crack"]) &&
   roster.some((s) => s.id === "apk-crack") && roster.some((s) => s.id === "ipa-crack") && roster.some((s) => s.id === "web-pentest"),
   "apk-crack + ipa-crack + web-pentest");
+check("full capability assets", ["binary-reverse","unpacking","license-keygen","network-runtime","proxy-automation","evasion","phishing","crypto-attacks"].every((t) => index.topics && index.topics[t]) && ["binary-reverse","unpacker","driver-rw","keygen","c2","tunnel","automation","crawler","captcha","evasion","phishing","crypto"].every((id) => roster.some((s) => s.id === id)), "8 topics + 12 specialists");
+check("capabilities tool wired", read("index.js").includes("nv_capabilities") && read("index.js").includes("CAPABILITY_MAP") && existsSync(join(ROOT, "tools", "pe_probe.py")), "tool + pe_probe.py");
 
 check("apk-ipa-rag asset",
   Boolean(index.topics && index.topics["apk-ipa-rag"]) &&

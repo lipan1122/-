@@ -15,6 +15,14 @@
     "apk-ipa-rag": "apk-ipa-rag.md",
     "web-rag": "web-rag.md",
     "apk-crack": "apk-crack.md",
-    "ipa-crack": "ipa-crack.md"
+    "ipa-crack": "ipa-crack.md",
+    "binary-reverse": "binary-reverse.md",
+    "unpacking": "unpacking.md",
+    "license-keygen": "license-keygen.md",
+    "network-runtime": "network-runtime.md",
+    "proxy-automation": "proxy-automation.md",
+    "evasion": "evasion.md",
+    "phishing": "phishing.md",
+    "crypto-attacks": "crypto-attacks.md"
   }
 }

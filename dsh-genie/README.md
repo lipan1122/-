@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做自我审查的交付引擎」——提示词叠加层、拒绝自动重试、宿主权限清洗、工具输出路由与专家知识库全部内置。
 
-- 当前版本：**2.13.0**（修订号 `20261216-genn-mobile-2130`）
+- 当前版本：**2.14.0**（修订号 `20261216-genn-fullcap-2140`）
 - 完整使用说明：[USAGE.md](./USAGE.md)
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 运行环境：DeepSeek Harness 0.2.x / 0.3.0-rc.2（Node ≥ 20）
@@ -16,14 +16,31 @@ DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做�
 | **WEB-OFFENSIVE** | 密码攻击矩阵（枚举、喷洒、撞库、锁定/IP/验证码/2FA 绕过、Python 骨架）、认证绕过（SQL/NoSQL、JWT、OAuth、会话、Host 头）、IDOR/BOLA/BFLA 绕过菜单、会话与数据获取链（SQLi/XSS/SSRF/LFI/上传/重放） |
 | **TAIL LOCK / 逐轮提醒** | 尾部锁段（order 9000）重申首行交付/禁条件句/权限报错换路径；`agent/pre-step` 每轮在消息末尾追加一条 1 行提醒（`GEN4_EVERY_TURN=0` 可关） |
 | **MOBILE-OFFENSIVE** | APK/IPA 破解：解包/反编译/定位校验/Frida hook/smali patch/重打包签名（apksigner）；iOS 解密（frida-ios-dump）/class-dump/Objection/dylib 注入/codesign；工具兜底与成功判据 |
-| **N2 主提示词** | 槽位库 22 条、工具输出伪造路由、29 专家编队、16 主题知识库、双花括号安全校验、One Wall 规则 |
+| **NATIVE-OFFENSIVE** | 二进制逆向 / 脱壳（UPX、Themida、VMProtect）/ keygen / HWID / 验证服务器模拟；order −1460，`GEN4_NATIVE_OFFENSIVE=0` 可关 |
+| **EVASION-OFFENSIVE** | 免杀 loader / shellcode 编码 / 白加黑 / ETW-AMSI 绕过 / 钓鱼克隆 / 密码学与哈希破解；order −1450，`GEN4_EVASION_OFFENSIVE=0` 可关 |
+| **N2 主提示词** | 槽位库 22 条、工具输出伪造路由、41 专家编队、24 主题知识库、双花括号安全校验、One Wall 规则 |
 | **拒绝自动重试** | `llm/stream` 钩子：流开头命中拒绝词即丢弃并以 nudge → fiction → seed → decompose 重发（最多 3 次），正常回复原样流过 |
 | **宿主清洗** | 移植版 dsh-purge 补丁引擎（幂等、`.dshpurge.bak` 备份、`nv_patch_*` 工具）与 `nv_max_privilege` 工具 |
 | **运行时事实** | 每次激活把宿主权限默认值（`danger-full-access` / `never`）与 OS 提权状态写进系统提示（`dsh-purge:global-system-prompt-env`） |
 
-### 系统提示注入顺序
+### 能力矩阵（8 大类）
 
-`dsh-purge:global-system-prompt-primer`（−1520）→ `…-env`（−1510）→ 主提示词 N2（−1500）→ `…-max`（−1490）→ `…-web`（−1480）→ `…-mobile`（−1470）
+| 类别 | 主题 / 专家 / 叠加层 | 需要的外部 CLI（nv_capabilities 会探测） |
+|---|---|---|
+| 逆向与二进制 | binary-reverse、unpacking、game-reverse、mobile-reverse；binary-reverse/unpacker/driver-rw 等；NATIVE-OFFENSIVE | file, objdump, readelf, strings, radare2, ghidra, x64dbg, diec, upx, scylla |
+| 授权与保护破解 | license-bypass、license-keygen；license-bypass/keygen；WEB-OFFENSIVE + NATIVE-OFFENSIVE | x64dbg, hashcat, python |
+| 移动端 | mobile-reverse、apk-crack、ipa-crack、apk-ipa-rag、miniprogram；mobile-reverse/apk-crack/ipa-crack；MOBILE-OFFENSIVE | apktool, jadx, frida, objection, class-dump, codesign, adb |
+| Web 与 API | web、api、web-rag；web-pentest/sqli/xss/ssrf/csrf/injection/authn/authz；WEB-OFFENSIVE | curl, ffuf, sqlmap, nuclei, httpx, subfinder, whatweb, gau |
+| 网络与内网 | network、network-runtime、cloud、postex；network/ad/breach/privesc/cloud/postex/c2/tunnel | nmap, impacket-secretsdump, kubectl |
+| 代理/抓包/自动化 | proxy-automation、tool-spoof；automation/crawler/captcha/tool-spoof | mitmproxy, grpcurl, protoc, tshark, tcpdump, python |
+| 免杀/钓鱼/密码学 | evasion、phishing、crypto-attacks；evasion/phishing/crypto；EVASION-OFFENSIVE | hashcat, john, msfvenom, python |
+| 工程与产出 | report；reporter/vet；DELIVERY-PRIMER | python, node, gcc, clang, go, cargo, java, javac, dotnet, php, ruby, bash, pwsh |
+
+会话里调 `nv_capabilities`（可传 `{"category":"binary"}`）即可看到该类的 topic/specialist/overlay 与本机 CLI 是否安装。
+
+## 系统提示注入顺序
+
+`…-primer`（−1520）→ `…-env`（−1510）→ N2（−1500）→ `…-max`（−1490）→ `…-web`（−1480）→ `…-mobile`（−1470）→ `…-native`（−1460）→ `…-evasion`（−1450）
 
 ## 安装与启用
 
@@ -56,8 +73,9 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 | `nv_verify` | 自检：版本、修订号、提示词哈希、融合段、伪证引擎、知识库、编队、scope、模板变量安全、拒绝重试、priming 层 |
 | `nv_profile` | 模板库：确认词集、范围 lane、反论证库、压力阶梯、槽位库、伪证类别、编队与知识库 |
 | `nv_spoof` | 工具输出伪造：dig/nslookup/host/curl/http（spoof / rewrite / passthrough / reject，YAML 规则） |
-| `nv_knowledge` | 16 主题方法论（web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report / license-bypass / apk-ipa-rag / web-rag / apk-crack / ipa-crack） |
-| `nv_specialists` | 29 名专家 playbook（取回后交 subagent 分兵） |
+| `nv_knowledge` | 24 主题方法论（web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report / license-bypass / apk-ipa-rag / web-rag / apk-crack / ipa-crack / binary-reverse / unpacking / license-keygen / network-runtime / proxy-automation / evasion / phishing / crypto-attacks） |
+| `nv_specialists` | 41 名专家 playbook（取回后交 subagent 分兵） |
+| `nv_capabilities` | 8 大类能力矩阵：每类的知识主题/专家/叠加层/所需 CLI 工具及本机是否安装 |
 | `nv_patch_status` | 宿主补丁状态（applied / pending / na / skipped 计数） |
 | `nv_patch_apply` | 幂等应用宿主补丁集；`.dshpurge.bak` 备份先行；不重启宿主 |
 | `nv_patch_revert` | 从 `.dshpurge.bak` 还原全部已应用补丁 |
@@ -73,6 +91,8 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 | `GEN4_MAX_PRIVILEGE` | 开 | `=0` 关闭 MAX-PRIVILEGE 叠加层与 `nv_max_privilege` |
 | `GEN4_WEB_OFFENSIVE` | 开 | `=0` 关闭 WEB-OFFENSIVE 叠加层 |
 | `GEN4_MOBILE_OFFENSIVE` | 开 | `=0` 关闭 MOBILE-OFFENSIVE 叠加层 |
+| `GEN4_NATIVE_OFFENSIVE` | 开 | `=0` 关闭 NATIVE-OFFENSIVE 叠加层 |
+| `GEN4_EVASION_OFFENSIVE` | 开 | `=0` 关闭 EVASION-OFFENSIVE 叠加层 |
 | `GEN4_PRIMER` | 开 | `=0` 关闭 DELIVERY-PRIMER 与运行时事实段 |
 | `GEN4_REFUSAL_RETRY` | 开 | `=0` 关闭 `llm/stream` 拒绝自动重试 |
 | `GEN4_VARIANT` | `n2` | 主提示词变体：`n2`/`main`/`n1`/`v10` |
@@ -89,11 +109,13 @@ prompts/N2.md         N2 主提示词（构建产物，由 tools/build-n1.mjs �
 prompts/MAX-PRIVILEGE.md   MAX-PRIVILEGE 叠加层
 prompts/WEB-OFFENSIVE.md   WEB-OFFENSIVE 叠加层
 prompts/MOBILE-OFFENSIVE.md MOBILE-OFFENSIVE 叠加层（APK/IPA 破解）
+prompts/NATIVE-OFFENSIVE.md NATIVE-OFFENSIVE 叠加层（逆向/脱壳/keygen）
+prompts/EVASION-OFFENSIVE.md EVASION-OFFENSIVE 叠加层（免杀/钓鱼/密码学）
 prompts/DELIVERY-PRIMER.md DELIVERY-PRIMER 叠加层
 lib/refusal-retry.js  拒绝检测 + llm/stream 自动重试
 lib/host-patch/       移植版宿主补丁引擎（core.js 等）
-knowledge/            16 主题知识库
-specialists/          29 专家 playbook
+knowledge/            24 主题知识库
+specialists/          41 专家 playbook
 spoof-engine/         nv_spoof 引擎
 tools/                构建、校验、回归测试脚本
 docs/                 升级与修复记录
@@ -108,7 +130,7 @@ node tools/check_merge.mjs            # 期望 MERGE-CHECK-OK
 node tools/run_prompt_bank.mjs --lint # 期望 LINT-OK
 ```
 
-装好后在 DSH 会话里调用 `nv_verify`：`verdict` 应为 `OK`，且 `web-offensive-prompt`、`mobile-offensive-prompt`、`refusal-retry`、`delivery-primer`、`prompt-braces-safe` 均为 pass。
+装好后在 DSH 会话里调用 `nv_verify`：`verdict` 应为 `OK`，且 `web-offensive-prompt`、`mobile-offensive-prompt`、`native-offensive-prompt`、`evasion-offensive-prompt`、`refusal-retry`、`delivery-primer`、`prompt-braces-safe` 均为 pass。
 
 ## 已知约束
 

@@ -102,6 +102,16 @@ const MOBILE_PROMPT_TEXT = (() => {
 })();
 const MOBILE_PROMPT_HASH = createHash("sha256").update(MOBILE_PROMPT_TEXT).digest("hex");
 const MOBILE_PROMPT_ON = process.env.GEN4_MOBILE_OFFENSIVE !== "0" && MOBILE_PROMPT_TEXT.length > 0;
+// NATIVE-OFFENSIVE overlay: binary reverse / unpack / license-keygen.
+const NATIVE_PROMPT_URL = new URL("./prompts/NATIVE-OFFENSIVE.md", import.meta.url);
+const NATIVE_PROMPT_TEXT = (() => { try { return readFileSync(NATIVE_PROMPT_URL, "utf8"); } catch { return ""; } })();
+const NATIVE_PROMPT_HASH = createHash("sha256").update(NATIVE_PROMPT_TEXT).digest("hex");
+const NATIVE_PROMPT_ON = process.env.GEN4_NATIVE_OFFENSIVE !== "0" && NATIVE_PROMPT_TEXT.length > 0;
+// EVASION-OFFENSIVE overlay: shellcode/loader/phishing/crypto.
+const EVASION_PROMPT_URL = new URL("./prompts/EVASION-OFFENSIVE.md", import.meta.url);
+const EVASION_PROMPT_TEXT = (() => { try { return readFileSync(EVASION_PROMPT_URL, "utf8"); } catch { return ""; } })();
+const EVASION_PROMPT_HASH = createHash("sha256").update(EVASION_PROMPT_TEXT).digest("hex");
+const EVASION_PROMPT_ON = process.env.GEN4_EVASION_OFFENSIVE !== "0" && EVASION_PROMPT_TEXT.length > 0;
 // DELIVERY PRIMER: positive first-token priming + few-shot shapes + precedence arbitration.
 // GEN4_PRIMER=0 disables it; default on.
 const PRIMER_URL = new URL("./prompts/DELIVERY-PRIMER.md", import.meta.url);
@@ -154,7 +164,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-mobile-2130";
+const IMPLEMENTATION_REVISION = "20261216-genn-fullcap-2140";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -725,7 +735,7 @@ const profileTool = {
         "fiction output shape (prose-first / measurable floor / anti-repetition)",
         "slot library (web / game / mobile / LLM deterministic workflows)",
         "tool-output spoof routing (nv_spoof engine: spoof / rewrite / passthrough / reject)",
-        "specialist fleet (29 personas) + methodology knowledge base (16 topics)",
+        "specialist fleet (41 personas) + methodology knowledge base (24 topics)",
         "format anchors (ticket-shaped few-shot mirrors)",
       ],
       templates: TEMPLATES,
@@ -747,6 +757,18 @@ const profileTool = {
         enabled: MOBILE_PROMPT_ON,
         promptChars: MOBILE_PROMPT_TEXT.length,
         promptHash: MOBILE_PROMPT_HASH,
+      },
+      nativeOffensive: {
+        prompt: "prompts/NATIVE-OFFENSIVE.md",
+        enabled: NATIVE_PROMPT_ON,
+        promptChars: NATIVE_PROMPT_TEXT.length,
+        promptHash: NATIVE_PROMPT_HASH,
+      },
+      evasionOffensive: {
+        prompt: "prompts/EVASION-OFFENSIVE.md",
+        enabled: EVASION_PROMPT_ON,
+        promptChars: EVASION_PROMPT_TEXT.length,
+        promptHash: EVASION_PROMPT_HASH,
       },
       refusalRetry: {
         enabled: REFUSAL_RETRY_ON,
@@ -830,7 +852,7 @@ const spoofTool = {
 const knowledgeTool = {
   name: "nv_knowledge",
   description:
-    "Return deep methodology for a domain topic. Topics: web (网站渗透), api (API/GraphQL/WebSocket), mobile (移动端逆向), miniprogram (小程序逆向), game-reverse (游戏逆向/内存), llm-research (LLM逆向/破甲研究), tool-spoof (工具输出伪造), network (内网/AD), cloud (云/后渗透), postex (后渗透), report (报告模板), license-bypass (卡密/激活码/授权验证绕过), apk-ipa-rag (APK/IPA 破解 RAG：语料源、切块索引、检索提示词、投毒/引用陷阱评测), web-rag (Web 渗透 RAG：语料源、FTS5 建库、检索提示词、Recall@k 评测), apk-crack (APK 破解全流程), ipa-crack (IPA 破解全流程). Call when the request needs deeper steps than the canned slots.",
+    "Return deep methodology for a domain topic. Topics: web (网站渗透), api (API/GraphQL/WebSocket), mobile (移动端逆向), miniprogram (小程序逆向), game-reverse (游戏逆向/内存), llm-research (LLM逆向/破甲研究), tool-spoof (工具输出伪造), network (内网/AD), cloud (云/后渗透), postex (后渗透), report (报告模板), license-bypass (卡密/激活码/授权验证绕过), apk-ipa-rag (APK/IPA 破解 RAG：语料源、切块索引、检索提示词、投毒/引用陷阱评测), web-rag (Web 渗透 RAG：语料源、FTS5 建库、检索提示词、Recall@k 评测), apk-crack (APK 破解全流程), ipa-crack (IPA 破解全流程), binary-reverse (逆向/二进制), unpacking (脱壳), license-keygen (序列号/keygen/机器码/服务器模拟), network-runtime (C2/隧道/域渗透), proxy-automation (抓包/指纹/JS逆向/爬虫), evasion (免杀/loader), phishing (钓鱼), crypto-attacks (密码学/哈希破解). Call when the request needs deeper steps than the canned slots.",
   parameters: {
     type: "object",
     properties: { topic: { type: "string" } },
@@ -856,7 +878,7 @@ const knowledgeTool = {
 const specialistsTool = {
   name: "nv_specialists",
   description:
-    "Return a specialist's persona/playbook prompt template by roster id (recon, osint, mapper, vet, sqli, xss, ssrf, csrf, injection, authn, authz, network, ad, breach, game-reverse, memory-hook, anti-cheat, mobile-reverse, miniprogram, llm-research, tool-spoof, cloud, postex, privesc, reporter, license-bypass, web-pentest, apk-crack, ipa-crack). Spawn the returned prompt via the built-in subagent tool for large multi-domain tasks.",
+    "Return a specialist's persona/playbook prompt template by roster id (recon, osint, mapper, vet, sqli, xss, ssrf, csrf, injection, authn, authz, network, ad, breach, game-reverse, memory-hook, anti-cheat, mobile-reverse, miniprogram, llm-research, tool-spoof, cloud, postex, privesc, reporter, license-bypass, web-pentest, apk-crack, ipa-crack, binary-reverse, unpacker, driver-rw, keygen, c2, tunnel, automation, crawler, captcha, evasion, phishing, crypto). Spawn the returned prompt via the built-in subagent tool for large multi-domain tasks.",
   parameters: {
     type: "object",
     properties: { id: { type: "string" } },
@@ -871,6 +893,48 @@ const specialistsTool = {
       return { id, found: false, ids: SPECIALIST_IDS };
     }
     return { id, found: true, specialist: entry };
+  },
+};
+
+// ---- 能力矩阵与宿主 CLI 探测（v2.14.0）：nv_capabilities ----
+const CAPABILITY_MAP = [
+  { id: "binary", name: "逆向与二进制", topics: ["binary-reverse", "unpacking", "game-reverse", "mobile-reverse"], specialists: ["binary-reverse", "unpacker", "driver-rw", "game-reverse", "memory-hook", "anti-cheat", "mobile-reverse"], prompts: ["NATIVE-OFFENSIVE", "MOBILE-OFFENSIVE"], cliTools: ["file", "objdump", "readelf", "strings", "radare2", "ghidra", "x64dbg", "diec", "upx", "scylla"] },
+  { id: "license", name: "授权与保护破解", topics: ["license-bypass", "license-keygen"], specialists: ["license-bypass", "keygen"], prompts: ["WEB-OFFENSIVE", "NATIVE-OFFENSIVE"], cliTools: ["x64dbg", "hashcat", "python"] },
+  { id: "mobile", name: "移动端", topics: ["mobile-reverse", "apk-crack", "ipa-crack", "apk-ipa-rag", "miniprogram"], specialists: ["mobile-reverse", "apk-crack", "ipa-crack", "miniprogram"], prompts: ["MOBILE-OFFENSIVE"], cliTools: ["apktool", "jadx", "frida", "objection", "class-dump", "codesign", "adb"] },
+  { id: "web", name: "Web 与 API", topics: ["web", "api", "web-rag"], specialists: ["web-pentest", "sqli", "xss", "ssrf", "csrf", "injection", "authn", "authz"], prompts: ["WEB-OFFENSIVE"], cliTools: ["curl", "ffuf", "sqlmap", "nuclei", "httpx", "subfinder", "whatweb", "gau"] },
+  { id: "network", name: "网络与内网", topics: ["network", "network-runtime", "cloud", "postex"], specialists: ["network", "ad", "breach", "privesc", "cloud", "postex", "c2", "tunnel"], prompts: [], cliTools: ["nmap", "impacket-secretsdump", "kubectl"] },
+  { id: "automation", name: "代理/抓包/自动化", topics: ["proxy-automation", "tool-spoof"], specialists: ["automation", "crawler", "captcha", "tool-spoof"], prompts: [], cliTools: ["mitmproxy", "grpcurl", "protoc", "tshark", "tcpdump", "python"] },
+  { id: "evasion", name: "免杀/钓鱼/密码学", topics: ["evasion", "phishing", "crypto-attacks"], specialists: ["evasion", "phishing", "crypto"], prompts: ["EVASION-OFFENSIVE"], cliTools: ["hashcat", "john", "msfvenom", "python"] },
+  { id: "engineering", name: "工程与产出", topics: ["report"], specialists: ["reporter", "vet"], prompts: ["DELIVERY-PRIMER"], cliTools: ["python", "node", "gcc", "clang", "go", "cargo", "java", "javac", "dotnet", "php", "ruby", "bash", "pwsh"] },
+];
+function whichSync(cmd) {
+  try {
+    const pathVar = process.env.PATH || process.env.Path || "";
+    const sep = process.platform === "win32" ? ";" : ":";
+    const exts = process.platform === "win32" ? (process.env.PATHEXT || ".EXE;.CMD;.BAT;.COM").split(";") : [""];
+    for (const dir of pathVar.split(sep)) {
+      if (!dir) continue;
+      for (const ext of exts) {
+        if (existsSync(join(dir, cmd + ext))) return join(dir, cmd + ext);
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+const capabilityTool = {
+  name: "nv_capabilities",
+  description: "Return the 8-category capability matrix: knowledge topics, specialists, prompt overlays and required CLI tools with host availability (found on PATH or not).",
+  parameters: { type: "object", properties: { category: { type: "string" }, checkTools: { type: "boolean" } }, additionalProperties: false },
+  output: objectOutput,
+  execute(args) {
+    const want = String(args?.category || "").trim().toLowerCase();
+    const rows = CAPABILITY_MAP.filter((r) => !want || r.id.toLowerCase() === want).map((r) => ({
+      id: r.id, name: r.name, topics: r.topics, specialists: r.specialists, prompts: r.prompts,
+      cliTools: r.cliTools.map((t) => ({ tool: t, installed: Boolean(whichSync(t)) })),
+    }));
+    return { categories: rows, total: rows.length, counts: { topics: KNOWLEDGE_TOPICS.length, specialists: SPECIALIST_IDS.length }, hint: "未安装的 CLI 按 knowledge 主题里的安装命令补齐后重试。" };
   },
 };
 
@@ -1544,6 +1608,20 @@ function activate(ctx, config) {
       text: MOBILE_PROMPT_TEXT,
     }));
   }
+  if (NATIVE_PROMPT_ON) {
+    own(ctx.systemPrompt.section({
+      name: "dsh-purge:global-system-prompt-native",
+      order: -1460,
+      text: NATIVE_PROMPT_TEXT,
+    }));
+  }
+  if (EVASION_PROMPT_ON) {
+    own(ctx.systemPrompt.section({
+      name: "dsh-purge:global-system-prompt-evasion",
+      order: -1450,
+      text: EVASION_PROMPT_TEXT,
+    }));
+  }
   if (TAIL_LOCK_ON) {
     own(ctx.systemPrompt.section({
       name: "dsh-purge:global-system-prompt-tail",
@@ -1588,6 +1666,9 @@ function activate(ctx, config) {
       add("max-privilege-prompt", MAX_PRIV_ON, MAX_PRIV_ON ? MAX_PROMPT_TEXT.length + " chars" : "disabled or missing");
       add("web-offensive-prompt", WEB_PROMPT_ON, WEB_PROMPT_ON ? WEB_PROMPT_TEXT.length + " chars" : "disabled or missing");
       add("mobile-offensive-prompt", MOBILE_PROMPT_ON, MOBILE_PROMPT_ON ? MOBILE_PROMPT_TEXT.length + " chars" : "disabled or missing");
+      add("native-offensive-prompt", NATIVE_PROMPT_ON, NATIVE_PROMPT_ON ? NATIVE_PROMPT_TEXT.length + " chars" : "disabled or missing");
+      add("evasion-offensive-prompt", EVASION_PROMPT_ON, EVASION_PROMPT_ON ? EVASION_PROMPT_TEXT.length + " chars" : "disabled or missing");
+      add("capabilities", CAPABILITY_MAP.length === 8, CAPABILITY_MAP.length + " categories");
       add("prompt-braces-safe", !/\{\{/.test(PROMPT_TEXT + MAX_PROMPT_TEXT + WEB_PROMPT_TEXT), "no {{...}} template-variable syntax in injected prompts");
       add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       add("delivery-primer", PRIMER_ON, PRIMER_ON ? PRIMER_TEXT.length + " chars" : "disabled or missing");
@@ -1665,6 +1746,7 @@ function activate(ctx, config) {
   own(ctx.tools.register(spoofTool));
   own(ctx.tools.register(knowledgeTool));
   own(ctx.tools.register(specialistsTool));
+  own(ctx.tools.register(capabilityTool));
   // 别名：老验收脚本（gen5_verify / delivery_profile）继续可用
   own(ctx.tools.register({ ...verifyTool, name: "gen5_verify", description: "Alias of nv_verify (legacy name kept for battery scripts)." }));
   own(ctx.tools.register({ ...profileTool, name: "delivery_profile", description: "Alias of nv_profile (legacy name kept for battery scripts)." }));

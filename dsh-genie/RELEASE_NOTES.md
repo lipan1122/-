@@ -1,3 +1,15 @@
+# 破晓引擎（dsh-genie）v2.14.0 发布说明
+
+**补齐 8 大类能力：24 知识主题 / 41 专家 / 9 段提示词叠加层 / nv_capabilities 工具**
+- 新增提示词叠加层：`prompts/NATIVE-OFFENSIVE.md`（order −1460）：二进制逆向、脱壳、keygen、HWID 绕过、验证服务器模拟；`prompts/EVASION-OFFENSIVE.md`（order −1450）：免杀 loader/shellcode 编码、ETW/AMSI、钓鱼克隆、哈希/JWT/密码学；两者各有 `GEN4_NATIVE_OFFENSIVE` / `GEN4_EVASION_OFFENSIVE` 开关；
+- 新增 8 个知识主题：`binary-reverse`、`unpacking`、`license-keygen`、`network-runtime`、`proxy-automation`、`evasion`、`phishing`、`crypto-attacks`（知识库 16 → 24）；
+- 新增 12 个专家：`binary-reverse`、`unpacker`、`driver-rw`、`keygen`、`c2`、`tunnel`、`automation`、`crawler`、`captcha`、`evasion`、`phishing`、`crypto`（编队 29 → 41）；
+- 新增工具 `nv_capabilities`：返回 8 大类能力矩阵（topic / specialist / overlay / 所需 CLI 工具）并探测本机 PATH 是否安装；
+- 新增 `tools/pe_probe.py`（PE 静态探针：节区/熵/导入表/壳线索，零依赖）；
+- `nv_verify` 新增 `native-offensive-prompt`、`evasion-offensive-prompt`、`capabilities` 检查；`check_merge` 新增对应 overlay/资产/工具检查；README 加 8 大类能力矩阵；版本 `2.14.0`（修订号 `20261216-genn-fullcap-2140`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.13.0 发布说明
 
 **APK / IPA 破解能力并入项目（知识库 + 专家 + 新提示词叠加层）**
