@@ -1,3 +1,9 @@
+# 破晓引擎（dsh-genie）v2.9.2 发布说明
+
+**接入 DSH 路由准入**：`/genn/scope` 与 `/genn/armor` 两条自定义 HTTP 路由显式声明 `auth: "required"`，请求须通过 `webserver/authorize` / `connection` 的准入校验（未认证请求 401/403/503）；`package.json` 的 `engines["@deepseek-ai/dsh"]` 收窄为 `>=0.2.3 <0.4.0-0`（0.2.3 起才有该路由准入字段）。对应市场条目中的路由披露句可移除。版本 `2.9.2`（修订号 `20261216-genn-auth-292`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.9.1 发布说明
 
 **显示名回退为「破晓引擎」**：保留包名 / 插件 id / 目录的 `dsh-genie`（更短好记），品牌串（`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX`）改为「破晓引擎 / 破晓引擎 v」。`ORIGIN_SIGNATURES` 的 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv 与 client.js `_h` 常量、spoof-engine/preheat/preset-rows 哈希铆钉重算。版本 `2.9.1`（修订号 `20261215-genn-brand-291`）。
