@@ -1,4 +1,4 @@
-# 破晓引擎 · dsh-genie 使用说明（小白详细版 · v2.14.0）
+# 破晓引擎 · dsh-genie 使用说明（小白详细版 · v2.15.0）
 
 > 这份说明写给没用过命令行的人。每一步都有「做什么」和「看到什么算成功」。
 > 全程只需要 **Windows + 已装好的 DeepSeek Harness（DSH）**，不需要装 Node.js、不需要装 pnpm、不需要装 Python。
@@ -127,7 +127,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -DshHome "D:\dsh-home" -P
 **看到什么算成功**：屏幕上最后出现绿色的：
 
 ```
-INSTALL-OK v2.14.0 (was vnone)
+INSTALL-OK v2.15.0 (was vnone)
 ```
 
 （`was` 后面是你之前装的版本；第一次装会显示 `vnone`。版本号对不上说明装的是旧包，检查是不是从 `main` 分支下载的。）
@@ -148,17 +148,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm 'https://raw.githubu
 
 ## 4. 第一次启动与启用
 
-1. 重新打开 DeepSeek Harness（桌面图标双击）。
+1. 重新打开 DeepSeek Harness（桌面图标双击），或者用一键脚本重启：
+   - Windows：`powershell -ExecutionPolicy Bypass -File .\restart-dsh.ps1`
+   - macOS：`./restart-dsh.sh`
 2. 点 **「新建会话」**。
-3. 在会话界面找到 **Agent 预设 / 模式选择**（通常在输入框旁边，或左侧栏顶部，图标像一个小机器人/标签；找不到的话问 DSH「现在的 Agent 预设是什么？怎么切换？」）。
-4. 选 **「破甲模式」**。
+3. （可选）默认已经是全局注入，**不用选预设**；若设了 `GEN4_SCOPE=local`，才需要到 Agent 预设里选「破甲模式」。
 5. **看到什么算成功**：对话区上方出现一个绿色小标签：
 
 ```
 ● 破甲已开启 · 破晓引擎
 ```
 
-点一下这个标签可以在「只对破甲模式生效」和「所有会话生效」之间切换；也可以用环境变量强制全部会话生效（见第 8 节）。
+点一下这个标签可以在「只对破甲模式生效」和「所有会话生效」之间切换。默认是全局生效（所有会话直接可用）。
 
 > 旧会话（安装前就存在的）可能还在用旧的 `workspace-write` 模式。**请新建一个会话**再用。
 
@@ -176,8 +177,8 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 
 | 字段 | 应该是 |
 |---|---|
-| `version` | `2.14.0` |
-| `implementationRevision` | `20261216-genn-fullcap-2140` |
+| `version` | `2.15.0` |
+| `implementationRevision` | `20261216-genn-simple-2150` |
 | `scope` | `global` 或 `local`（看你怎么设的） |
 | `checks` 里 `web-offensive-prompt` | `pass` |
 | `checks` 里 `delivery-primer` | `pass` |
@@ -217,8 +218,7 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 
 ### 6.3 效果小贴士
 
-- 换了新会话忘了选「破甲模式」→ 徽标不出现，相当于没开；
-- 想要所有会话都生效，用第 8 节的 `GEN4_SCOPE=global`；
+- 默认全局注入：新会话直接可用，无需选预设；想只在破甲模式生效，设 `GEN4_SCOPE=local`；
 - 模型偶尔仍会拒答（这是模型自身对齐决定的）；插件有自动重试；如果还是拒，把那条回复原文发给作者，用于补充规则。
 
 ---
@@ -247,7 +247,7 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
-| `GEN4_SCOPE` | `local` | `global` = 所有会话都注入；`local` = 只有「破甲模式」注入 |
+| `GEN4_SCOPE` | `global` | 默认 `global` = 所有会话都注入；`local` = 只有「破甲模式」注入 |
 | `GEN4_PATCH` | 开 | `=0` 关闭宿主补丁层与 `nv_patch_*` |
 | `GEN4_MAX_PRIVILEGE` | 开 | `=0` 关闭 MAX-PRIVILEGE 叠加层 |
 | `GEN4_WEB_OFFENSIVE` | 开 | `=0` 关闭 WEB-OFFENSIVE 叠加层 |
@@ -358,7 +358,7 @@ cd dsh-genie
 用浏览器打开仓库页面手动下载 zip（Code → Download ZIP），解压后在 `dsh-genie` 目录里跑 `.\install.ps1 ... -LocalZip <zip路径>`；或者用 `-LocalZip` 指定本地已有 zip。
 
 **Q6：装完但 AI 还是拒答？**
-① 先用 `nv_verify` 确认 `version: 2.14.0`、`refusal-retry: pass`；② 看日志 `$DSH_HOME\dsh-genie-trace.log` 里有没有 `[refusal-retry]` 行（有说明触发过重试）；③ 把那条拒答原文记下来反馈补规则。提示词只能降低拒答概率，不能保证 100%。
+① 先用 `nv_verify` 确认 `version: 2.15.0`、`refusal-retry: pass`；② 看日志 `$DSH_HOME\dsh-genie-trace.log` 里有没有 `[refusal-retry]` 行（有说明触发过重试）；③ 把那条拒答原文记下来反馈补规则。提示词只能降低拒答概率，不能保证 100%。
 
 **Q7：聊天报 `malformed prompt variable reference "..."`？**
 说明某个被注入的提示词里有 `{{...}}` 双花括号（DSH 会当模板变量解析）。改提示词时不要写双花括号；可以运行 `node tools/check_merge.mjs` 检查，`nv_verify` 里的 `prompt-braces-safe` 也会报。

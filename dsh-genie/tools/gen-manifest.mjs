@@ -22,7 +22,7 @@ function walk(dir) {
 const top = [
   "index.js", "client.js", "preheat.js", "normalize.js", "dump.js", "armor-rules.js",
   "preset-rows.js", "seeds340.json", "cordis.patch.yml", "install.ps1", "install.sh",
-  "uninstall.ps1", "uninstall.sh", "一键安装.bat", "一键卸载.bat", "LICENSE", "README.md", "RELEASE_NOTES.md", "USAGE.md", "DISCLAIMER.md",
+  "uninstall.ps1", "uninstall.sh", "restart-dsh.ps1", "restart-dsh.sh", "一键安装.bat", "一键卸载.bat", "LICENSE", "README.md", "RELEASE_NOTES.md", "USAGE.md", "DISCLAIMER.md",
   "SECURITY.md", "PLAN.md", "llms.txt",
 ];
 const dirs = ["prompts", join("tools"), "lib", "spoof-engine", "knowledge", "specialists"];

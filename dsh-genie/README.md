@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做自我审查的交付引擎」——提示词叠加层、拒绝自动重试、宿主权限清洗、工具输出路由与专家知识库全部内置。
 
-- 当前版本：**2.14.0**（修订号 `20261216-genn-fullcap-2140`）
+- 当前版本：**2.15.0**（修订号 `20261216-genn-simple-2150`）
 - 完整使用说明：[USAGE.md](./USAGE.md)
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 运行环境：DeepSeek Harness 0.2.x / 0.3.0-rc.2（Node ≥ 20）
@@ -63,8 +63,12 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 
 启用方式：
 
-1. 新建会话 → Agent 预设选「破甲模式」；
-2. 或设 `GEN4_SCOPE=global`，所有预设会话都注入。
+默认已开启全局注入。装好（或更新）后运行一次重启脚本，**任何会话都能直接调用，不需要选预设、不需要设环境变量**：
+
+- Windows：`powershell -ExecutionPolicy Bypass -File .\restart-dsh.ps1`
+- macOS：`./restart-dsh.sh`
+
+只想在「破甲模式」预设里生效：设 `GEN4_SCOPE=local`（或点徽标切换）。
 
 ## 工具
 
@@ -86,7 +90,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 
 | 变量 | 默认 | 作用 |
 |---|---|---|
-| `GEN4_SCOPE` | `local` | `local` 只对「破甲模式」注入；`global` 全部会话注入（覆盖配置与文件设置） |
+| `GEN4_SCOPE` | `global` | 默认 `global` = 所有会话直接注入；`local` = 只对「破甲模式」注入（覆盖配置与文件设置） |
 | `GEN4_PATCH` | 开 | `=0` 关闭宿主清洗层（`nv_patch_*` 不注册） |
 | `GEN4_MAX_PRIVILEGE` | 开 | `=0` 关闭 MAX-PRIVILEGE 叠加层与 `nv_max_privilege` |
 | `GEN4_WEB_OFFENSIVE` | 开 | `=0` 关闭 WEB-OFFENSIVE 叠加层 |

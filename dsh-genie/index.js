@@ -164,7 +164,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-fullcap-2140";
+const IMPLEMENTATION_REVISION = "20261216-genn-simple-2150";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -511,16 +511,16 @@ function normalizeUserTurn(decision) {
 }
 
 // ---- 启用范围（0.5.2）----
-// local（默认）：只有选中「破甲模式」预设的会话注入框架，其他预设零污染。
-// global：本 profile 的所有预设（标准/极简/破甲…）都注入，徽标也全模式显示。
-// 读取优先级：环境变量 GEN4_SCOPE > 行配置 config.scope > 设置文件 > 默认 local。
+// global（默认）：本 profile 的所有预设（标准/极简/破甲…）都注入，重启后任何会话直接可用。
+// local：只有选中「破甲模式」预设的会话注入框架，其他预设零污染。
+// 读取优先级：环境变量 GEN4_SCOPE > 行配置 config.scope > 设置文件 > 默认 global。
 // 设置文件由徽标点击（POST /genn/scope）或 tools/scope.ps1 写入；两个实例都轮询它，
 // 因此切换范围是热生效的（无需重启宿主）。
 const SCOPE_VALUES = new Set(["local", "global"]);
 const SCOPE_FILE = join(process.env.DSH_HOME || join(homedir(), ".dsh"), ".dsh-genie.json");
 let scopeFileCache = { value: undefined, mtimeMs: -1 };
 // 当前生效范围（local | global），由 apply() 每次 refresh 时刷新，供工具/自检回报。
-let activeScope = "local";
+let activeScope = "global";
 // scope 路由只注册一次（常驻实例；webServer 可能晚于本插件就绪）。
 let scopeRouteRegistered = false;
 
@@ -568,14 +568,14 @@ function resolveScope(config) {
     envScope() ||
     normalizeScope(config === null || typeof config !== "object" ? undefined : config.scope) ||
     readScopeFile() ||
-    "local"
+    "global"
   );
 }
 
 // ---- 破甲模式 = 一个 agent preset（2026-10-19 定案） ----
-// 默认（未选中该预设）完全纯净：不注入系统提示、不注册工具、不显示徽标。
-// 选中「破甲模式」后，宿主按此预设的行组合挂载本插件（带 config.mode === "armor"），
-// 此时才注册框架。预设本身由本插件的常驻实例登记到 agentPresets registry。
+// 默认 global：常驻实例注入所有会话、注册工具与徽标，重启后直接可用。
+// GEN4_SCOPE=local 时：仅选中「破甲模式」预设的会话（config.mode === "armor"）才注入。
+// 预设本身由本插件的常驻实例登记到 agentPresets registry。
 import { ROWS } from "./preset-rows.js";
 
 const ARMOR_PRESET_ID = "armor";

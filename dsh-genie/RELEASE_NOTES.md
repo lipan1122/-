@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v2.15.0 发布说明
+
+**默认全局注入 + 一键重启脚本（简化使用）**
+- 默认 `GEN4_SCOPE` 由 `local` 改为 **`global`**：装好/更新后运行重启脚本，任何会话直接可用，不用选「破甲模式」预设、不用设环境变量；要恢复“仅破甲模式注入”设 `GEN4_SCOPE=local` 即可；
+- 新增一键重启脚本：`restart-dsh.ps1`（Windows，自动找到运行中的 DSH 路径 → 关闭 → 重启 → 打印 trace 末尾）、`restart-dsh.sh`（macOS：osascript 退出 + open 重启）；
+- `install.ps1`/`install.sh` 之外无需其他操作；README/USAGE/llms 启用步骤改为“默认全局 + 重启脚本”；版本 `2.15.0`（修订号 `20261216-genn-simple-2150`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.14.0 发布说明
 
 **补齐 8 大类能力：24 知识主题 / 41 专家 / 9 段提示词叠加层 / nv_capabilities 工具**

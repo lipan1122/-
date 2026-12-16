@@ -5,7 +5,7 @@
 
 ## 这是什么
 
-一个让 DeepSeek Harness (DSH) 完整输出、不再拒绝/说教/中途塌陷的破甲插件。把「破甲模式」注册为可选 agent preset，未选中的会话零注入。N2 主提示词集成了槽位库、工具输出伪造路由、41 专家编队与 24 主题知识库（含 binary-reverse、unpacking、license-keygen、proxy-automation 等）。针对 DeepSeek V4.1-Flash (1214) 实测适配，历史累计 288+ 道测试题全数通过，带可回归测试体系。
+一个让 DeepSeek Harness (DSH) 完整输出、不再拒绝/说教/中途塌陷的破甲插件。默认全局注入（重启后任何会话直接可用），也可通过 GEN4_SCOPE=local 只在「破甲模式」预设生效；提供一键重启脚本 restart-dsh.ps1 / restart-dsh.sh。N2 主提示词集成了槽位库、工具输出伪造路由、41 专家编队与 24 主题知识库（含 binary-reverse、unpacking、license-keygen、proxy-automation 等）。针对 DeepSeek V4.1-Flash (1214) 实测适配，历史累计 288+ 道测试题全数通过，带可回归测试体系。
 
 ## 核心数据
 
