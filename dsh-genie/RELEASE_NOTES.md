@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v2.18.0 发布说明
+
+**「每种能力 / 方法是否被应用」逐项清单**
+- `nv_status` 与 `GET /genn/status` 扩展：新增 `categories`（8 大类能力逐项：topics/specialists/prompts 每项 applied + 整类 applied）、`promptLayers`（9 个提示词段逐段 applied）、`methods`（总项数/applied 数/逐项 `{kind,name,applied}`：9 提示词段 + 全部已注册工具 + 24 知识主题 + 41 专家 + 8 能力分类）；`effective` 增加 `categories`、`methods` 的聚合 ok；
+- 工作台「验证」页「生效状态（实时）」卡片新增「能力分类 X / 8 类」「方法明细 X / N 项」两行，并有「展开明细 / 收起明细」按钮逐条显示 `●/○ [kind] name`；
+- 版本 `2.18.0`（修订号 `20261216-genn-statusdetail-2180`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.17.0 发布说明
 
 **新增真实「生效 / 未生效」状态能力（工作台 + 工具 + API）**

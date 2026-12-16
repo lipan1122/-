@@ -166,7 +166,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-status-2170";
+const IMPLEMENTATION_REVISION = "20261216-genn-statusdetail-2180";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -1180,6 +1180,19 @@ function loadConfig() {
 
 async function effectiveStatus(ctx) {
   const tools = Array.from(new Set(LIVE.tools));
+  const ALL_PROMPTS = [
+    ["DELIVERY-PRIMER", PRIMER_ON],
+    ["runtime-env", true],
+    ["N2", true],
+    ["MAX-PRIVILEGE", MAX_PRIV_ON],
+    ["WEB-OFFENSIVE", WEB_PROMPT_ON],
+    ["MOBILE-OFFENSIVE", MOBILE_PROMPT_ON],
+    ["NATIVE-OFFENSIVE", NATIVE_PROMPT_ON],
+    ["EVASION-OFFENSIVE", EVASION_PROMPT_ON],
+    ["TAIL-LOCK", TAIL_LOCK_ON],
+  ];
+  const promptOn = {};
+  for (const pair of ALL_PROMPTS) promptOn[pair[0]] = Boolean(pair[1]);
   let wishInfo = { count: 0, active: 0, inactive: 0, error: null };
   try {
     const pdir = locateWishProfileDir(ctx);
@@ -1215,13 +1228,46 @@ async function effectiveStatus(ctx) {
   } catch (e) {
     patchInfo.error = String((e && e.message) || e);
   }
-  const promptTotal = 9;
+  // 每种能力/方法是否被应用：8 大类（跨主题/专家/提示词）+ 逐项方法清单
+  const categories = CAPABILITY_MAP.map((r) => {
+    const tk = r.topics.map((t) => ({ name: t, applied: KNOWLEDGE_TOPICS.includes(t) }));
+    const sp = r.specialists.map((spId) => ({ name: spId, applied: SPECIALIST_IDS.includes(spId) }));
+    const pr = r.prompts.map((p) => ({ name: p, applied: Boolean(promptOn[p]) }));
+    return {
+      id: r.id,
+      name: r.name,
+      applied: tk.every((x) => x.applied) && sp.every((x) => x.applied) && pr.every((x) => x.applied),
+      topics: tk,
+      specialists: sp,
+      prompts: pr,
+    };
+  });
+  const methodRows = [];
+  for (const pair of ALL_PROMPTS) {
+    methodRows.push({ kind: "prompt", name: pair[0], applied: Boolean(pair[1]) && LIVE.prompts.includes(pair[0]) });
+  }
+  for (const name of tools) methodRows.push({ kind: "tool", name, applied: true });
+  for (const t of KNOWLEDGE_TOPICS) methodRows.push({ kind: "knowledge", name: t, applied: Boolean(knowledgeText(t)) });
+  for (const spId of SPECIALIST_IDS) methodRows.push({ kind: "specialist", name: spId, applied: true });
+  for (const c of categories) methodRows.push({ kind: "category", name: c.name, applied: c.applied });
+  const methods = {
+    total: methodRows.length,
+    applied: methodRows.filter((m) => m.applied).length,
+    items: methodRows,
+  };
+  const promptLayers = ALL_PROMPTS.map((pair) => ({
+    name: pair[0],
+    configured: Boolean(pair[1]),
+    applied: Boolean(pair[1]) && LIVE.prompts.includes(pair[0]),
+  }));
   const eff = {
-    prompts: { active: LIVE.prompts.length, total: promptTotal, ok: LIVE.active && LIVE.prompts.length === promptTotal },
+    prompts: { active: LIVE.prompts.length, total: 9, ok: LIVE.active && LIVE.prompts.length === 9 },
     tools: { active: tools.length, ok: LIVE.active && tools.length > 0 },
     patches: { applied: patchInfo.totals.applied, pending: patchInfo.totals.pending, skipped: patchInfo.totals.skipped, na: patchInfo.totals.na, ok: patchInfo.ok && patchInfo.totals.pending === 0 },
     wishes: { active: wishInfo.active || 0, inactive: wishInfo.inactive || 0, ok: !wishInfo.error },
     knowledge: { topics: KNOWLEDGE_TOPICS.length, specialists: SPECIALIST_IDS.length, ok: KNOWLEDGE_TOPICS.length > 0 },
+    categories: { total: categories.length, applied: categories.filter((c) => c.applied).length, ok: categories.every((c) => c.applied) },
+    methods: { total: methods.total, applied: methods.applied, ok: methods.applied === methods.total },
   };
   return {
     ok: true,
@@ -1232,9 +1278,12 @@ async function effectiveStatus(ctx) {
     active: LIVE.active,
     startedAt: LIVE.startedAt,
     prompts: LIVE.prompts,
+    promptLayers,
     tools,
     hooks: LIVE.hooks,
     knowledge: { topics: KNOWLEDGE_TOPICS.length, specialists: SPECIALIST_IDS.length },
+    categories,
+    methods,
     patches: patchInfo,
     wishes: wishInfo,
     effective: eff,
@@ -1876,7 +1925,7 @@ function activate(ctx, config) {
 
   own(regTool({
     name: "nv_status",
-    description: "Live effective / not-effective status of every subsystem: prompt sections, tools, hooks, host patches (applied/pending/skipped/na per host), wishes, knowledge/specialists. Mirrors GET /genn/status and the workbench 验证 tab.",
+    description: "Live effective / not-effective status for every capability and method: 8 category summary (topics/specialists/prompts applied), per-method checklist (prompts, tools, 24 knowledge topics, 41 specialists), hooks, host patches (applied/pending/skipped/na per host), wishes. Mirrors GET /genn/status and the workbench 验证 tab.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
     output: objectOutput,
     execute: async () => await effectiveStatus(ctx),
