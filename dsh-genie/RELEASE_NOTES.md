@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.13.0 发布说明
+
+**APK / IPA 破解能力并入项目（知识库 + 专家 + 新提示词叠加层）**
+- 新增 `prompts/MOBILE-OFFENSIVE.md`（order −1470，`GEN4_MOBILE_OFFENSIVE=0` 可关）：APK 链（aapt/adb 信息 → apktool/jadx → grep 定位校验 → Frida hook → smali patch → `zipalign -p 4` → `apksigner sign/verify` → install）与 IPA 链（frida-ios-dump/bagbak 解密 → class-dump/strings → Frida/objection hook → optool/ldid/codesign → ios-deploy/TrollStore），含工具兜底与成功判据；
+- 新增知识主题 `apk-crack`、`ipa-crack`（知识库 14 → 16）；
+- 新增专家 `apk-crack`、`ipa-crack`、`web-pentest`（编队 26 → 29）；
+- `nv_verify` 增 `mobile-offensive-prompt` 检查；`check_merge` 增 MOBILE-OFFENSIVE 与 mobile-crack assets 检查；README / USAGE / llms 计数与提示词顺序同步；版本 `2.13.0`（修订号 `20261216-genn-mobile-2130`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.12.0 发布说明
 
 **Web 渗透 RAG（web-rag）+ APK/IPA RAG 评测补齐**

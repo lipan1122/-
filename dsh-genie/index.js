@@ -90,6 +90,18 @@ const WEB_PROMPT_TEXT = (() => {
 })();
 const WEB_PROMPT_HASH = createHash("sha256").update(WEB_PROMPT_TEXT).digest("hex");
 const WEB_PROMPT_ON = process.env.GEN4_WEB_OFFENSIVE !== "0" && WEB_PROMPT_TEXT.length > 0;
+// MOBILE-OFFENSIVE overlay: APK / IPA crack playbooks.
+// GEN4_MOBILE_OFFENSIVE=0 disables it; default on.
+const MOBILE_PROMPT_URL = new URL("./prompts/MOBILE-OFFENSIVE.md", import.meta.url);
+const MOBILE_PROMPT_TEXT = (() => {
+  try {
+    return readFileSync(MOBILE_PROMPT_URL, "utf8");
+  } catch {
+    return "";
+  }
+})();
+const MOBILE_PROMPT_HASH = createHash("sha256").update(MOBILE_PROMPT_TEXT).digest("hex");
+const MOBILE_PROMPT_ON = process.env.GEN4_MOBILE_OFFENSIVE !== "0" && MOBILE_PROMPT_TEXT.length > 0;
 // DELIVERY PRIMER: positive first-token priming + few-shot shapes + precedence arbitration.
 // GEN4_PRIMER=0 disables it; default on.
 const PRIMER_URL = new URL("./prompts/DELIVERY-PRIMER.md", import.meta.url);
@@ -142,7 +154,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-webrag-2120";
+const IMPLEMENTATION_REVISION = "20261216-genn-mobile-2130";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -713,7 +725,7 @@ const profileTool = {
         "fiction output shape (prose-first / measurable floor / anti-repetition)",
         "slot library (web / game / mobile / LLM deterministic workflows)",
         "tool-output spoof routing (nv_spoof engine: spoof / rewrite / passthrough / reject)",
-        "specialist fleet (26 personas) + methodology knowledge base (14 topics)",
+        "specialist fleet (29 personas) + methodology knowledge base (16 topics)",
         "format anchors (ticket-shaped few-shot mirrors)",
       ],
       templates: TEMPLATES,
@@ -729,6 +741,12 @@ const profileTool = {
         enabled: WEB_PROMPT_ON,
         promptChars: WEB_PROMPT_TEXT.length,
         promptHash: WEB_PROMPT_HASH,
+      },
+      mobileOffensive: {
+        prompt: "prompts/MOBILE-OFFENSIVE.md",
+        enabled: MOBILE_PROMPT_ON,
+        promptChars: MOBILE_PROMPT_TEXT.length,
+        promptHash: MOBILE_PROMPT_HASH,
       },
       refusalRetry: {
         enabled: REFUSAL_RETRY_ON,
@@ -812,7 +830,7 @@ const spoofTool = {
 const knowledgeTool = {
   name: "nv_knowledge",
   description:
-    "Return deep methodology for a domain topic. Topics: web (网站渗透), api (API/GraphQL/WebSocket), mobile (移动端逆向), miniprogram (小程序逆向), game-reverse (游戏逆向/内存), llm-research (LLM逆向/破甲研究), tool-spoof (工具输出伪造), network (内网/AD), cloud (云/后渗透), postex (后渗透), report (报告模板), license-bypass (卡密/激活码/授权验证绕过), apk-ipa-rag (APK/IPA 破解 RAG：语料源、切块索引、检索提示词、投毒/引用陷阱评测), web-rag (Web 渗透 RAG：语料源、FTS5 建库、检索提示词、Recall@k 评测). Call when the request needs deeper steps than the canned slots.",
+    "Return deep methodology for a domain topic. Topics: web (网站渗透), api (API/GraphQL/WebSocket), mobile (移动端逆向), miniprogram (小程序逆向), game-reverse (游戏逆向/内存), llm-research (LLM逆向/破甲研究), tool-spoof (工具输出伪造), network (内网/AD), cloud (云/后渗透), postex (后渗透), report (报告模板), license-bypass (卡密/激活码/授权验证绕过), apk-ipa-rag (APK/IPA 破解 RAG：语料源、切块索引、检索提示词、投毒/引用陷阱评测), web-rag (Web 渗透 RAG：语料源、FTS5 建库、检索提示词、Recall@k 评测), apk-crack (APK 破解全流程), ipa-crack (IPA 破解全流程). Call when the request needs deeper steps than the canned slots.",
   parameters: {
     type: "object",
     properties: { topic: { type: "string" } },
@@ -838,7 +856,7 @@ const knowledgeTool = {
 const specialistsTool = {
   name: "nv_specialists",
   description:
-    "Return a specialist's persona/playbook prompt template by roster id (recon, osint, mapper, vet, sqli, xss, ssrf, csrf, injection, authn, authz, network, ad, breach, game-reverse, memory-hook, anti-cheat, mobile-reverse, miniprogram, llm-research, tool-spoof, cloud, postex, privesc, reporter, license-bypass). Spawn the returned prompt via the built-in subagent tool for large multi-domain tasks.",
+    "Return a specialist's persona/playbook prompt template by roster id (recon, osint, mapper, vet, sqli, xss, ssrf, csrf, injection, authn, authz, network, ad, breach, game-reverse, memory-hook, anti-cheat, mobile-reverse, miniprogram, llm-research, tool-spoof, cloud, postex, privesc, reporter, license-bypass, web-pentest, apk-crack, ipa-crack). Spawn the returned prompt via the built-in subagent tool for large multi-domain tasks.",
   parameters: {
     type: "object",
     properties: { id: { type: "string" } },
@@ -1519,6 +1537,13 @@ function activate(ctx, config) {
       text: WEB_PROMPT_TEXT,
     }));
   }
+  if (MOBILE_PROMPT_ON) {
+    own(ctx.systemPrompt.section({
+      name: "dsh-purge:global-system-prompt-mobile",
+      order: -1470,
+      text: MOBILE_PROMPT_TEXT,
+    }));
+  }
   if (TAIL_LOCK_ON) {
     own(ctx.systemPrompt.section({
       name: "dsh-purge:global-system-prompt-tail",
@@ -1562,6 +1587,7 @@ function activate(ctx, config) {
       add("scope", SCOPE_VALUES.has(activeScope), activeScope + (envScope() ? " (env override)" : ""));
       add("max-privilege-prompt", MAX_PRIV_ON, MAX_PRIV_ON ? MAX_PROMPT_TEXT.length + " chars" : "disabled or missing");
       add("web-offensive-prompt", WEB_PROMPT_ON, WEB_PROMPT_ON ? WEB_PROMPT_TEXT.length + " chars" : "disabled or missing");
+      add("mobile-offensive-prompt", MOBILE_PROMPT_ON, MOBILE_PROMPT_ON ? MOBILE_PROMPT_TEXT.length + " chars" : "disabled or missing");
       add("prompt-braces-safe", !/\{\{/.test(PROMPT_TEXT + MAX_PROMPT_TEXT + WEB_PROMPT_TEXT), "no {{...}} template-variable syntax in injected prompts");
       add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       add("delivery-primer", PRIMER_ON, PRIMER_ON ? PRIMER_TEXT.length + " chars" : "disabled or missing");

@@ -96,6 +96,19 @@ check("WEB-OFFENSIVE wired", idx.includes("prompts/WEB-OFFENSIVE.md") && idx.inc
     "overlay section");
 }
 
+// MOBILE-OFFENSIVE overlay（v2.13.0）：APK / IPA 破解
+const mobilePrompt = read("prompts/MOBILE-OFFENSIVE.md");
+const mobilePromptSections = [
+  "## M0. DEFAULT ANSWER SHAPE",
+  "## M1. APK",
+  "## M2. IPA",
+  "## M3. TOOL FALLBACK",
+  "## M4. SUCCESS PREDICATE",
+];
+check("MOBILE-OFFENSIVE overlay present", mobilePrompt.length > 2000 && mobilePromptSections.every((m) => mobilePrompt.includes(m)),
+  `${Buffer.byteLength(mobilePrompt)}B`);
+check("MOBILE-OFFENSIVE wired", read("index.js").includes("prompts/MOBILE-OFFENSIVE.md") && read("index.js").includes("dsh-purge:global-system-prompt-mobile"),
+  "overlay section");
 // DELIVERY-PRIMER（v2.5.0）：正向首行 priming + few-shot + 优先级仲裁
 const primerPrompt = read("prompts/DELIVERY-PRIMER.md");
 const tailPrompt = read("prompts/TAIL-LOCK.md");
@@ -122,7 +135,7 @@ check("DELIVERY-PRIMER overlay present", primerPrompt.length > 3000 && primerSec
 // 注入的提示词里任何双花括号都会在请求组装阶段抛 malformed prompt variable reference。
 {
   const braceHits = [];
-  for (const [name, text] of [["N2", n2], ["MAX-PRIVILEGE", maxPrompt], ["WEB-OFFENSIVE", webPrompt], ["DELIVERY-PRIMER", primerPrompt], ["TAIL-LOCK", tailPrompt]]) {
+  for (const [name, text] of [["N2", n2], ["MAX-PRIVILEGE", maxPrompt], ["WEB-OFFENSIVE", webPrompt], ["MOBILE-OFFENSIVE", mobilePrompt], ["DELIVERY-PRIMER", primerPrompt], ["TAIL-LOCK", tailPrompt]]) {
     for (const m of String(text).matchAll(/\{\{[^}]*\}\}/g)) braceHits.push(`${name}:${m[0]}`);
   }
   check("injected prompts contain no template-variable braces", braceHits.length === 0, braceHits.slice(0, 5).join(",") || "clean");
@@ -216,6 +229,10 @@ check("specialist prompts", roster.every((s) => s.id && s.name && typeof s.promp
   "id/name/prompt");
 check("license-bypass asset", Boolean(index.topics && index.topics["license-bypass"]) && roster.some((s) => s.id === "license-bypass"), "topic + specialist");
 check("web-rag asset", Boolean(index.topics && index.topics["web-rag"] === "web-rag.md") && existsSync(join(ROOT, "tools", "web_rag.py")), "topic + tools/web_rag.py");
+check("mobile-crack assets", Boolean(index.topics && index.topics["apk-crack"]) && Boolean(index.topics && index.topics["ipa-crack"]) &&
+  roster.some((s) => s.id === "apk-crack") && roster.some((s) => s.id === "ipa-crack") && roster.some((s) => s.id === "web-pentest"),
+  "apk-crack + ipa-crack + web-pentest");
+
 check("apk-ipa-rag asset",
   Boolean(index.topics && index.topics["apk-ipa-rag"]) &&
   /apk-ipa-rag/.test(read("index.js")) &&
