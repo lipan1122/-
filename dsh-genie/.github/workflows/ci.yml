@@ -1,0 +1,48 @@
+name: ci
+
+on:
+  push:
+    paths:
+      - "dsh-genie/**"
+  pull_request:
+    paths:
+      - "dsh-genie/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dsh-genie
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Node syntax check
+        run: |
+          node --check index.js
+          node --check client.js
+          node --check preheat.js
+          node --check normalize.js
+          node --check dump.js
+          node --check armor-rules.js
+          node --check web-audit.js
+          node --check wish-lamp.js
+      - name: Python syntax check
+        run: |
+          python -m py_compile tools/*.py tools/attacks/*.py
+      - name: Core tests
+        run: |
+          node tools/test-refusal-retry.mjs
+          node tools/check_merge.mjs
+          node tools/run_prompt_bank.mjs --lint
+      - name: Attack script smoke
+        run: |
+          node tools/attacks/jwt_tool.mjs none eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiJ9.abc > /dev/null
+          node tools/attacks/revshell_gen.mjs --host 10.0.0.5 --port 4444 --json > /dev/null
+          node tools/attacks/tunnel_gen.mjs --mode socks --host 10.0.0.5 --port 4444 --json > /dev/null
+          node tools/attacks/jwt_advanced.mjs eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyIn0.abc --json > /dev/null

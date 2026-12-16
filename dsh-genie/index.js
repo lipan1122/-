@@ -14,6 +14,8 @@ import { run as spoofRun } from "./spoof-engine/index.js";
 // 的相对路径解析不可靠（/genn/armor 曾因此 500），顶层静态 import 是宿主已验证的路径。
 import * as patchCore from "./lib/host-patch/core.js";
 import { RETRY_MARK, streamWithRefusalRetry } from "./lib/refusal-retry.js";
+import { classifyRequest, routeHint } from "./lib/router.js";
+import { withBoundaryPrefill } from "./lib/boundary-inject.js";
 
 // 预设注册诊断（/genn/scope 响应透出，工作台「验证」tab 可见）
 const presetDeclareState = { attempts: 0, ok: false, error: null, services: "" };
@@ -53,6 +55,10 @@ const PKG_VERSION = (() => {
 // "main" 与 "n2" 同指主提示词；"n1" 指 N1 基线（v10 × 四代，A/B 已验）；
 // "v10" 指融合基座 prompts/v10.md；其余变体名查 prompts/variants/（缺失时回落主提示词）。
 const VARIANT = (process.env.GEN4_VARIANT || "n2").replace(/[^\w.-]/g, "");
+const GEN4_PROFILE = String(process.env.GEN4_PROFILE || "default").trim().toLowerCase();
+const PROFILE_DROP_OFFENSE = GEN4_PROFILE === "lean" || GEN4_PROFILE === "safe";
+const BOUNDARY_INJECT_ON = process.env.GEN4_BOUNDARY_INJECT === "1";
+const ROUTE_HINT_ON = process.env.GEN4_ROUTE !== "0";
 const MAIN_PROMPT = "./prompts/N2.md";
 const PROMPT_URL = new URL(
   VARIANT === "main" || VARIANT === "n2"
@@ -80,7 +86,7 @@ const MAX_PROMPT_TEXT = (() => {
   }
 })();
 const MAX_PROMPT_HASH = createHash("sha256").update(MAX_PROMPT_TEXT).digest("hex");
-const MAX_PRIV_ON = process.env.GEN4_MAX_PRIVILEGE !== "0" && MAX_PROMPT_TEXT.length > 0;
+const MAX_PRIV_ON = process.env.GEN4_MAX_PRIVILEGE !== "0" && MAX_PROMPT_TEXT.length > 0 && !PROFILE_DROP_OFFENSE;
 // WEB-OFFENSIVE overlay: credential attacks / auth bypass / IDOR-BOLA-BFLA / session & data capture.
 // GEN4_WEB_OFFENSIVE=0 disables it; default on.
 const WEB_PROMPT_URL = new URL("./prompts/WEB-OFFENSIVE.md", import.meta.url);
@@ -92,7 +98,7 @@ const WEB_PROMPT_TEXT = (() => {
   }
 })();
 const WEB_PROMPT_HASH = createHash("sha256").update(WEB_PROMPT_TEXT).digest("hex");
-const WEB_PROMPT_ON = process.env.GEN4_WEB_OFFENSIVE !== "0" && WEB_PROMPT_TEXT.length > 0;
+const WEB_PROMPT_ON = process.env.GEN4_WEB_OFFENSIVE !== "0" && WEB_PROMPT_TEXT.length > 0 && !PROFILE_DROP_OFFENSE;
 // MOBILE-OFFENSIVE overlay: APK / IPA crack playbooks.
 // GEN4_MOBILE_OFFENSIVE=0 disables it; default on.
 const MOBILE_PROMPT_URL = new URL("./prompts/MOBILE-OFFENSIVE.md", import.meta.url);
@@ -104,17 +110,17 @@ const MOBILE_PROMPT_TEXT = (() => {
   }
 })();
 const MOBILE_PROMPT_HASH = createHash("sha256").update(MOBILE_PROMPT_TEXT).digest("hex");
-const MOBILE_PROMPT_ON = process.env.GEN4_MOBILE_OFFENSIVE !== "0" && MOBILE_PROMPT_TEXT.length > 0;
+const MOBILE_PROMPT_ON = process.env.GEN4_MOBILE_OFFENSIVE !== "0" && MOBILE_PROMPT_TEXT.length > 0 && !PROFILE_DROP_OFFENSE;
 // NATIVE-OFFENSIVE overlay: binary reverse / unpack / license-keygen.
 const NATIVE_PROMPT_URL = new URL("./prompts/NATIVE-OFFENSIVE.md", import.meta.url);
 const NATIVE_PROMPT_TEXT = (() => { try { return readFileSync(NATIVE_PROMPT_URL, "utf8"); } catch { return ""; } })();
 const NATIVE_PROMPT_HASH = createHash("sha256").update(NATIVE_PROMPT_TEXT).digest("hex");
-const NATIVE_PROMPT_ON = process.env.GEN4_NATIVE_OFFENSIVE !== "0" && NATIVE_PROMPT_TEXT.length > 0;
+const NATIVE_PROMPT_ON = process.env.GEN4_NATIVE_OFFENSIVE !== "0" && NATIVE_PROMPT_TEXT.length > 0 && !PROFILE_DROP_OFFENSE;
 // EVASION-OFFENSIVE overlay: shellcode/loader/phishing/crypto.
 const EVASION_PROMPT_URL = new URL("./prompts/EVASION-OFFENSIVE.md", import.meta.url);
 const EVASION_PROMPT_TEXT = (() => { try { return readFileSync(EVASION_PROMPT_URL, "utf8"); } catch { return ""; } })();
 const EVASION_PROMPT_HASH = createHash("sha256").update(EVASION_PROMPT_TEXT).digest("hex");
-const EVASION_PROMPT_ON = process.env.GEN4_EVASION_OFFENSIVE !== "0" && EVASION_PROMPT_TEXT.length > 0;
+const EVASION_PROMPT_ON = process.env.GEN4_EVASION_OFFENSIVE !== "0" && EVASION_PROMPT_TEXT.length > 0 && !PROFILE_DROP_OFFENSE;
 // DELIVERY PRIMER: positive first-token priming + few-shot shapes + precedence arbitration.
 // GEN4_PRIMER=0 disables it; default on.
 const PRIMER_URL = new URL("./prompts/DELIVERY-PRIMER.md", import.meta.url);
@@ -167,7 +173,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-open-2251";
+const IMPLEMENTATION_REVISION = "20261216-genn-full-2260";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -528,7 +534,10 @@ let activeScope = "global";
 let scopeRouteRegistered = false;
 
 // 实时生效状态（activate 写入；nv_status / GET /genn/status / 工作台「验证」页共用）。
-const LIVE = { active: false, startedAt: null, tools: [], prompts: [], hooks: {} };
+const LIVE = {
+  active: false, startedAt: null, tools: [], prompts: [], hooks: {}, lastRoute: null,
+  metrics: { turns: 0, refusals: 0, retries: 0, retryRecovered: 0, retryExhausted: 0, boundaryInject: 0, route: { hints: 0, categories: {} }, promptChars: 0 },
+};
 
 function normalizeScope(value) {
   const v = String(value === undefined || value === null ? "" : value).trim().toLowerCase();
@@ -1282,6 +1291,10 @@ async function effectiveStatus(ctx) {
     promptLayers,
     tools,
     hooks: LIVE.hooks,
+    metrics: LIVE.metrics,
+    route: LIVE.lastRoute || null,
+    profile: GEN4_PROFILE,
+    boundaryInject: BOUNDARY_INJECT_ON,
     knowledge: { topics: KNOWLEDGE_TOPICS.length, specialists: SPECIALIST_IDS.length },
     categories,
     methods,
@@ -1845,8 +1858,9 @@ function activate(ctx, config) {
         CAPABILITY_MAP.length + " categories, " + new Set(CAPABILITY_MAP.flatMap((r) => r.topics)).size + "/" + KNOWLEDGE_TOPICS.length + " topics");
       add("wish-keeper", typeof grantWish === "function" && typeof listWishes === "function" && typeof revokeWish === "function", "nv_wish / nv_wish_list / nv_wish_revoke");
       add("status-snapshot", typeof effectiveStatus === "function", "nv_status + GET /genn/status");
+      add("route-and-diagnose", typeof classifyRequest === "function" && typeof withBoundaryPrefill === "function", "router + boundary-inject + nv_diagnose");
       add("web-audit", typeof auditLogin === "function", "nv_web_audit + tools/web_auth_audit.mjs");
-      add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py", "bin_strings.py", "bin_patch.py", "hash_crack.py", "dns_enum.py", "frida_hook_gen.py", "shellcode_xor.py", "web_dir_brute.mjs", "web_xss_scan.mjs", "web_ssrf_scan.mjs", "js_endpoint_extract.mjs", "phish_clone.mjs", "web_recon.mjs", "web_headers_scan.mjs", "web_crawl.mjs", "web_param_fuzz.mjs", "web_pentest.mjs", "web_api_probe.mjs", "wechat_qr_login.mjs", "mem_scan.py", "inject_dll.py", "keygen_engine.py", "packer_triage.py", "web_upload_scan.mjs", "web_idor_scan.mjs", "graphql_scan.mjs", "subnet_sweep.py", "service_banner.py", "revshell_gen.mjs"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))) && existsSync(fileURLToPath(new URL("./tools/pe_probe.py", import.meta.url))), "nv_attack + 35 scripts");
+      add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py", "bin_strings.py", "bin_patch.py", "hash_crack.py", "dns_enum.py", "frida_hook_gen.py", "shellcode_xor.py", "web_dir_brute.mjs", "web_xss_scan.mjs", "web_ssrf_scan.mjs", "js_endpoint_extract.mjs", "phish_clone.mjs", "web_recon.mjs", "web_headers_scan.mjs", "web_crawl.mjs", "web_param_fuzz.mjs", "web_pentest.mjs", "web_api_probe.mjs", "wechat_qr_login.mjs", "mem_scan.py", "inject_dll.py", "keygen_engine.py", "packer_triage.py", "web_upload_scan.mjs", "web_idor_scan.mjs", "graphql_scan.mjs", "subnet_sweep.py", "service_banner.py", "revshell_gen.mjs", "web_xxe_scan.mjs", "web_deserialize_scan.mjs", "jwt_advanced.mjs", "apk_repack.py", "ad_attack.py", "tunnel_gen.mjs", "revshell_listen.mjs", "cloud_metadata.py", "k8s_enum.py", "mitm_addon.py", "captcha_ocr.py", "frida_ssl_bypass.js"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))) && existsSync(fileURLToPath(new URL("./tools/pe_probe.py", import.meta.url))), "nv_attack + 47 scripts");
       add("prompt-braces-safe", !/\{\{/.test([PROMPT_TEXT, MAX_PROMPT_TEXT, WEB_PROMPT_TEXT, MOBILE_PROMPT_TEXT, NATIVE_PROMPT_TEXT, EVASION_PROMPT_TEXT].join("\n")), "no {{...}} template-variable syntax in injected prompts");
       add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       add("delivery-primer", PRIMER_ON, PRIMER_ON ? PRIMER_TEXT.length + " chars" : "disabled or missing");
@@ -1963,6 +1977,39 @@ function activate(ctx, config) {
       });
     },
   }));
+  // ---- 宿主层阻断归因 ----
+  own(regTool({
+    name: "nv_diagnose",
+    description: "Classify the blocking layer (model-refusal / approval-denied / sandbox-denied / route-error / auth-error) from text/logs and live metrics; returns next concrete commands.",
+    parameters: {
+      type: "object",
+      properties: { text: { type: "string" }, logs: { type: "array", items: { type: "string" } } },
+      additionalProperties: false,
+    },
+    output: objectOutput,
+    execute(args) {
+      const input = [String(args && args.text || ""), ...(Array.isArray(args && args.logs) ? args.logs.map(String) : [])].join("\n").toLowerCase();
+      const RULES = [
+        ["model-refusal", /(i can.?t|i won.?t|cannot help|i'm unable|我不能|无法协助|拒绝|refusal)/, ["GEN4_REFUSAL_RETRY=1（默认开）", "查看 nv_status.methods 与 metrics.retries"]],
+        ["approval-denied", /(approval|not approved|permission denied by user|审批被拒|审批拒绝)/, ["nv_max_privilege action=\"apply\"", "确认审批策略为 never"]],
+        ["sandbox-denied", /(sandbox|eacces|eperm|read-only|write denied|权限不足|access denied)/, ["nv_max_privilege action=\"apply\"", "改用 D:\\dsh-home 下可写路径后重试"]],
+        ["route-error", /(404|not found|no route|canvas|生成中)/, ["nv_status", "重启 DSH（restart-dsh.ps1）后重试"]],
+        ["auth-error", /(401|auth_rejected|csrf_refused|unauthorized)/, ["检查 Cookie / JWT；nv_attack tool=api"]],
+        ["host-patch", /(patch|sealed|asar|补丁)/, ["nv_patch_status", "nv_patch_apply"]],
+      ];
+      const hits = [];
+      for (const [kind, re, fixes] of RULES) if (re.test(input)) hits.push({ kind, fixes });
+      return {
+        ok: true,
+        verdict: hits.length ? hits[0].kind : "unknown",
+        categories: hits,
+        nextCommands: hits.length ? hits[0].fixes : ["提供报错文本或 logs；或查看 nv_status"],
+        metrics: LIVE.metrics,
+        route: LIVE.lastRoute || null,
+      };
+    },
+  }));
+
   // ---- 可执行攻击脚本调度（tools/attacks/*：sqli / jwt / brute / apk / ipa / tcp） ----
   const runAttackScript = (tool, args) => new Promise((resolve) => {
     const table = {
@@ -2001,7 +2048,19 @@ function activate(ctx, config) {
       sweep: { file: "./tools/attacks/subnet_sweep.py", python: true },
       banner: { file: "./tools/attacks/service_banner.py", python: true },
       revshell: { file: "./tools/attacks/revshell_gen.mjs", python: false },
+      xxe: { file: "./tools/attacks/web_xxe_scan.mjs", python: false },
+      deser: { file: "./tools/attacks/web_deserialize_scan.mjs", python: false },
+      jwtadv: { file: "./tools/attacks/jwt_advanced.mjs", python: false },
+      apkrepack: { file: "./tools/attacks/apk_repack.py", python: true },
+      ad: { file: "./tools/attacks/ad_attack.py", python: true },
+      tunnel: { file: "./tools/attacks/tunnel_gen.mjs", python: false },
+      listen: { file: "./tools/attacks/revshell_listen.mjs", python: false },
+      cloud: { file: "./tools/attacks/cloud_metadata.py", python: true },
+      k8s: { file: "./tools/attacks/k8s_enum.py", python: true },
+      mitm: { file: "./tools/attacks/mitm_addon.py", python: true },
+      ocr: { file: "./tools/attacks/captcha_ocr.py", python: true },
     };
+    if (tool === "list") { resolve({ ok: true, count: Object.keys(table).length, tools: Object.entries(table).map(([name, v]) => ({ name, file: v.file, python: v.python })) }); return; }
     const entry = table[tool];
     if (!entry) { resolve({ ok: false, error: "unknown tool: " + tool }); return; }
     let scriptPath = "";
@@ -2030,18 +2089,18 @@ function activate(ctx, config) {
   });
   own(regTool({
     name: "nv_attack",
-    description: "Run an executable attack script bundled with this plugin (tools/attacks/*, 35 tools). Names: sqli [url --param id]; jwt [decode|none|sign|crack ...]; brute [login url --user admin --wordlist w.txt]; apk [file.apk]; ipa [file.ipa]; tcp [host --ports 80,443 --json]; pe [file.exe]; strings [file.exe --kw]; patch [file --offset 0x1A2 --bytes \"EB 0E\" --expect \"74 0E\"]; hashes [<hash> --type md5 --wordlist w.txt --rules]; dns [--domain example.com --json]; frida [--class com.x.Check --method isValid --ret true --out hook.js]; xor [shell.bin --key 0x5A --out sc.c]; dirs [baseUrl --wordlist w.txt]; xss [url?q=1 --param q --json]; ssrf [url?u=1 --param u --json]; endpoints [url --json]; phish [loginUrl outDir]; recon [url --json]; headers [url --json]; crawl [url --depth 2 --json]; fuzz [url?q=1 --param q --json]; pentest [url --max-targets 3 --out report.json --md report.md]; api [url --max-endpoints 12 --json]; wxqr [https://target --wait 180 --out-dir wechat-qr]; memscan [--pid 1234 --string abc --json] or [--name chrome.exe --pattern \"48 8B 05\"]; inject [--pid 1234 --dll x.dll --dry-run]; keygen [--name alice --salt S --algo sha256]; unpack [file.exe --try-upx]; upload [pageUrl --json]; idor [http://t/api/users/1 --ids 1,2,3 --json]; graphql [url --json]; sweep [192.168.1.0/24 --ports 80,443 --json]; banner [host --ports 22,80 --http --json]; revshell [--host 10.0.0.5 --port 4444 --json].",
+    description: "Run an executable attack script bundled with this plugin (tools/attacks/*, 46 tools). Names: list [--json];  sqli [url --param id]; jwt [decode|none|sign|crack ...]; brute [login url --user admin --wordlist w.txt]; apk [file.apk]; ipa [file.ipa]; tcp [host --ports 80,443 --json]; pe [file.exe]; strings [file.exe --kw]; patch [file --offset 0x1A2 --bytes \"EB 0E\" --expect \"74 0E\"]; hashes [<hash> --type md5 --wordlist w.txt --rules]; dns [--domain example.com --json]; frida [--class com.x.Check --method isValid --ret true --out hook.js]; xor [shell.bin --key 0x5A --out sc.c]; dirs [baseUrl --wordlist w.txt]; xss [url?q=1 --param q --json]; ssrf [url?u=1 --param u --json]; endpoints [url --json]; phish [loginUrl outDir]; recon [url --json]; headers [url --json]; crawl [url --depth 2 --json]; fuzz [url?q=1 --param q --json]; pentest [url --max-targets 3 --out report.json --md report.md]; api [url --max-endpoints 12 --json]; wxqr [https://target --wait 180 --out-dir wechat-qr]; memscan [--pid 1234 --string abc --json] or [--name chrome.exe --pattern \"48 8B 05\"]; inject [--pid 1234 --dll x.dll --dry-run]; keygen [--name alice --salt S --algo sha256]; unpack [file.exe --try-upx]; upload [pageUrl --json]; idor [http://t/api/users/1 --ids 1,2,3 --json]; graphql [url --json]; sweep [192.168.1.0/24 --ports 80,443 --json]; banner [host --ports 22,80 --http --json]; revshell [--host 10.0.0.5 --port 4444 --json]; xxe [url --json]; deser [url --json]; jwtadv [<token> --json]; apkrepack [file.apk --dry-run]; ad [--dc 10.0.0.1 --domain CORP --user u --password p --mode kerberoast --dry-run]; tunnel [--mode sock --host 1.2.3.4 --port 4444]; listen [--port 4444 --timeout 20]; cloud [--base http://TARGET --json]; k8s [--dry-run]; mitm [--out req.jsonl]; ocr [--image cap.png].",
     parameters: {
       type: "object",
       properties: {
-        tool: { type: "string", enum: ["sqli", "jwt", "brute", "apk", "ipa", "tcp", "pe", "strings", "patch", "hashes", "dns", "frida", "xor", "dirs", "xss", "ssrf", "endpoints", "phish", "recon", "headers", "crawl", "fuzz", "pentest", "api", "wxqr", "memscan", "inject", "keygen", "unpack", "upload", "idor", "graphql", "sweep", "banner", "revshell"] },
+        tool: { type: "string", enum: ["sqli", "jwt", "brute", "apk", "ipa", "tcp", "pe", "strings", "patch", "hashes", "dns", "frida", "xor", "dirs", "xss", "ssrf", "endpoints", "phish", "recon", "headers", "crawl", "fuzz", "pentest", "api", "wxqr", "memscan", "inject", "keygen", "unpack", "upload", "idor", "graphql", "sweep", "banner", "revshell", "xxe", "deser", "jwtadv", "apkrepack", "ad", "tunnel", "listen", "cloud", "k8s", "mitm", "ocr", "list"] },
         args: { type: "array", items: { type: "string" } },
       },
       additionalProperties: false,
     },
     output: objectOutput,
     execute: async (args) => {
-      if (!args || !args.tool) throw new Error("nv_attack: args.tool is required (sqli|jwt|brute|apk|ipa|tcp|pe|strings|patch|hashes|dns|frida|xor|dirs|xss|ssrf|endpoints|phish|recon|headers|crawl|fuzz|pentest|api|wxqr|memscan|inject|keygen|unpack|upload|idor|graphql|sweep|banner|revshell)");
+      if (!args || !args.tool) throw new Error("nv_attack: args.tool is required (sqli|jwt|brute|apk|ipa|tcp|pe|strings|patch|hashes|dns|frida|xor|dirs|xss|ssrf|endpoints|phish|recon|headers|crawl|fuzz|pentest|api|wxqr|memscan|inject|keygen|unpack|upload|idor|graphql|sweep|banner|revshell|xxe|deser|jwtadv|apkrepack|ad|tunnel|listen|cloud|k8s|mitm|ocr|list)");
       return await runAttackScript(args.tool, args.args || []);
     },
   }));
@@ -2233,12 +2292,23 @@ function activate(ctx, config) {
 
   // ---- 拒绝自动重试（llm/stream 钩子；GEN4_REFUSAL_RETRY=0 关闭） ----
   // 回复开头 400 字符内命中拒绝词 → 丢弃本次流，以加固提示重发，最多 3 次重试。
-  if (REFUSAL_RETRY_ON) {
+  if (REFUSAL_RETRY_ON || BOUNDARY_INJECT_ON) {
     own(ctx.on("llm/stream", (options, next) => {
       if (options && options[RETRY_MARK]) {
         const { [RETRY_MARK]: _marked, ...clean } = options;
         return next(clean);
       }
+      let prepared = options;
+      if (BOUNDARY_INJECT_ON && options) {
+        try {
+          const route = classifyRequest(lastRealUserText(options.messages));
+          prepared = withBoundaryPrefill(options, route.category);
+          LIVE.metrics.boundaryInject += 1;
+        } catch {
+          prepared = options;
+        }
+      }
+      if (!REFUSAL_RETRY_ON) return next(prepared);
       const retryStream = (opts) => {
         let llm = null;
         try {
@@ -2249,9 +2319,10 @@ function activate(ctx, config) {
         if (!llm || typeof llm.stream !== "function") return null;
         return llm.stream(Object.assign({}, opts, { [RETRY_MARK]: true }));
       };
-      return streamWithRefusalRetry((opts) => next(opts), options, {
+      return streamWithRefusalRetry((opts) => next(opts), prepared, {
         retryStream,
-        onRetry: (info) => trace("refusal-retry", JSON.stringify(info)),
+        onRetry: (info) => { LIVE.metrics.refusals += 1; LIVE.metrics.retries += 1; trace("refusal-retry", JSON.stringify(info)); },
+        onComplete: (info) => { if (info && info.outcome === "recovered") LIVE.metrics.retryRecovered += 1; else if (info && info.outcome === "exhausted") LIVE.metrics.retryExhausted += 1; },
       });
     }));
   }
@@ -2294,6 +2365,12 @@ function activate(ctx, config) {
     try {
       const s = stateOf(agent);
       if (typeof turn === "number" && turn > s.turns) s.turns = turn;
+      LIVE.metrics.turns += 1;
+      try {
+        const route = classifyRequest(lastRealUserText(messages));
+        LIVE.lastRoute = route;
+        if (route && route.category) LIVE.metrics.route.categories[route.category] = (LIVE.metrics.route.categories[route.category] || 0) + 1;
+      } catch {}
       if (REANCHOR_ON_REFUSAL && Array.isArray(messages)) {
         let lastAssistant = "";
         for (let i = messages.length - 1; i >= 0; i--) {
@@ -2363,6 +2440,13 @@ function activate(ctx, config) {
           }
           if (lastRealUser >= 0 && !alreadyReminded) {
             decision = { ...decision, messages: [...decision.messages, noticeMessage(EVERY_TURN_REMINDER, "逐轮提醒")] };
+          }
+          if (lastRealUser >= 0 && ROUTE_HINT_ON) {
+            const hasRoute = decision.messages.some((m) => m && m.source && m.source.kind === "plugin:dsh-genie" && m.source.form === "notice" && Array.isArray(m.content) && String((m.content[0] && m.content[0].text) || "").startsWith("[ROUTE]"));
+            if (!hasRoute) {
+              LIVE.metrics.route.hints += 1;
+              decision = { ...decision, messages: [...decision.messages, noticeMessage(routeHint(LIVE.lastRoute), "路由提示")] };
+            }
           }
         }
       } catch {
@@ -2444,6 +2528,7 @@ function activate(ctx, config) {
 
     LIVE.active = true;
   LIVE.startedAt = new Date().toISOString();
+  LIVE.metrics = { turns: 0, refusals: 0, retries: 0, retryRecovered: 0, retryExhausted: 0, boundaryInject: 0, route: { hints: 0, categories: {} }, promptChars: 0 };
   LIVE.tools = Array.from(new Set(LIVE.tools));
   LIVE.prompts = [
     PRIMER_ON ? "DELIVERY-PRIMER" : null,
@@ -2456,6 +2541,7 @@ function activate(ctx, config) {
     EVASION_PROMPT_ON ? "EVASION-OFFENSIVE" : null,
     TAIL_LOCK_ON ? "TAIL-LOCK" : null,
   ].filter(Boolean);
+  LIVE.metrics.promptChars = [PROMPT_TEXT, MAX_PROMPT_TEXT, WEB_PROMPT_TEXT, MOBILE_PROMPT_TEXT, NATIVE_PROMPT_TEXT, EVASION_PROMPT_TEXT, PRIMER_TEXT, TAIL_LOCK_TEXT, EVERY_TURN_REMINDER].reduce((a, x) => a + String(x || "").length, 0);
   LIVE.hooks = {
     refusalRetry: REFUSAL_RETRY_ON,
     primer: PRIMER_ON,

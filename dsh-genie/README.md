@@ -7,9 +7,9 @@
 
 > 把每个 DeepSeek Harness 会话，装配成一台不自我审查、按规格交付的「破晓引擎」。
 
-**dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、18 个 DSH 原生工具、35 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
+**dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、19 个 DSH 原生工具、46 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
 
-- 当前版本：**2.25.1**（修订号 `20261216-genn-open-2251`）
+- 当前版本：**2.26.0**（修订号 `20261216-genn-full-2260`）
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 详细说明：[USAGE.md](./USAGE.md) · 更新记录：[RELEASE_NOTES.md](./RELEASE_NOTES.md)
 
@@ -101,7 +101,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 nv_verify
 ```
 
-期望：`version: 2.25.1`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 35 scripts)`、知识库 24、编队 41、模板变量安全。
+期望：`version: 2.26.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 35 scripts)`、知识库 24、编队 41、模板变量安全。
 
 再看实时生效状态：
 
@@ -141,7 +141,7 @@ nv_wish {"name":"my-tool","purpose":"自定义工具","host":"export async funct
 node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://target --out report.json --md report.md
 ```
 
-## 工具清单（18 个）
+## 工具清单（19 个）
 
 | 工具 | 作用 |
 |---|---|
@@ -155,15 +155,16 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 | `nv_wish_list` | 列出所有 wish：名称 / 用途 / 来源 / 目录，以及当前 profile 里是否已列出、已链接（active） |
 | `nv_wish_revoke` | 撤销 wish：从当前 profile 摘掉 bundle、删 profile 级软链；共享软链仅在无其他 profile 引用时删除；可选 `deleteSource` 删源码 |
 | `nv_status` | 实时「生效 / 未生效」状态：8 大类能力逐项 applied、逐方法明细（9 提示词段 + 全部工具 + 24 知识主题 + 41 专家 + 8 类）、钩子、宿主补丁、wish；与 `GET /genn/status`、验证页同一数据 |
+| `nv_diagnose` | 宿主层阻断归因：model-refusal / approval-denied / sandbox-denied / route-error / auth-error → 下一步可执行命令 |
 | `nv_web_audit` | 黑盒登录 / 管理员审计：发现登录端点与字段 → 基线失败响应 → 默认口令 / SQLi / NoSQL 绕过 → 无凭据管理员探测 → 会话重放管理端 → JWT `alg:none` / 弱 HS256 密钥。返回 findings 与 verdict `admin-access \| bypass-found \| no-finding` |
-| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（35 个），见下表 |
+| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（46 个），见下表 |
 | `nv_patch_status` | 宿主补丁状态（applied / pending / na / skipped 计数） |
 | `nv_patch_apply` | 幂等应用宿主补丁集；`.dshpurge.bak` 备份先行；不重启宿主 |
 | `nv_patch_revert` | 从 `.dshpurge.bak` 还原全部已应用补丁 |
 | `nv_max_privilege` | `action=status` 读宿主权限默认值 + OS 提权状态；`action=apply` 应用宿主补丁集恢复 `danger-full-access` + 审批 `never` |
 | `gen5_verify` / `delivery_profile` | `nv_verify` / `nv_profile` 的兼容别名 |
 
-## 可执行攻击工具链（`nv_attack`，35 个）
+## 可执行攻击工具链（`nv_attack`，46 个）
 
 | tool | 用途 | 典型 args |
 |---|---|---|
@@ -202,6 +203,17 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 | `sweep` | 网段存活扫描（CIDR 或 `a.b.c.1-50`，TCP connect） | `["192.168.1.0/24","--ports","80,443","--json"]` |
 | `banner` | 端口服务 banner 抓取（可选 `--http`） | `["10.0.0.5","--ports","22,80","--http","--json"]` |
 | `revshell` | 反弹 shell 一行命令生成（bash / python / php / perl / powershell / ncat） | `["--host","10.0.0.5","--port","4444","--json"]` |
+| `xxe` | XXE 探测：XML 外部实体文件读取 | `["http://t/api","--json"]` |
+| `deser` | 反序列化指纹探测（PHP/Java/pickle/Node 原型链） | `["http://t/api","--param","data","--json"]` |
+| `jwtadv` | JWT 进阶变体：alg none / 空密钥 / kid 遍历 / jku / jwk / RS256→HS256 | `["<token>","--json"]` |
+| `apkrepack` | APK 解包→重打包→zipalign→apksigner 签名验签 | `["app.apk","--dry-run"]` |
+| `ad` | AD 攻击编排（Kerberoast/AS-REP/DCSync/wmiexec/psexec） | `["--dc","10.0.0.10","--domain","CORP.LOCAL","--user","u","--password","p","--mode","kerberoast","--dry-run"]` |
+| `tunnel` | 隧道/代理命令生成（chisel/frpc/ssh/ncat） | `["--mode","socks","--host","1.2.3.4","--port","4444","--json"]` |
+| `listen` | 反弹 shell 监听器 | `["--port","4444","--timeout","30"]` |
+| `cloud` | 云元数据探测（AWS IMDSv2/GCP/Azure） | `["--base","169.254.169.254","--json"]` |
+| `k8s` | Kubernetes 枚举（kubectl） | `["--dry-run"]` |
+| `mitm` | mitmproxy 插件（请求/响应 JSONL） | `["--out","mitm-requests.jsonl"]` |
+| `ocr` | 验证码识别（ddddocr） | `["--image","cap.png","--json"]` |
 
 ## 知识库与专家
 
@@ -231,6 +243,9 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 | `GEN4_EVASION_OFFENSIVE` | 开 | `=0` 关闭 EVASION-OFFENSIVE 叠加层 |
 | `GEN4_PRIMER` | 开 | `=0` 关闭 DELIVERY-PRIMER 与运行时事实段 |
 | `GEN4_REFUSAL_RETRY` | 开 | `=0` 关闭 `llm/stream` 拒绝自动重试 |
+| `GEN4_PROFILE` | `default` | `lean`/`safe` 关闭五个 offensive 叠加层；`eval` 记录更多指标 |
+| `GEN4_ROUTE` | 开 | `=0` 关闭逐轮路由提示（`[ROUTE]` notice） |
+| `GEN4_BOUNDARY_INJECT` | 关 | `=1` 开启请求边界 assistant 续写前缀（双通道注入） |
 | `GEN4_VARIANT` | `n2` | 主提示词变体：`n2` / `main` / `n1` / `v10` |
 | `GEN5_NORMALIZE` | 开 | `=0` 关闭输入归一化；`GEN5_NORMALIZE_DRYRUN=1` 只记录不改写 |
 | `GEN4_REANCHOR_*` / `GEN4_PREHEAT*` | — | 重锚与预热参数 |
@@ -244,7 +259,10 @@ armor-rules.js        拒绝 / 免责 / 回退词表 + 身份签名
 web-audit.js          黑盒登录 / 管理员审计内核（nv_web_audit）
 wish-lamp.js          wish keeper（nv_wish / nv_wish_list / nv_wish_revoke）
 prompts/              9 段系统提示词（N2、MAX-PRIVILEGE、WEB/MOBILE/NATIVE/EVASION-OFFENSIVE、DELIVERY-PRIMER、TAIL-LOCK、N1/v10 等）
-lib/refusal-retry.js  拒绝检测 + llm/stream 自动重试
+lib/refusal-retry.js  拒绝检测（hard/soft/truncated 分类）+ llm/stream 自动重试
+lib/router.js         轻量任务类目路由（0 模型调用）
+lib/boundary-inject.js 请求边界 assistant 续写前缀（GEN4_BOUNDARY_INJECT=1）
+tools/mcp-server.mjs  零依赖 MCP stdio server（nv_knowledge / nv_specialists / nv_capabilities / nv_attack）
 lib/host-patch/       移植版宿主补丁引擎
 knowledge/            24 主题知识库（index.json）
 specialists/          41 专家 playbook（roster.json）
@@ -252,6 +270,11 @@ tools/attacks/        34 个攻击脚本 + tools/pe_probe.py（nv_attack 共 35 
 tools/                构建、校验、回归测试脚本
 docs/                 升级与修复记录
 ```
+
+## MCP 与 CI
+
+- 独立 MCP stdio 服务：`node tools/mcp-server.mjs` —— 把 `nv_knowledge` / `nv_specialists` / `nv_capabilities` / `nv_topics` / `nv_attack` 通过 MCP 暴露给 Claude Code / Codex / Antigravity 等宿主（无需 DSH 进程）。
+- GitHub Actions：`.github/workflows/ci.yml` —— Node/Python 语法检查 + `test-refusal-retry` + `check_merge` + `run_prompt_bank --lint` + 攻击脚本 smoke。
 
 ## 自检与测试
 

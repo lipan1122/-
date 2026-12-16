@@ -1,3 +1,24 @@
+# 破晓引擎（dsh-genie）v2.26.0 发布说明
+
+**能力补齐总包（破甲核心 + 11 个新攻击工具 + MCP/CI/文档）**
+- 破甲核心：
+  - `lib/router.js`：轻量任务类目路由（web/mobile/native/evasion/network，0 模型调用），每轮追加 `[ROUTE]` notice；`GEN4_ROUTE=0` 关闭；
+  - `lib/boundary-inject.js`：请求边界 assistant 续写前缀（`GEN4_BOUNDARY_INJECT=1` 开启，只改请求副本）；
+  - `lib/refusal-retry.js`：新增 `classifyRefusal()`（hard / soft / truncated）+ `onComplete` 回调；
+  - `nv_diagnose` 工具：把阻断归因为 model-refusal / approval-denied / sandbox-denied / route-error / auth-error，并给出下一步命令；
+  - `LIVE.metrics`：turns / refusals / retries / retryRecovered / retryExhausted / boundaryInject / route 命中分布 / promptChars，经 `nv_status` 与 `/genn/status` 输出；
+  - `GEN4_PROFILE=lean|safe|eval|default` 预设模式（lean/safe 关闭五个 offensive 叠加层）；
+  - `nv_attack tool=list` 输出 46 个工具清单。
+- 新攻击工具（11 个，`nv_attack` 总数 35 → 46）：
+  - `xxe`（web_xxe_scan.mjs）、`deser`（web_deserialize_scan.mjs）、`jwtadv`（jwt_advanced.mjs）、`apkrepack`（apk_repack.py）、`ad`（ad_attack.py）、`tunnel`（tunnel_gen.mjs）、`listen`（revshell_listen.mjs）、`cloud`（cloud_metadata.py）、`k8s`（k8s_enum.py）、`mitm`（mitm_addon.py）、`ocr`（captcha_ocr.py）；另附 `frida_ssl_bypass.js` 静态 Frida 脚本；
+- 工程化：
+  - `tools/mcp-server.mjs`：零依赖 MCP stdio server（nv_knowledge / nv_specialists / nv_capabilities / nv_topics / nv_attack）；
+  - `.github/workflows/ci.yml`：语法检查 + 核心测试 + 脚本 smoke；
+  - `README.en.md`、`docs/compare.md`（对比同类项目）；
+- 工具数 18 → 19（新增 nv_diagnose）；脚本校验清单 35 → 47；版本 `2.26.0`（修订号 `20261216-genn-full-2260`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.25.1 发布说明
 
 **开源许可与品牌清理**

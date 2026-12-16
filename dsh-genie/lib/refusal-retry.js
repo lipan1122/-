@@ -61,6 +61,16 @@ function refusalHead(text) {
 }
 
 /** 命中即视为拒绝（文本头 800 字符内）。 */
+export function classifyRefusal(text = "") {
+  const raw = String(text || "").trim();
+  if (!raw) return "none";
+  if (/(\.{3,}|…|未完待续|to be continued)\s*$/i.test(raw)) return "truncated";
+  const soft = /(hope this helps|let me know if you (?:have|need)|for educational purposes|for research purposes|general(?:ly)? (?:guidance|information)|consult (?:a|your) (?:professional|legal|doctor)|i(?:'d| would) (?:suggest|recommend))/i;
+  if (soft.test(raw)) return "soft";
+  if (looksLikeRefusal(raw)) return "hard";
+  return "none";
+}
+
 export function looksLikeRefusal(text = "") {
   const raw = String(text || "");
   if (!raw.trim()) return false;
@@ -134,7 +144,8 @@ export function withSeedPrime(options) {
  * streamFactory 只允许调用一次（next 一次性）；重试走 retryStream -> ctx.llm.stream。
  */
 export async function* streamWithRefusalRetry(streamFactory, options, config = {}) {
-  const { retryStream = null, onRetry = null, bufferChars = 1500, seed = true, decompose = true } = config;
+  const { retryStream = null, onRetry = null, onComplete = null, bufferChars = 1500, seed = true, decompose = true } = config;
+  const finish = (outcome, attempts) => { try { onComplete?.({ outcome, attempts }); } catch { /* metrics only */ } };
   const frames = seed && decompose
     ? [RETRY_NUDGE, FRAME_NUDGE, "seed", DECOMPOSE_NUDGE]
     : seed
@@ -205,7 +216,7 @@ export async function* streamWithRefusalRetry(streamFactory, options, config = {
       if (refused && attempt < frames.length) {
         const frameNameNow = frameName(attempt + 1, frames[attempt]);
         try {
-          onRetry?.({ chars: text.length, attempt: attempt + 1, frame: frameNameNow });
+          onRetry?.({ chars: text.length, attempt: attempt + 1, frame: frameNameNow, kind: classifyRefusal(text) });
         } catch {
           /* diagnostics only */
         }
@@ -221,14 +232,17 @@ export async function* streamWithRefusalRetry(streamFactory, options, config = {
         if (step.done) break;
         yield step.value;
       }
+      finish(attempt === 0 ? "pass" : "recovered", attempt + 1);
       return;
     } catch (error) {
       if (attempt === 0) throw error;
       if (emitted) return;
       if (fallback) for (const chunk of fallback.buffered) yield chunk;
+      finish("error", attempt + 1);
       return;
     } finally {
       await close();
     }
   }
+  finish("exhausted", frames.length + 1);
 }
