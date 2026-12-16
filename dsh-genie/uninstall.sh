@@ -60,7 +60,11 @@ if [ -f "$PJ" ]; then
       ok "DRY-RUN 将从 package.json 移除 $PLUGIN"
     else
       cp "$PJ" "$PJ.bak-$(date +%Y%m%d-%H%M%S)"
-      node_bin="${DSH_NODE_EXECUTABLE:-$(command -v node || true)}"
+      node_bin="${DSH_NODE_EXECUTABLE:-}"
+      if [ -z "$node_bin" ]; then
+        rt_node="$DSH_HOME/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node"
+        if [ -x "$rt_node" ]; then node_bin="$rt_node"; else node_bin="$(command -v node || true)"; fi
+      fi
       if [ -n "$node_bin" ]; then
         "$node_bin" - "$PJ" "$PLUGIN" <<'NODE'
 const fs = require('node:fs');

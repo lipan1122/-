@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v2.15.1 发布说明
+
+**Windows / macOS 跨平台修复与一致性**
+- `install.sh`：`ensure_profile_bundle` 找不到 PATH 中的 node 时依次回退 DSH 自带 node（`$DSH_HOME/dsh-runtimes/.../node/bin/node`）→ python3，避免 macOS 上 `node: command not found`；zip 根目录搜索从 `-maxdepth 2` 改为 `-maxdepth 5` 且按 `dsh-genie` 包名匹配（修复 monorepo zip 解包后找不到 package.json）；
+- `uninstall.sh`：node 解析同样增加 DSH 自带 node 回退，再接 python3；
+- `tools/scope.ps1`：默认生效范围显示由 `local` 改为 `global`（与插件一致）；
+- `install.ps1` / `install.sh` 结束提示改为「重启后任意会话直接可用（默认全局注入）」，不再要求选预设；
+- 版本 `2.15.1`（修订号 `20261216-genn-xplat-2151`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.15.0 发布说明
 
 **默认全局注入 + 一键重启脚本（简化使用）**

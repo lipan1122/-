@@ -3,8 +3,8 @@
 # 徽标点击 = 本脚本的图形版：范围写在 <DSH_HOME>\.dsh-genie.json，
 # 插件两个实例都轮询该文件，改完热生效（无需重启宿主）。
 #
-#   local  —— 只有「破甲模式」预设的会话注入框架（默认，不污染其他模式）
-#   global —— 本 profile 的所有预设都注入，徽标在所有模式显示
+#   local  —— 只有「破甲模式」预设的会话注入框架（GEN4_SCOPE=local 时）
+#   global —— 本 profile 的所有预设都注入，徽标在所有模式显示（默认）
 #
 # 用法：
 #   pwsh -File tools\scope.ps1            # 看当前范围
@@ -40,7 +40,7 @@ function Show-State {
   "设置文件   : $file"
   "文件里的值 : $(if ($fromFile) { $fromFile } else { '<未设置>' })"
   "环境变量   : $(if ($fromEnv) { $fromEnv } else { '<未设置>' })"
-  $effective = if ($fromEnv) { $fromEnv } elseif ($fromFile) { $fromFile } else { 'local' }
+  $effective = if ($fromEnv) { $fromEnv } elseif ($fromFile) { $fromFile } else { 'global' }
   "生效范围   : $effective$(if ($fromEnv) { '  (环境变量优先，界面无法切换)' } else { '' })"
 }
 

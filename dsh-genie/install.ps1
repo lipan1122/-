@@ -1,4 +1,4 @@
-# install.ps1 — 安装 / 更新 / 回滚 dsh-genie（破晓引擎）
+﻿# install.ps1 — 安装 / 更新 / 回滚 dsh-genie（破晓引擎）
 #
 # 用法（在仓库目录里执行）：
 #   .\install.ps1                        # 从当前目录安装（推荐）
@@ -306,7 +306,7 @@ function Install-FromDir($srcDir) {
   Ok "profile 已登记：dsh.profile.bundles + node_modules（含 lib/host-patch 与 prompts，哈希一致）+ pnpm 锁文件"
   Write-Host ""
   Write-Host "INSTALL-OK v$ver (was v$($cur -replace '^$','none'))" -ForegroundColor Green
-  Write-Host "下一步：启动 DeepSeek Harness → 新建会话 → Agent 预设选「破甲模式」。"
+  Write-Host "下一步：启动 DeepSeek Harness（或运行 .\restart-dsh.ps1）→ 任意会话直接可用（默认全局注入）。"
 }
 
 # ---- 3. 回滚 ----

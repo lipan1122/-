@@ -79,7 +79,31 @@ run_dsh_plugin_add() {
 ensure_profile_bundle() {
   local pj="$PROFILE_DIR/package.json"
   [ -f "$pj" ] || die "profile package.json 不存在：$pj"
-  local node_bin="${DSH_NODE_EXECUTABLE:-node}"
+  local node_bin="${DSH_NODE_EXECUTABLE:-}"
+  if [ -z "$node_bin" ]; then
+    local rt_node="$DSH_HOME/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node"
+    if [ -x "$rt_node" ]; then node_bin="$rt_node"; else node_bin="$(command -v node || true)"; fi
+  fi
+  if [ -z "$node_bin" ] && command -v python3 >/dev/null 2>&1; then
+    python3 - "$pj" "$PLUGIN" <<'PY'
+import json, sys
+p, plugin = sys.argv[1], sys.argv[2]
+with open(p, 'r', encoding='utf-8') as f:
+    data = json.load(f)
+dsh = data.setdefault('dsh', {})
+prof = dsh.setdefault('profile', {})
+bundles = prof.get('bundles')
+if not isinstance(bundles, list):
+    bundles = []
+if plugin not in bundles:
+    prof['bundles'] = bundles + [plugin]
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+PY
+    return 0
+  fi
+  [ -n "$node_bin" ] || die "缺少 node 与 python3，无法更新 profile package.json"
   "$node_bin" - "$pj" "$PLUGIN" <<'NODE'
 const fs = require('node:fs')
 const file = process.argv[2]
@@ -205,7 +229,7 @@ install_from_dir() {
   done
   ok "profile 已登记：dsh.profile.bundles + node_modules（含 lib/host-patch 与 prompts，哈希一致）+ pnpm 锁文件"
   printf '\nINSTALL-OK v%s (was v%s)\n' "$ver" "${cur:-none}"
-  printf '下一步：启动 DeepSeek Harness → 新建会话 → Agent 预设选「破甲模式」。\n'
+  printf '下一步：启动 DeepSeek Harness（或运行 ./restart-dsh.sh）→ 任意会话直接可用（默认全局注入）。\n'
 }
 
 # ---- 4. 拿安装包：默认从脚本所在目录装（git clone 后最常用），其次 -f 离线包，最后自动拉取 GitHub main.zip ----
@@ -250,7 +274,15 @@ elif command -v python3 >/dev/null 2>&1; then
 else
   die "需要 unzip 或 python3"
 fi
-SRC="$(find "$TMP/x" -maxdepth 2 -type f -name package.json -exec dirname {} \; | head -n1)"
+SRC=""
+while IFS= read -r cand; do
+  [ -f "$cand" ] || continue
+  if grep -q '"name"[[:space:]]*:[[:space:]]*"dsh-genie"' "$cand" 2>/dev/null; then SRC="$(dirname "$cand")"; break; fi
+done < <(find "$TMP/x" -maxdepth 5 -type f -name package.json 2>/dev/null)
+if [ -z "$SRC" ]; then
+  SRC="$(find "$TMP/x" -maxdepth 5 -type f -name package.json 2>/dev/null | head -n1)"
+  [ -n "$SRC" ] && SRC="$(dirname "$SRC")"
+fi
 [ -n "$SRC" ] || die "zip 结构异常：找不到含 package.json 的目录"
 
 install_from_dir "$SRC"
