@@ -136,6 +136,52 @@ for (const path of list) {
   if (endpoints.length >= args.maxEndpoints) break;
 }
 
+// 4b) 端点 POST {} 探测（公开登录流程 / 公开写接口）
+for (const ep of endpoints.slice(0, 12)) {
+  if (!/login|auth|verify|options|token|wechat|join|poll|session|invite|registration/i.test(ep.path)) continue;
+  const r = await getText(origin + ep.path, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-hoxio-admin-request": "1", "x-requested-with": "XMLHttpRequest" },
+    body: "{}",
+  });
+  const c = classify(r);
+  let bodySample = "";
+  try { bodySample = r.text.replace(/\s+/g, " ").slice(0, 120); } catch {}
+  ep.post = { status: r.status, kind: c.kind, code: c.code, body: bodySample };
+  if (c.kind === "public" && r.ct.includes("json")) {
+    findings.push({ type: "public-post", severity: "info", path: ep.path, status: r.status, detail: bodySample });
+  }
+}
+
+// 4c) 路径变体绕过检测（对前 3 个受保护端点）
+function pathVariants(p) {
+  const clean = p.split("?")[0];
+  return [
+    clean + "/",
+    clean + "/.",
+    clean + "/..;/",
+    clean.replace(/^\/v(\d+)\//, "/V$1/"),
+    "//" + clean.replace(/^\//, ""),
+    clean + ".json",
+    clean.replace(/\/([a-zA-Z])/, (m, ch) => "/%" + ch.charCodeAt(0).toString(16)),
+  ];
+}
+const variantTried = [];
+for (const ep of endpoints.filter((e) => e.kind === "protected" || e.kind === "forbidden").slice(0, 3)) {
+  for (const vp of pathVariants(ep.path)) {
+    if (vp === ep.path) continue;
+    const r = await getText(origin + vp, { headers: probeHeaders });
+    variantTried.push({ path: ep.path, variant: vp, status: r.status });
+    if (r.ok && r.status >= 200 && r.status < 300) {
+      let body = "";
+      try { body = r.text.replace(/\s+/g, " ").slice(0, 160); } catch {}
+      if (!body.includes("<html")) {
+        findings.push({ type: "path-bypass", severity: "high", path: ep.path, variant: vp, status: r.status, detail: body });
+      }
+    }
+  }
+}
+
 // 5) 鉴权绕过头尝试（对前 4 个受保护端点）
 const bypassHeaders = [
   { "X-Forwarded-For": "127.0.0.1" }, { "X-Real-IP": "127.0.0.1" }, { "X-Originating-IP": "127.0.0.1" },
@@ -181,6 +227,7 @@ const out = {
   },
   endpoints,
   csrf,
+  variantTried: variantTried.slice(0, 60),
   findings,
   verdict: findings.some((f) => f.severity === "high") ? "bypass-found" : (findings.some((f) => f.type === "public-api") ? "api-surface" : "no-finding"),
 };

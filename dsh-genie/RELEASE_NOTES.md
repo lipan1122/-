@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.24.0 发布说明
+
+**新增 `wxqr`（微信扫码登录会话捕获）与 API 探测增强**
+- 新脚本 `wechat_qr_login.mjs`：POST 目标微信登录口（自动尝试 `/v1/admin/wechat/login`、`/api/wechat/login`、`/wechat/login`）→ 解析 `{ticket, qr_svg, link, expires_at}` 并写出 `wechat-qr/qr.svg`、`ticket.json` → 轮询 poll 口（自动匹配 `/v1/admin/wechat/poll` 等，带同源 Origin + `x-hoxio-admin-request` 头）直到确认 → 捕获 Set-Cookie/token 写入 `session.json`；支持 `--no-poll`（只生成二维码）、`--wait/--interval/--out-dir`；
+- `web_api_probe.mjs` 增强：① 对 login/auth/verify/options/token/wechat/join/poll/session/invite/registration 类端点补做 `POST {}` 探测（发现公开登录流程 POST 接口，标 `public-post` info）；② 对受保护端点做 7 种路径变体绕过检测（尾斜杠、`/.`、`/..;/`、大小写版本号、双斜杠、`.json`、`%xx` 编码首字母），2xx JSON 即标 `path-bypass` high；
+- `nv_attack` 新增 `tool=wxqr`（25 个）；`nv_verify`/`check_merge` 清单同步 25 个；
+- 版本 `2.24.0`（修订号 `20261216-genn-wxqr-2240`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.23.0 发布说明
 
 **针对 SPA / API 目标补齐渗透能力（`web_api_probe` + pentest 集成）**
