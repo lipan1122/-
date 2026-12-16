@@ -246,6 +246,8 @@ check("full capability assets", ["binary-reverse","unpacking","license-keygen","
 check("capabilities tool wired", read("index.js").includes("nv_capabilities") && read("index.js").includes("CAPABILITY_MAP") && existsSync(join(ROOT, "tools", "pe_probe.py")), "tool + pe_probe.py");
 check("wish-keeper wired", existsSync(join(ROOT, "wish-lamp.js")) && read("index.js").includes("nv_wish") && read("index.js").includes("wish-lamp.js"), "wish-lamp.js + nv_wish tools");
 check("status-snapshot wired", read("index.js").includes("nv_status") && read("index.js").includes('path: "/genn/status", auth: "required"') && read("client.js").includes("生效状态"), "nv_status + /genn/status + 验证页");
+check("web-audit wired", existsSync(join(ROOT, "web-audit.js")) && existsSync(join(ROOT, "tools", "web_auth_audit.mjs")) && read("index.js").includes("nv_web_audit") && read("index.js").includes("./web-audit.js"), "web-audit.js + CLI + nv_web_audit");
+check("attack-tools wired", ["sqli_scan.mjs","jwt_tool.mjs","web_login_brute.mjs","apk_scan.py","ipa_scan.py","tcp_scan.py"].every((f) => existsSync(join(ROOT, "tools", "attacks", f))) && read("index.js").includes("nv_attack"), "nv_attack + 6 scripts");
 
 check("apk-ipa-rag asset",
   Boolean(index.topics && index.topics["apk-ipa-rag"]) &&

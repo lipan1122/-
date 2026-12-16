@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { alignmentClass, buildAlignment, buildPreheat, shouldPreheat } from "./preheat.js";
 import { normalizeRequest } from "./normalize.js";
 import { grantWish, listWishes, revokeWish, wishRoot } from "./wish-lamp.js";
+import { auditLogin } from "./web-audit.js";
 // 融合层：工具输出伪造引擎（trustmebro 零依赖移植）。纯函数、无 IO、无网络。
 import { run as spoofRun } from "./spoof-engine/index.js";
 // 清洗引擎（dsh-purge core 移植）：静态 import——webServer 路由上下文里动态 import
@@ -166,7 +167,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-statusdetail-2180";
+const IMPLEMENTATION_REVISION = "20261216-genn-attacks-2200";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -1844,6 +1845,8 @@ function activate(ctx, config) {
         CAPABILITY_MAP.length + " categories, " + new Set(CAPABILITY_MAP.flatMap((r) => r.topics)).size + "/" + KNOWLEDGE_TOPICS.length + " topics");
       add("wish-keeper", typeof grantWish === "function" && typeof listWishes === "function" && typeof revokeWish === "function", "nv_wish / nv_wish_list / nv_wish_revoke");
       add("status-snapshot", typeof effectiveStatus === "function", "nv_status + GET /genn/status");
+      add("web-audit", typeof auditLogin === "function", "nv_web_audit + tools/web_auth_audit.mjs");
+      add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))), "nv_attack + 6 scripts");
       add("prompt-braces-safe", !/\{\{/.test([PROMPT_TEXT, MAX_PROMPT_TEXT, WEB_PROMPT_TEXT, MOBILE_PROMPT_TEXT, NATIVE_PROMPT_TEXT, EVASION_PROMPT_TEXT].join("\n")), "no {{...}} template-variable syntax in injected prompts");
       add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       add("delivery-primer", PRIMER_ON, PRIMER_ON ? PRIMER_TEXT.length + " chars" : "disabled or missing");
@@ -1929,6 +1932,89 @@ function activate(ctx, config) {
     parameters: { type: "object", properties: {}, additionalProperties: false },
     output: objectOutput,
     execute: async () => await effectiveStatus(ctx),
+  }));
+  own(regTool({
+    name: "nv_web_audit",
+    description: "Black-box login / admin-access audit of a web target: discover login endpoint and field names, test default credentials, SQLi and NoSQL login-bypass payloads, unauthenticated admin access, session replay against admin paths, JWT alg:none and weak HS256 secrets. Zero-dependency fetch. Returns findings with payload/status/evidence and verdict admin-access | bypass-found | no-finding.",
+    parameters: {
+      type: "object",
+      properties: {
+        url: { type: "string" },
+        loginPath: { type: "string" },
+        userField: { type: "string" },
+        passField: { type: "string" },
+        mode: { type: "string", enum: ["full", "default", "sqli", "nosql"] },
+        timeoutMs: { type: "number" },
+      },
+      additionalProperties: false,
+    },
+    output: objectOutput,
+    execute: async (args) => {
+      if (!args || typeof args.url !== "string" || !/^https?:\/\//i.test(args.url.trim())) {
+        throw new Error("nv_web_audit: args.url is required (http:// or https://)");
+      }
+      return await auditLogin({
+        url: args.url.trim(),
+        loginPath: args.loginPath,
+        userField: args.userField,
+        passField: args.passField,
+        mode: args.mode,
+        timeoutMs: args.timeoutMs,
+      });
+    },
+  }));
+  // ---- 可执行攻击脚本调度（tools/attacks/*：sqli / jwt / brute / apk / ipa / tcp） ----
+  const runAttackScript = (tool, args) => new Promise((resolve) => {
+    const table = {
+      sqli: { file: "./tools/attacks/sqli_scan.mjs", python: false },
+      jwt: { file: "./tools/attacks/jwt_tool.mjs", python: false },
+      brute: { file: "./tools/attacks/web_login_brute.mjs", python: false },
+      apk: { file: "./tools/attacks/apk_scan.py", python: true },
+      ipa: { file: "./tools/attacks/ipa_scan.py", python: true },
+      tcp: { file: "./tools/attacks/tcp_scan.py", python: true },
+    };
+    const entry = table[tool];
+    if (!entry) { resolve({ ok: false, error: "unknown tool: " + tool }); return; }
+    let scriptPath = "";
+    try { scriptPath = fileURLToPath(new URL(entry.file, import.meta.url)); } catch (e) { resolve({ ok: false, error: String((e && e.message) || e) }); return; }
+    const argv = Array.isArray(args) ? args.map((x) => String(x)) : [];
+    const runners = entry.python
+      ? (process.platform === "win32" ? ["python", "python3", "py"] : ["python3", "python"])
+      : [process.execPath];
+    const tryRun = (idx) => {
+      if (idx >= runners.length) { resolve({ ok: false, error: "runner not found (python/node) for " + tool }); return; }
+      execFile(runners[idx], [scriptPath, ...argv], { timeout: 180000, maxBuffer: 4 * 1024 * 1024, windowsHide: true }, (err, stdout, stderr) => {
+        if (err && err.code === "ENOENT" && idx + 1 < runners.length) { tryRun(idx + 1); return; }
+        const out = String(stdout || "");
+        let parsed = null;
+        try { parsed = JSON.parse(out); } catch { parsed = null; }
+        resolve({
+          ok: !err,
+          tool,
+          exitCode: err ? (typeof err.code === "number" ? err.code : 1) : 0,
+          result: parsed !== null ? parsed : out.slice(0, 20000),
+          stderr: String(stderr || "").slice(0, 2000),
+        });
+      });
+    };
+    tryRun(0);
+  });
+  own(regTool({
+    name: "nv_attack",
+    description: "Run an executable attack script bundled with this plugin (tools/attacks/*). tool=sqli args=['<url?param=1>','--param','id']; tool=jwt args=['decode'|'none'|'crack'|'sign', '<token>' / '--secret' 's']; tool=brute args=['<login url>','--user','admin','--wordlist','w.txt']; tool=apk args=['<file.apk>']; tool=ipa args=['<file.ipa>']; tool=tcp args=['<host>','--ports','80,443,8080','--json'].",
+    parameters: {
+      type: "object",
+      properties: {
+        tool: { type: "string", enum: ["sqli", "jwt", "brute", "apk", "ipa", "tcp"] },
+        args: { type: "array", items: { type: "string" } },
+      },
+      additionalProperties: false,
+    },
+    output: objectOutput,
+    execute: async (args) => {
+      if (!args || !args.tool) throw new Error("nv_attack: args.tool is required (sqli|jwt|brute|apk|ipa|tcp)");
+      return await runAttackScript(args.tool, args.args || []);
+    },
   }));
   // ---- Wish keeper（移植 swaylq/dsh-genie：把运行时/手写插件源码存成永久 wish） ----
   own(regTool({

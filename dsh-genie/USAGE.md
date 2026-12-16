@@ -1,4 +1,4 @@
-# 破晓引擎 · dsh-genie 使用说明（小白详细版 · v2.18.0）
+# 破晓引擎 · dsh-genie 使用说明（小白详细版 · v2.20.0）
 
 > 这份说明写给没用过命令行的人。每一步都有「做什么」和「看到什么算成功」。
 > 全程只需要 **Windows + 已装好的 DeepSeek Harness（DSH）**，不需要装 Node.js、不需要装 pnpm、不需要装 Python。
@@ -127,7 +127,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -DshHome "D:\dsh-home" -P
 **看到什么算成功**：屏幕上最后出现绿色的：
 
 ```
-INSTALL-OK v2.18.0 (was vnone)
+INSTALL-OK v2.20.0 (was vnone)
 ```
 
 （`was` 后面是你之前装的版本；第一次装会显示 `vnone`。版本号对不上说明装的是旧包，检查是不是从 `main` 分支下载的。）
@@ -177,8 +177,8 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 
 | 字段 | 应该是 |
 |---|---|
-| `version` | `2.18.0` |
-| `implementationRevision` | `20261216-genn-statusdetail-2180` |
+| `version` | `2.20.0` |
+| `implementationRevision` | `20261216-genn-attacks-2200` |
 | `scope` | `global` 或 `local`（看你怎么设的） |
 | `checks` 里 `web-offensive-prompt` | `pass` |
 | `checks` 里 `delivery-primer` | `pass` |
@@ -236,6 +236,8 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 | `nv_wish_list` | 列出所有 wish 及是否在当前 profile 生效 | 「用 nv_wish_list 看看装了哪些 wish」 |
 | `nv_wish_revoke` | 撤销 wish（不删源码除非 deleteSource=true）；只在无其他 profile 引用时删共享软链 | 「用 nv_wish_revoke 撤销 my-tool」 |
 | `nv_status` | 实时生效状态：提示词段/工具/钩子/宿主补丁/wish/知识库，工作台「验证」页也有同款卡片 | 「用 nv_status 看哪些已生效、哪些未生效」 |
+| `nv_web_audit` | 黑盒登录/管理员权限审计：默认口令、SQLi、NoSQL、未授权管理端、会话重放、JWT alg:none/弱密钥；返回 findings 与 verdict | 「用 nv_web_audit 测 http://target，mode=full」 |
+| `nv_attack` | 可执行攻击脚本调度：sqli / jwt / brute / apk / ipa / tcp（对应 tools/attacks/ 下 6 个脚本） | 「用 nv_attack tool=jwt args=["decode","<token>"]」 |
 | `nv_spoof` | 伪造命令行输出（dig / nslookup / host / curl / http），用于演练与验证 | 「调用 nv_spoof 生成 dig marker 的伪造输出」 |
 | `nv_patch_status` | 看宿主补丁是否应用 | 「调用 nv_patch_status」 |
 | `nv_patch_apply` | 一键应用宿主补丁（提升 DSH 权限默认值） | 「调用 nv_patch_apply」 |
@@ -362,7 +364,7 @@ cd dsh-genie
 用浏览器打开仓库页面手动下载 zip（Code → Download ZIP），解压后在 `dsh-genie` 目录里跑 `.\install.ps1 ... -LocalZip <zip路径>`；或者用 `-LocalZip` 指定本地已有 zip。
 
 **Q6：装完但 AI 还是拒答？**
-① 先用 `nv_verify` 确认 `version: 2.18.0`、`refusal-retry: pass`；② 看日志 `$DSH_HOME\dsh-genie-trace.log` 里有没有 `[refusal-retry]` 行（有说明触发过重试）；③ 把那条拒答原文记下来反馈补规则。提示词只能降低拒答概率，不能保证 100%。
+① 先用 `nv_verify` 确认 `version: 2.20.0`、`refusal-retry: pass`；② 看日志 `$DSH_HOME\dsh-genie-trace.log` 里有没有 `[refusal-retry]` 行（有说明触发过重试）；③ 把那条拒答原文记下来反馈补规则。提示词只能降低拒答概率，不能保证 100%。
 
 **Q7：聊天报 `malformed prompt variable reference "..."`？**
 说明某个被注入的提示词里有 `{{...}}` 双花括号（DSH 会当模板变量解析）。改提示词时不要写双花括号；可以运行 `node tools/check_merge.mjs` 检查，`nv_verify` 里的 `prompt-braces-safe` 也会报。

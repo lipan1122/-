@@ -1,3 +1,28 @@
+# 破晓引擎（dsh-genie）v2.20.0 发布说明
+
+**新增可执行攻击脚本/工具包（`tools/attacks/*` + `nv_attack` 调度器）**
+- `tools/attacks/sqli_scan.mjs`：SQL 注入检测（error-based 关键字 / boolean-based 长度差分 / time-based SLEEP·pg_sleep·WAITFOR DELAY）；
+- `tools/attacks/jwt_tool.mjs`：JWT decode / `alg:none` 伪造 / HS256 弱密钥字典爆破 / HS256 签发；
+- `tools/attacks/web_login_brute.mjs`：表单/JSON 登录口字典爆破（内置 88 条弱口令，`--wordlist` 自定义，并发/延迟/命中判据：302 跳转、新 Cookie、JWT、管理关键词+长度差）；
+- `tools/attacks/apk_scan.py`：APK 静态扫描（dex / native libs / 加壳库特征 / isVip·license 等关键词 / URL / 签名文件）；
+- `tools/attacks/ipa_scan.py`：IPA 静态扫描（Info.plist、URL scheme、Mach-O `LC_ENCRYPTION_INFO_64` 的 cryptid、关键词、Frameworks）；
+- `tools/attacks/tcp_scan.py`：TCP connect 端口扫描（默认 35 个常用端口，`--ports 1-1000`，`--threads`，`--banner`，`--json`）；
+- 新增工具 `nv_attack {tool, args}`：子进程调度上述 6 个脚本，返回解析后的 JSON（apk/ipa/tcp 自动回退 python/python3/py）；
+- 修复 `web-audit.js` 的 `parseForms` 属性解析：支持无引号 `action=/login`、`method=post`、`name=username`、`type=password`（此前只认带引号的写法，导致 mock 站点识别不到登录端点）；
+- `nv_verify` 新增 `attack-scripts` 检查；`check_merge` 新增 `attack-tools wired`；版本 `2.20.0`（修订号 `20261216-genn-attacks-2200`）。
+
+---
+
+# 破晓引擎（dsh-genie）v2.19.0 发布说明
+
+**新增真实可执行的登录绕过 / 管理员权限审计（`nv_web_audit` + `tools/web_auth_audit.mjs`）**
+- 新增 `web-audit.js`（零依赖，Node >= 20 fetch）：`parseForms` 解析登录表单、`discoverLogin` 探测登录端点（/login、/signin、/api/login、/api/auth/login…）、`auditLogin` 主流程——基线失败响应 → 默认口令 12 组 → SQLi 登录绕过 8 个 payload → NoSQL `$ne/$gt/$regex` 3 组 → 无凭据直接探测 11 个管理端路径 → 成功会话重放（Cookie/Bearer）管理端 → JWT `alg:none` 伪造 + HS256 弱密钥字典 10 个爆破；输出 `findings[]`（type/payload/status/length/evidence/adminEndpoint）与 `verdict`（`admin-access` / `bypass-found` / `no-finding`）；
+- 新增工具 `nv_web_audit`（`url` 必填，可选 `loginPath/userField/passField/mode=full|default|sqli|nosql/timeoutMs`）；
+- 新增 CLI `tools/web_auth_audit.mjs`：`node tools/web_auth_audit.mjs <url> [--mode ...] [--out report.json]`；
+- `nv_verify` 新增 `web-audit` 检查；`check_merge` 新增 `web-audit wired`；`package.json.files` 加入 `web-audit.js`；版本 `2.19.0`（修订号 `20261216-genn-webaudit-2190`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.18.0 发布说明
 
 **「每种能力 / 方法是否被应用」逐项清单**

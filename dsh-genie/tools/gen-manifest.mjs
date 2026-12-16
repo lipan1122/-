@@ -20,7 +20,7 @@ function walk(dir) {
 
 // 分发范围：顶层声明文件 + prompts/ + tools/ + lib/ + 融合层三目录（排除 tools/ab-results、tools/baselines）
 const top = [
-  "index.js", "client.js", "wish-lamp.js", "preheat.js", "normalize.js", "dump.js", "armor-rules.js",
+  "index.js", "client.js", "wish-lamp.js", "web-audit.js", "preheat.js", "normalize.js", "dump.js", "armor-rules.js",
   "preset-rows.js", "seeds340.json", "cordis.patch.yml", "install.ps1", "install.sh",
   "uninstall.ps1", "uninstall.sh", "restart-dsh.ps1", "restart-dsh.sh", "一键安装.bat", "一键卸载.bat", "LICENSE", "README.md", "RELEASE_NOTES.md", "USAGE.md", "DISCLAIMER.md",
   "SECURITY.md", "PLAN.md", "llms.txt",
