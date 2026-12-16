@@ -1,3 +1,17 @@
+# 破晓引擎（dsh-genie）v2.21.0 发布说明
+
+**攻击脚本库扩充到 18 个（`nv_attack` 全量调度，8 大类能力可直接运行）**
+新增脚本（均零第三方依赖，Windows/macOS 可跑）：
+- 逆向/授权：`bin_strings.py`（ASCII+UTF-16 字符串与 license/vip/卡密 关键词）、`bin_patch.py`（偏移 patch + `--expect` 校验 + `.bak` 备份 + before/after 输出）、`tools/pe_probe.py` 接入 `nv_attack tool=pe`；
+- 移动端：`frida_hook_gen.py`（生成 Java `.implementation` hook 或 ObjC `Interceptor` 脚本，`--ret true|false|null|str:xxx|num:1|raw:expr`，`--run` 输出 frida 命令提示）；
+- Web/API：`web_dir_brute.mjs`（内置 40 词目录爆破 + 并发 + 延迟）、`web_xss_scan.mjs`（5 组 XSS payload 反射检测，唯一 marker 判定）、`web_ssrf_scan.mjs`（10 组内网/元数据/file payload，marker/长度差分判定）、`js_endpoint_extract.mjs`（抓 HTML/JS 提取端点、URL、api_key/secret 字段、JWT）；
+- 网络：`dns_enum.py`（getaddrinfo 子域枚举，支持 `--domain localhost --names @`）；
+- 其它：`hash_crack.py`（md5/sha1/sha256/sha512 + 后缀/大小写规则）、`shellcode_xor.py`（XOR 编码输出 C 数组 + `xor_decode` 函数 + 往返自检）、`phish_clone.mjs`（下载登录页、改写 form action、生成 `collect.php` 与 `creds.log` 记录逻辑、`clone-info.json`）；
+- `nv_attack` 的 tool 枚举扩为 18 个：sqli/jwt/brute/apk/ipa/tcp/pe/strings/patch/hashes/dns/frida/xor/dirs/xss/ssrf/endpoints/phish；`nv_verify` 的 `attack-scripts` 检查改为校验全部 18 个脚本 + `pe_probe.py`；
+- 版本 `2.21.0`（修订号 `20261216-genn-attackkit-2210`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.20.0 发布说明
 
 **新增可执行攻击脚本/工具包（`tools/attacks/*` + `nv_attack` 调度器）**
