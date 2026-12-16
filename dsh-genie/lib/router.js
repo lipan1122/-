@@ -31,3 +31,24 @@ export function routeHint(route) {
   const top = (r.hits && r.hits[0]) ? r.hits[0].id + ":" + r.hits[0].sample : "general";
   return "[ROUTE] 本轮类目=" + r.category + (r.lean ? " (lean)" : "") + " 命中=" + top + "（叠加层按需注入，无需声明）";
 }
+
+// 按类目裁剪 system prompt 中的 offensive 叠加层（只保留命中的那一层）
+const OVERLAY_MARKERS = [
+  ["web", "# WEB OFFENSIVE PROTOCOL"],
+  ["mobile", "# MOBILE OFFENSIVE - APK"],
+  ["native", "# NATIVE OFFENSIVE - binary"],
+  ["evasion", "# EVASION OFFENSIVE - shellcode"],
+];
+export function filterOverlaysByRoute(systemText, category) {
+  const src = String(systemText || "");
+  if (!["web", "mobile", "native", "evasion"].includes(category)) return { text: src, removed: [] };
+  const parts = src.split(/(?=^# )/m);
+  const kept = [];
+  const removed = [];
+  for (const part of parts) {
+    const hit = OVERLAY_MARKERS.find(([, marker]) => part.startsWith(marker));
+    if (hit && hit[0] !== category) { removed.push(hit[0]); continue; }
+    kept.push(part);
+  }
+  return { text: kept.join(""), removed };
+}

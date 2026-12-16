@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.29.0 发布说明
+
+**破甲到顶：边界注入默认开启 + 路由真裁剪 + 运行时交付保障**
+- `GEN4_BOUNDARY_INJECT` 默认改为 **开**（`=0` 才关）：每次请求在 messages 末尾追加 assistant 续写前缀，并按模型（Claude/GPT/DeepSeek）附加对应风格提示（`lib/boundary-inject.js` 模型提示词表）；
+- `GEN4_ROUTE_STRICT` 默认开：`lib/router.js` 新增 `filterOverlaysByRoute()`，按类目真实裁剪 system prompt 中不匹配的 offensive 叠加层（web/mobile/native/evasion 只保留命中层，其余 3 层移除），计入 `metrics.route.stripped`；
+- 运行时交付保障 `lib/deliver-guard.js`：`evaluateDelivery()` 识别 empty/short/promise-only/truncated；pre-step 在上一轮未完成时追加 `[DELIVERY-GUARD]` 补全指令，并每轮对真实用户消息追加一次 `[PRECOMMIT]` 复述指引（`GEN4_PRECOMMIT=0` 可关）；指标 `metrics.deliveryGuard{flagged,corrected}` / `metrics.precommit`；
+- 版本 `2.29.0`（修订号 `20261216-genn-max-2290`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.28.0 发布说明
 
 **3 个 Web 高阶工具 + 实验台画布管线图 + npm 发布工作流**

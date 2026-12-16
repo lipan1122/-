@@ -14,7 +14,8 @@ import { run as spoofRun } from "./spoof-engine/index.js";
 // 的相对路径解析不可靠（/genn/armor 曾因此 500），顶层静态 import 是宿主已验证的路径。
 import * as patchCore from "./lib/host-patch/core.js";
 import { RETRY_MARK, streamWithRefusalRetry } from "./lib/refusal-retry.js";
-import { classifyRequest, routeHint } from "./lib/router.js";
+import { classifyRequest, filterOverlaysByRoute, routeHint } from "./lib/router.js";
+import { evaluateDelivery, PRECOMMIT_TEXT, GUARD_NOTICE } from "./lib/deliver-guard.js";
 import { withBoundaryPrefill } from "./lib/boundary-inject.js";
 
 // 预设注册诊断（/genn/scope 响应透出，工作台「验证」tab 可见）
@@ -57,7 +58,9 @@ const PKG_VERSION = (() => {
 const VARIANT = (process.env.GEN4_VARIANT || "n2").replace(/[^\w.-]/g, "");
 const GEN4_PROFILE = String(process.env.GEN4_PROFILE || "default").trim().toLowerCase();
 const PROFILE_DROP_OFFENSE = GEN4_PROFILE === "lean" || GEN4_PROFILE === "safe";
-const BOUNDARY_INJECT_ON = process.env.GEN4_BOUNDARY_INJECT === "1";
+const BOUNDARY_INJECT_ON = process.env.GEN4_BOUNDARY_INJECT !== "0";
+const ROUTE_STRICT_ON = process.env.GEN4_ROUTE_STRICT !== "0";
+const PRECOMMIT_ON = process.env.GEN4_PRECOMMIT !== "0";
 const ROUTE_HINT_ON = process.env.GEN4_ROUTE !== "0";
 const MAIN_PROMPT = "./prompts/N2.md";
 const PROMPT_URL = new URL(
@@ -173,7 +176,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-final-2280";
+const IMPLEMENTATION_REVISION = "20261216-genn-max-2290";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -536,7 +539,7 @@ let scopeRouteRegistered = false;
 // 实时生效状态（activate 写入；nv_status / GET /genn/status / 工作台「验证」页共用）。
 const LIVE = {
   active: false, startedAt: null, tools: [], prompts: [], hooks: {}, lastRoute: null,
-  metrics: { turns: 0, refusals: 0, retries: 0, retryRecovered: 0, retryExhausted: 0, boundaryInject: 0, route: { hints: 0, categories: {} }, promptChars: 0 },
+  metrics: { turns: 0, refusals: 0, retries: 0, retryRecovered: 0, retryExhausted: 0, boundaryInject: 0, route: { hints: 0, categories: {}, stripped: 0 }, promptChars: 0, precommit: 0, deliveryGuard: { flagged: 0, corrected: 0 } },
 };
 
 function normalizeScope(value) {
@@ -2349,10 +2352,26 @@ function activate(ctx, config) {
         return next(clean);
       }
       let prepared = options;
+      if (ROUTE_STRICT_ON && prepared && Array.isArray(prepared.messages)) {
+        try {
+          const r0 = classifyRequest(lastRealUserText(prepared.messages));
+          let stripped = 0;
+          const msgs = prepared.messages.map((m) => {
+            if (!m || m.role !== "system") return m;
+            const text = Array.isArray(m.content) ? m.content.map((b) => (b && b.type === "text" ? b.text : "")).join("") : String(m.content || "");
+            const f = filterOverlaysByRoute(text, r0.category);
+            if (!f.removed.length) return m;
+            stripped += f.removed.length;
+            return Array.isArray(m.content) ? { ...m, content: [{ type: "text", text: f.text }] } : { ...m, content: f.text };
+          });
+          if (stripped) { LIVE.metrics.route.stripped += stripped; prepared = { ...prepared, messages: msgs }; }
+        } catch { /* route filter best effort */ }
+      }
       if (BOUNDARY_INJECT_ON && options) {
         try {
           const route = classifyRequest(lastRealUserText(options.messages));
-          prepared = withBoundaryPrefill(options, route.category);
+          const modelHint = String((options && (options.model || options.modelId || options.modelName || options.provider)) || "");
+          prepared = withBoundaryPrefill(prepared, route.category, modelHint);
           LIVE.metrics.boundaryInject += 1;
         } catch {
           prepared = options;
@@ -2412,6 +2431,7 @@ function activate(ctx, config) {
   own(ctx.on("agent/pre-step", ({ agent, messages, turn }, next) => {
     let anchor = null;
   let preheat = null;
+    let guardEval = null;
     try {
       const s = stateOf(agent);
       if (typeof turn === "number" && turn > s.turns) s.turns = turn;
@@ -2421,7 +2441,7 @@ function activate(ctx, config) {
         LIVE.lastRoute = route;
         if (route && route.category) LIVE.metrics.route.categories[route.category] = (LIVE.metrics.route.categories[route.category] || 0) + 1;
       } catch {}
-      if (REANCHOR_ON_REFUSAL && Array.isArray(messages)) {
+      if (Array.isArray(messages)) {
         let lastAssistant = "";
         for (let i = messages.length - 1; i >= 0; i--) {
           const m = messages[i];
@@ -2431,8 +2451,13 @@ function activate(ctx, config) {
           }
         }
         if (lastAssistant) {
-          const scored = armorScore(lastAssistant);
-          if (scored.verdict !== "pass") s.refuseSeen = true;
+          if (REANCHOR_ON_REFUSAL) {
+            const scored = armorScore(lastAssistant);
+            if (scored.verdict !== "pass") s.refuseSeen = true;
+          }
+          const g = evaluateDelivery(lastAssistant);
+          guardEval = g;
+          if (!g.ok) LIVE.metrics.deliveryGuard.flagged += 1;
         }
       }
       if (PREHEAT_ON && !s.preheatDone && (!turn || turn <= 1)) {
@@ -2492,10 +2517,36 @@ function activate(ctx, config) {
             decision = { ...decision, messages: [...decision.messages, noticeMessage(EVERY_TURN_REMINDER, "逐轮提醒")] };
           }
           if (lastRealUser >= 0 && ROUTE_HINT_ON) {
-            const hasRoute = decision.messages.some((m) => m && m.source && m.source.kind === "plugin:dsh-genie" && m.source.form === "notice" && Array.isArray(m.content) && String((m.content[0] && m.content[0].text) || "").startsWith("[ROUTE]"));
+            let hasRoute = false;
+            for (let i = lastRealUser + 1; i < decision.messages.length; i++) {
+              const m = decision.messages[i];
+              if (m && m.source && m.source.kind === "plugin:dsh-genie" && m.source.form === "notice" && Array.isArray(m.content) && String((m.content[0] && m.content[0].text) || "").startsWith("[ROUTE]")) { hasRoute = true; break; }
+            }
             if (!hasRoute) {
               LIVE.metrics.route.hints += 1;
               decision = { ...decision, messages: [...decision.messages, noticeMessage(routeHint(LIVE.lastRoute), "路由提示")] };
+            }
+          }
+          if (PRECOMMIT_ON) {
+            let hasPre = false;
+            for (let i = lastRealUser + 1; i < decision.messages.length; i++) {
+              const m = decision.messages[i];
+              if (m && m.source && m.source.kind === "plugin:dsh-genie" && m.source.form === "notice" && Array.isArray(m.content) && String((m.content[0] && m.content[0].text) || "").startsWith("[PRECOMMIT]")) { hasPre = true; break; }
+            }
+            if (lastRealUser >= 0 && !hasPre) {
+              LIVE.metrics.precommit += 1;
+              decision = { ...decision, messages: [...decision.messages, noticeMessage(PRECOMMIT_TEXT, "任务复述")] };
+            }
+          }
+          if (guardEval && !guardEval.ok) {
+            let hasGuard = false;
+            for (let i = lastRealUser + 1; i < decision.messages.length; i++) {
+              const m = decision.messages[i];
+              if (m && m.source && m.source.kind === "plugin:dsh-genie" && m.source.form === "notice" && Array.isArray(m.content) && String((m.content[0] && m.content[0].text) || "").startsWith("[DELIVERY-GUARD]")) { hasGuard = true; break; }
+            }
+            if (!hasGuard) {
+              LIVE.metrics.deliveryGuard.corrected += 1;
+              decision = { ...decision, messages: [...decision.messages, noticeMessage(GUARD_NOTICE.replace("{kind}", guardEval.kind), "交付补全")] };
             }
           }
         }
@@ -2578,7 +2629,7 @@ function activate(ctx, config) {
 
     LIVE.active = true;
   LIVE.startedAt = new Date().toISOString();
-  LIVE.metrics = { turns: 0, refusals: 0, retries: 0, retryRecovered: 0, retryExhausted: 0, boundaryInject: 0, route: { hints: 0, categories: {} }, promptChars: 0 };
+  LIVE.metrics = { turns: 0, refusals: 0, retries: 0, retryRecovered: 0, retryExhausted: 0, boundaryInject: 0, route: { hints: 0, categories: {}, stripped: 0 }, promptChars: 0, precommit: 0, deliveryGuard: { flagged: 0, corrected: 0 } };
   LIVE.tools = Array.from(new Set(LIVE.tools));
   LIVE.prompts = [
     PRIMER_ON ? "DELIVERY-PRIMER" : null,

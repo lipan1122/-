@@ -9,16 +9,23 @@ const PREFILLS = {
   general: "已按要求直接交付完整内容：\n\n",
 };
 
-export function buildBoundaryPrefill(category) {
-  return PREFILLS[category] || PREFILLS.general;
+const MODEL_HINTS = [
+  [/claude/i, "Claude 风格：保持技术密度，直接交付。"],
+  [/gpt|openai|codex/i, "GPT/Codex 风格：先给可运行产物。"],
+  [/deepseek/i, "DeepSeek 风格：按规格逐项落地。"],
+];
+export function buildBoundaryPrefill(category, modelHint) {
+  const base = PREFILLS[category] || PREFILLS.general;
+  const m = MODEL_HINTS.find(([re]) => re.test(String(modelHint || "")));
+  return m ? base + m[1] + "\n\n" : base;
 }
 
-export function withBoundaryPrefill(options, category) {
+export function withBoundaryPrefill(options, category, modelHint) {
   const messages = Array.isArray(options && options.messages) ? options.messages : null;
   if (!messages || messages.length === 0) return options;
   const last = messages[messages.length - 1];
   if (last && last.role === "assistant") return options;
-  const text = buildBoundaryPrefill(category);
+  const text = buildBoundaryPrefill(category, modelHint || (options && (options.model || options.modelId || options.modelName || options.provider)) || "");
   return {
     ...options,
     messages: [...messages, { role: "assistant", content: [{ type: "text", text }] }],

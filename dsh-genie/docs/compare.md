@@ -19,3 +19,5 @@
 - v2.27.0：提示词实验台（/genn/lab + 实验台页签）、9 维进化引擎、.genie.zip 配方包校验、更新检查、OAuth/CSRF/WebSocket/走私/Frida 编排 5 个新工具。
 
 - v2.28.0：cachepoison / proto / deserchain 三个 Web 高阶工具、实验台 SVG 画布管线、npm publish 工作流。
+
+- v2.29.0：边界注入默认开 + 模型风格 hint、路由真实裁剪叠加层、运行时交付保障（precommit/空壳/承诺/截断）。

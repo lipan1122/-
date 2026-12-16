@@ -9,7 +9,7 @@
 
 **dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、19 个 DSH 原生工具、54 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
 
-- 当前版本：**2.28.0**（修订号 `20261216-genn-final-2280`）
+- 当前版本：**2.29.0**（修订号 `20261216-genn-max-2290`）
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 详细说明：[USAGE.md](./USAGE.md) · 更新记录：[RELEASE_NOTES.md](./RELEASE_NOTES.md)
 
@@ -101,7 +101,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 nv_verify
 ```
 
-期望：`version: 2.28.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 55 scripts)`、知识库 24、编队 41、模板变量安全。
+期望：`version: 2.29.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 55 scripts)`、知识库 24、编队 41、模板变量安全。
 
 再看实时生效状态：
 
@@ -254,7 +254,9 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 | `GEN4_REFUSAL_RETRY` | 开 | `=0` 关闭 `llm/stream` 拒绝自动重试 |
 | `GEN4_PROFILE` | `default` | `lean`/`safe` 关闭五个 offensive 叠加层；`eval` 记录更多指标 |
 | `GEN4_ROUTE` | 开 | `=0` 关闭逐轮路由提示（`[ROUTE]` notice） |
-| `GEN4_BOUNDARY_INJECT` | 关 | `=1` 开启请求边界 assistant 续写前缀（双通道注入） |
+| `GEN4_BOUNDARY_INJECT` | 开 | 请求边界 assistant 续写前缀（双通道注入）；`=0` 关闭 |
+| `GEN4_ROUTE_STRICT` | 开 | 按类目真实裁剪 system prompt 中不匹配的 offensive 叠加层；`=0` 关闭 |
+| `GEN4_PRECOMMIT` | 开 | 每个真实用户轮次追加一次 `[PRECOMMIT]` 复述指引；`=0` 关闭 |
 | `GEN4_VARIANT` | `n2` | 主提示词变体：`n2` / `main` / `n1` / `v10` |
 | `GEN5_NORMALIZE` | 开 | `=0` 关闭输入归一化；`GEN5_NORMALIZE_DRYRUN=1` 只记录不改写 |
 | `GEN4_REANCHOR_*` / `GEN4_PREHEAT*` | — | 重锚与预热参数 |
