@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做自我审查的交付引擎」——提示词叠加层、拒绝自动重试、宿主权限清洗、工具输出路由与专家知识库全部内置。
 
-- 当前版本：**2.24.0**（修订号 `20261216-genn-wxqr-2240`）
+- 当前版本：**2.25.0**（修订号 `20261216-genn-attackall-2250`）
 - 完整使用说明：[USAGE.md](./USAGE.md)
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 运行环境：DeepSeek Harness 0.2.x / 0.3.0-rc.2（Node ≥ 20）
@@ -85,7 +85,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 | `nv_wish_revoke` | 撤销 wish：从当前 profile 摘掉 bundle、删 profile 级软链；共享软链仅在无其他 profile 引用时删除；可选 `deleteSource` 删源码 |
 | `nv_status` | 实时「生效 / 未生效」状态：8 大类能力（每类内主题/专家/提示词逐项 applied）、逐方法明细（9 提示词段 + 全部工具 + 24 知识主题 + 41 专家 + 8 类）、钩子、宿主补丁（按 host 已生效/未生效/跳过/不适用）、wish；与 `GET /genn/status`、验证页同一数据 |
 | `nv_web_audit` | 黑盒登录 / 管理员审计：发现登录端点与字段 → 基线失败响应 → 默认口令 / SQLi / NoSQL 绕过 → 无凭据管理员探测 → 会话重放管理端 → JWT `alg:none` / 弱 HS256 密钥。返回 findings（payload/status/evidence）与 verdict `admin-access\|bypass-found\|no-finding`；CLI：`node tools/web_auth_audit.mjs <url>` |
-| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（25 个）：sqli / jwt / brute / apk / ipa / tcp / pe / strings / patch / hashes / dns / frida / xor / dirs / xss / ssrf / endpoints / phish / recon / headers / crawl / fuzz / pentest / api / wxqr；详见 `## 可执行攻击工具链` |
+| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（35 个）：sqli / jwt / brute / apk / ipa / tcp / pe / strings / patch / hashes / dns / frida / xor / dirs / xss / ssrf / endpoints / phish / recon / headers / crawl / fuzz / pentest / api / wxqr / memscan / inject / keygen / unpack / upload / idor / graphql / sweep / banner / revshell；详见 `## 可执行攻击工具链` |
 | `nv_patch_status` | 宿主补丁状态（applied / pending / na / skipped 计数） |
 | `nv_patch_apply` | 幂等应用宿主补丁集；`.dshpurge.bak` 备份先行；不重启宿主 |
 | `nv_patch_revert` | 从 `.dshpurge.bak` 还原全部已应用补丁 |

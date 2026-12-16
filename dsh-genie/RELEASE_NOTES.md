@@ -1,3 +1,21 @@
+# 破晓引擎（dsh-genie）v2.25.0 发布说明
+
+**攻击脚本库扩充到 35 个（八类能力可执行工具全覆盖）**
+新增 10 个脚本（均零第三方依赖，Windows/macOS 可运行）：
+- `mem_scan.py`：进程内存扫描（Windows ctypes VirtualQueryEx/ReadProcessMemory；Linux /proc/pid/mem），支持 hex 字节模式（`??` 通配取固定前缀）、字符串、int32 搜索，返回命中地址；
+- `inject_dll.py`：DLL 注入（OpenProcess→VirtualAllocEx→WriteProcessMemory→CreateRemoteThread(LoadLibraryW)），`--dry-run` 只校验参数与 DLL 存在；
+- `keygen_engine.py`：序列号/keygen 生成（name+salt→md5/sha1/sha256/sha512→charset，按组输出，支持 `--sep`）；
+- `packer_triage.py`：PE 加壳识别（UPX 节名/UPX!/Themida/VMProtect/高熵节/无导入表）、`--try-upx` 调 `upx -d` 自动脱壳、输出 entry_rva/entry_va 与 OEP/IAT 下一步指引；
+- `web_upload_scan.mjs`：发现含 file input 的表单并尝试 4 种上传绕过（.php/.php.jpg/Content-Type image/jpeg→x-php/.phtml），返回上传成功/返回地址并二次访问确认 `UPLOAD-OK-49`；
+- `web_idor_scan.mjs`：IDOR/BOLA 枚举（路径末段数字/query 数字替换，`--ids`、`--header` 带登录态，响应差异判定）；
+- `graphql_scan.mjs`：GraphQL 端点探测（`__schema` 内省→query/mutation 列表→无鉴权 `{__typename}` 探测）；
+- `subnet_sweep.py`：网段存活扫描（CIDR 或 `a.b.c.1-50`，TCP connect，多线程）；
+- `service_banner.py`：端口服务 banner 抓取（可选 `--http` 发 HTTP HEAD）；
+- `revshell_gen.mjs`：反弹 shell 一行命令生成（bash/bash_alt/python/php/perl/powershell/ncat，带 LHOST/LPORT 实值）；
+- `nv_attack` 的 tool 枚举扩到 35 个；`nv_verify`/`check_merge` 清单同步 35 个；版本 `2.25.0`（修订号 `20261216-genn-attackall-2250`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.24.0 发布说明
 
 **新增 `wxqr`（微信扫码登录会话捕获）与 API 探测增强**
