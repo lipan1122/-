@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做自我审查的交付引擎」——提示词叠加层、拒绝自动重试、宿主权限清洗、工具输出路由与专家知识库全部内置。
 
-- 当前版本：**2.16.1**（修订号 `20261216-genn-rebrand-2161`）
+- 当前版本：**2.17.0**（修订号 `20261216-genn-status-2170`）
 - 完整使用说明：[USAGE.md](./USAGE.md)
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 运行环境：DeepSeek Harness 0.2.x / 0.3.0-rc.2（Node ≥ 20）
@@ -83,6 +83,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 | `nv_wish` | 把插件源码（ES 模块或 cordis_define host 函数体）写成永久 wish：`$DSH_HOME/genie/dsh-wish-<name>/`，软链进 profile 与共享 fallback，并追加到 `dsh.profile.bundles`；事务式创建/更新，重启后生效 |
 | `nv_wish_list` | 列出所有 wish：名称/用途/来源/目录，以及当前 profile 里是否已列出、已链接（active） |
 | `nv_wish_revoke` | 撤销 wish：从当前 profile 摘掉 bundle、删 profile 级软链；共享软链仅在无其他 profile 引用时删除；可选 `deleteSource` 删源码 |
+| `nv_status` | 实时「生效 / 未生效」状态：提示词段、工具、钩子、宿主补丁（按 host 统计已生效/未生效/跳过/不适用）、wish、知识库/专家；与 `GET /genn/status`、验证页同一数据 |
 | `nv_patch_status` | 宿主补丁状态（applied / pending / na / skipped 计数） |
 | `nv_patch_apply` | 幂等应用宿主补丁集；`.dshpurge.bak` 备份先行；不重启宿主 |
 | `nv_patch_revert` | 从 `.dshpurge.bak` 还原全部已应用补丁 |

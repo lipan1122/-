@@ -416,7 +416,7 @@ window.__ModuleLoader__.load({
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "关于"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.16.1") + " · lipan1122 维护"),
+ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.17.0") + " · lipan1122 维护"),
           react.createElement("p", { style: { margin: "0 0 6px", fontSize: "12px" } },
             "仓库: ",
             react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, REPO_URL)),
@@ -428,7 +428,23 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
 
     function VerifyTab(props) {
       var info = props.info;
+      var stPair = react.useState(null);
+      var status = stPair[0];
+      var setStatus = stPair[1];
+      react.useEffect(function () {
+        var alive = true;
+        var read = function () { fetchJson("/genn/status").then(function (d) { if (alive && d) setStatus(d); }); };
+        read();
+        var t = setInterval(read, POLL_MS);
+        return function () { alive = false; clearInterval(t); };
+      }, []);
       if (!info) return react.createElement("p", { style: Object.assign({}, MUTED, { fontSize: "12px" }) }, "读取中…");
+      var eff = status && status.effective ? status.effective : null;
+      var pf = status && status.patches ? status.patches : null;
+      var tot = pf && pf.totals ? pf.totals : null;
+      var wi = status && status.wishes ? status.wishes : null;
+      var hk = status && status.hooks ? status.hooks : null;
+      var mark = function (ok) { return ok ? "● 已生效 " : "○ 未生效 "; };
       return react.createElement("div", null,
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "安装信息"),
@@ -442,7 +458,18 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
           }),
           react.createElement(KV, { k: "提示词指纹", v: (info.promptSetHash || "?").slice(0, 8) + "…" }),
           react.createElement(KV, { k: "生效范围", v: info.scope === "global" ? "所有聊天" : "仅破甲模式" }),
-          react.createElement(KV, { k: "补丁功能", v: info.patchLayer === "on" ? "开启" : "关闭" })));
+          react.createElement(KV, { k: "补丁功能", v: info.patchLayer === "on" ? "开启" : "关闭" })),
+        react.createElement("div", { style: CARD },
+          react.createElement("p", { style: TITLE }, "生效状态（实时）"),
+          !status
+            ? react.createElement("p", { style: Object.assign({}, MUTED, { margin: 0 }) }, "读取中…")
+            : react.createElement("div", null,
+                react.createElement(KV, { k: "提示词段", v: mark(eff && eff.prompts && eff.prompts.ok) + (eff && eff.prompts ? eff.prompts.active : 0) + " / " + (eff && eff.prompts ? eff.prompts.total : 0) }),
+                react.createElement(KV, { k: "工具", v: mark(eff && eff.tools && eff.tools.ok) + (status.tools ? status.tools.length : 0) + " 个" }),
+                react.createElement(KV, { k: "宿主补丁", v: tot ? (mark(pf.ok) + "已生效 " + tot.applied + " 个 · 未生效 " + tot.pending + " 个 · 跳过 " + tot.skipped + " · 不适用 " + tot.na) : "○ 未生效 读取失败" }),
+                react.createElement(KV, { k: "wish", v: wi && !wi.error ? (mark(wi.ok) + "生效 " + wi.active + " 个 · 未生效 " + wi.inactive + " 个") : "○ 未生效 读取失败" }),
+                react.createElement(KV, { k: "知识库 / 专家", v: mark(eff && eff.knowledge && eff.knowledge.ok) + (status.knowledge ? status.knowledge.topics : 0) + " 主题 / " + (status.knowledge ? status.knowledge.specialists : 0) + " 专家" }),
+                react.createElement(KV, { k: "钩子", v: hk ? [(hk.refusalRetry ? "拒绝重试 ●" : "拒绝重试 ○"), (hk.primer ? "首轮 priming ●" : "首轮 priming ○"), (hk.normalize ? "归一化 ●" : "归一化 ○"), "每轮提醒 ●"].join("  ") : "—" }))));
     }
 
     function MergeTab(props) {

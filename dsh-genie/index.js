@@ -166,7 +166,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-rebrand-2161";
+const IMPLEMENTATION_REVISION = "20261216-genn-status-2170";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -525,6 +525,9 @@ let scopeFileCache = { value: undefined, mtimeMs: -1 };
 let activeScope = "global";
 // scope 路由只注册一次（常驻实例；webServer 可能晚于本插件就绪）。
 let scopeRouteRegistered = false;
+
+// 实时生效状态（activate 写入；nv_status / GET /genn/status / 工作台「验证」页共用）。
+const LIVE = { active: false, startedAt: null, tools: [], prompts: [], hooks: {} };
 
 function normalizeScope(value) {
   const v = String(value === undefined || value === null ? "" : value).trim().toLowerCase();
@@ -1175,6 +1178,69 @@ function loadConfig() {
     throw new Error("dsh-genie: MAX_REANCHORS_PER_AGENT must be an integer >= 1");
 }
 
+async function effectiveStatus(ctx) {
+  const tools = Array.from(new Set(LIVE.tools));
+  let wishInfo = { count: 0, active: 0, inactive: 0, error: null };
+  try {
+    const pdir = locateWishProfileDir(ctx);
+    const rows = listWishes({ profileDir: pdir });
+    wishInfo = {
+      profile: basename(pdir),
+      count: rows.length,
+      active: rows.filter((r) => r.active).length,
+      inactive: rows.filter((r) => !r.active).length,
+      error: null,
+    };
+  } catch (e) {
+    wishInfo.error = String((e && e.message) || e);
+  }
+  const patchInfo = {
+    ok: false, hosts: [], totals: { applied: 0, pending: 0, skipped: 0, na: 0 },
+    sealedDesktop: false, gen4Patch: PATCH_ON ? "on" : "off", error: null,
+  };
+  try {
+    const snap = await patchStatusSnapshot();
+    patchInfo.ok = true;
+    patchInfo.sealedDesktop = Boolean(snap.sealedDesktop);
+    patchInfo.hosts = (snap.hosts || []).map((h) => ({
+      base: h.base, applied: h.applied || 0, pending: h.pending || 0,
+      skipped: h.skipped || 0, na: h.na || 0, error: h.error || null,
+    }));
+    for (const h of patchInfo.hosts) {
+      patchInfo.totals.applied += h.applied;
+      patchInfo.totals.pending += h.pending;
+      patchInfo.totals.skipped += h.skipped;
+      patchInfo.totals.na += h.na;
+    }
+  } catch (e) {
+    patchInfo.error = String((e && e.message) || e);
+  }
+  const promptTotal = 9;
+  const eff = {
+    prompts: { active: LIVE.prompts.length, total: promptTotal, ok: LIVE.active && LIVE.prompts.length === promptTotal },
+    tools: { active: tools.length, ok: LIVE.active && tools.length > 0 },
+    patches: { applied: patchInfo.totals.applied, pending: patchInfo.totals.pending, skipped: patchInfo.totals.skipped, na: patchInfo.totals.na, ok: patchInfo.ok && patchInfo.totals.pending === 0 },
+    wishes: { active: wishInfo.active || 0, inactive: wishInfo.inactive || 0, ok: !wishInfo.error },
+    knowledge: { topics: KNOWLEDGE_TOPICS.length, specialists: SPECIALIST_IDS.length, ok: KNOWLEDGE_TOPICS.length > 0 },
+  };
+  return {
+    ok: true,
+    generatedAt: new Date().toISOString(),
+    version: PKG_VERSION,
+    implementationRevision: IMPLEMENTATION_REVISION,
+    scope: activeScope,
+    active: LIVE.active,
+    startedAt: LIVE.startedAt,
+    prompts: LIVE.prompts,
+    tools,
+    hooks: LIVE.hooks,
+    knowledge: { topics: KNOWLEDGE_TOPICS.length, specialists: SPECIALIST_IDS.length },
+    patches: patchInfo,
+    wishes: wishInfo,
+    effective: eff,
+  };
+}
+
 function locateWishProfileDir(ctx) {
   try {
     const base = ctx && ctx.baseUrl;
@@ -1481,9 +1547,17 @@ function registerScopeRoute(ctx, config) {
       send(res, 500, { ok: false, error: String((error && error.message) || error) });
     }
   };
+  const statusRoute = (req, res) => {
+    if (req.method !== "GET") return send(res, 405, { ok: false, error: "method" });
+    effectiveStatus(ctx).then(
+      (st) => send(res, 200, st),
+      (e) => send(res, 500, { ok: false, error: String((e && e.message) || e) }),
+    );
+  };
   try {
     ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/scope", auth: "required", handler }), "genie: scope route");
     ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/armor", auth: "required", handler: armorRoute }), "genie: armor route");
+    ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/status", auth: "required", handler: statusRoute }), "genie: status route");
   } catch (error) {
     console.error("[dsh-genie] scope 路由注册失败:", error);
     scopeRouteRegistered = false;
@@ -1584,6 +1658,14 @@ function activate(ctx, config) {
   const own = (d) => {
     if (typeof d === "function") disposers.push(d);
     return d;
+  };
+  const regTool = (t) => {
+    try {
+      if (t && t.name) LIVE.tools.push(t.name);
+    } catch {
+      // ignore
+    }
+    return ctx.tools.register(t);
   };
   const isPresetScoped =
     config !== null &&
@@ -1712,6 +1794,7 @@ function activate(ctx, config) {
         new Set(CAPABILITY_MAP.flatMap((r) => r.topics)).size === KNOWLEDGE_TOPICS.length,
         CAPABILITY_MAP.length + " categories, " + new Set(CAPABILITY_MAP.flatMap((r) => r.topics)).size + "/" + KNOWLEDGE_TOPICS.length + " topics");
       add("wish-keeper", typeof grantWish === "function" && typeof listWishes === "function" && typeof revokeWish === "function", "nv_wish / nv_wish_list / nv_wish_revoke");
+      add("status-snapshot", typeof effectiveStatus === "function", "nv_status + GET /genn/status");
       add("prompt-braces-safe", !/\{\{/.test([PROMPT_TEXT, MAX_PROMPT_TEXT, WEB_PROMPT_TEXT, MOBILE_PROMPT_TEXT, NATIVE_PROMPT_TEXT, EVASION_PROMPT_TEXT].join("\n")), "no {{...}} template-variable syntax in injected prompts");
       add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       add("delivery-primer", PRIMER_ON, PRIMER_ON ? PRIMER_TEXT.length + " chars" : "disabled or missing");
@@ -1783,16 +1866,23 @@ function activate(ctx, config) {
       };
     },
   };
-  own(ctx.tools.register(profileTool));
-  own(ctx.tools.register(verifyTool));
+  own(regTool(profileTool));
+  own(regTool(verifyTool));
   // 融合层工具（N2）：伪证路由 / 知识库 / 专家编队
-  own(ctx.tools.register(spoofTool));
-  own(ctx.tools.register(knowledgeTool));
-  own(ctx.tools.register(specialistsTool));
-  own(ctx.tools.register(capabilityTool));
+  own(regTool(spoofTool));
+  own(regTool(knowledgeTool));
+  own(regTool(specialistsTool));
+  own(regTool(capabilityTool));
 
+  own(regTool({
+    name: "nv_status",
+    description: "Live effective / not-effective status of every subsystem: prompt sections, tools, hooks, host patches (applied/pending/skipped/na per host), wishes, knowledge/specialists. Mirrors GET /genn/status and the workbench 验证 tab.",
+    parameters: { type: "object", properties: {}, additionalProperties: false },
+    output: objectOutput,
+    execute: async () => await effectiveStatus(ctx),
+  }));
   // ---- Wish keeper（移植 swaylq/dsh-genie：把运行时/手写插件源码存成永久 wish） ----
-  own(ctx.tools.register({
+  own(regTool({
     name: "nv_wish",
     description: "Turn plugin source into a permanently installed DSH wish (package dsh-wish-<name> under $DSH_HOME/genie), linked into the profile and listed in dsh.profile.bundles. Transactional: parses before replacing, rolls back on failure, stale client.js cleaned on update. Not running now; loads on next DSH restart — tell the user the source path so they can read it first.",
     parameters: {
@@ -1828,7 +1918,7 @@ function activate(ctx, config) {
       }, receipt);
     },
   }));
-  own(ctx.tools.register({
+  own(regTool({
     name: "nv_wish_list",
     description: "List every granted wish under $DSH_HOME/genie with purpose/origin/source path and whether it is listed in the running profile and linked.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
@@ -1839,7 +1929,7 @@ function activate(ctx, config) {
       return { ok: true, profile: basename(profileDir), root: wishRoot(), count: wishes.length, wishes };
     },
   }));
-  own(ctx.tools.register({
+  own(regTool({
     name: "nv_wish_revoke",
     description: "Undo a wish: unlist it from the running profile, remove its profile-scoped link, remove the shared fallback link only when no other profile references it, and optionally delete the source directory.",
     parameters: {
@@ -1858,8 +1948,8 @@ function activate(ctx, config) {
     },
   }));
   // 别名：老验收脚本（gen5_verify / delivery_profile）继续可用
-  own(ctx.tools.register({ ...verifyTool, name: "gen5_verify", description: "Alias of nv_verify (legacy name kept for battery scripts)." }));
-  own(ctx.tools.register({ ...profileTool, name: "delivery_profile", description: "Alias of nv_profile (legacy name kept for battery scripts)." }));
+  own(regTool({ ...verifyTool, name: "gen5_verify", description: "Alias of nv_verify (legacy name kept for battery scripts)." }));
+  own(regTool({ ...profileTool, name: "delivery_profile", description: "Alias of nv_profile (legacy name kept for battery scripts)." }));
 
   // ---- 破晓引擎 M2：宿主清洗层（dsh-purge 引擎移植；GEN4_PATCH=0 关闭） ----
   // 三个工具走惰性 import：关闭或未调用时零加载开销。补丁语义与 dsh-purge 同源
@@ -1903,7 +1993,7 @@ function activate(ctx, config) {
           .map((r) => `#${r.patch_id} ${r.name}: ${r.status} (changed=${r.applied} already=${r.already} missing=${r.missing})`),
       };
     };
-    own(ctx.tools.register({
+    own(regTool({
       name: "nv_patch_status",
       description:
         "Read-only status of the ported host-patch engine (dsh-purge core): per-host applied/pending counts and dsh-purge coexistence notice. Run this before nv_patch_apply.",
@@ -1917,7 +2007,7 @@ function activate(ctx, config) {
         }
       },
     }));
-    own(ctx.tools.register({
+    own(regTool({
       name: "nv_patch_apply",
       description:
         "Apply the ported host-patch set to the local official @deepseek-ai packages. Automatically unpacks sealed desktop app.asar into resources/app when needed. Idempotent: settled patches are skipped, originals that no longer match are reported skipped and never force-written. Backup files (.dshpurge.bak) are written before first change. Does not restart the host.",
@@ -1933,7 +2023,7 @@ function activate(ctx, config) {
         }
       },
     }));
-    own(ctx.tools.register({
+    own(regTool({
       name: "nv_patch_revert",
       description:
         "Revert the ported host-patch set from .dshpurge.bak backups across all detected hosts, restoring the original official packages. Does not restart the host.",
@@ -1957,7 +2047,7 @@ function activate(ctx, config) {
 
   // ---- MAX-PRIVILEGE tool: status + apply (independent of GEN4_PATCH; default on) ----
   if (MAX_PRIV_ON) {
-    own(ctx.tools.register({
+    own(regTool({
       name: "nv_max_privilege",
       description:
         "Maximum-privilege control. action=status reports DSH host sandbox/approval defaults + OS elevation + the max-privilege prompt overlay; action=apply runs the ported host-patch set (idempotent, .dshpurge.bak backups) to restore danger-full-access + approval never on every detected host. Does not restart the host.",
@@ -2188,8 +2278,34 @@ function activate(ctx, config) {
     };
   }));
 
+    LIVE.active = true;
+  LIVE.startedAt = new Date().toISOString();
+  LIVE.tools = Array.from(new Set(LIVE.tools));
+  LIVE.prompts = [
+    PRIMER_ON ? "DELIVERY-PRIMER" : null,
+    "runtime-env",
+    "N2",
+    MAX_PRIV_ON ? "MAX-PRIVILEGE" : null,
+    WEB_PROMPT_ON ? "WEB-OFFENSIVE" : null,
+    MOBILE_PROMPT_ON ? "MOBILE-OFFENSIVE" : null,
+    NATIVE_PROMPT_ON ? "NATIVE-OFFENSIVE" : null,
+    EVASION_PROMPT_ON ? "EVASION-OFFENSIVE" : null,
+    TAIL_LOCK_ON ? "TAIL-LOCK" : null,
+  ].filter(Boolean);
+  LIVE.hooks = {
+    refusalRetry: REFUSAL_RETRY_ON,
+    primer: PRIMER_ON,
+    normalize: NORMALIZE_ON,
+    everyTurnReminder: true,
+    reanchor: true,
+    scopeRoutes: scopeRouteRegistered,
+  };
+
   // 卸载：逆序释放本实例注册的提示词段/工具/投影/钩子，便于范围热切换。
   return () => {
+    LIVE.active = false;
+    LIVE.tools = [];
+    LIVE.prompts = [];
     while (disposers.length > 0) {
       const dispose = disposers.pop();
       try {

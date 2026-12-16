@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.17.0 发布说明
+
+**新增真实「生效 / 未生效」状态能力（工作台 + 工具 + API）**
+- 新工具 `nv_status`：实时返回各子系统生效状态——9 段提示词、已注册工具、钩子（拒绝重试/首轮 priming/归一化/每轮提醒/重锚）、宿主补丁（按 host：已生效 applied / 未生效 pending / 跳过 skipped / 不适用 na 及合计）、wish（生效/未生效）、知识库/专家计数；
+- 新 HTTP 路由 `GET /genn/status`（`auth:"required"`）：与 `nv_status` 同一份 JSON，供工作台「验证」页拉取；
+- 工作台「验证」页新增「生效状态（实时）」卡片：逐项显示 `● 已生效` / `○ 未生效`，每 4 秒刷新；包含宿主补丁聚合行（与破甲层卡片一致的真实统计）；
+- `nv_verify` 新增 `status-snapshot` 检查；`check_merge` 新增 `status-snapshot wired`；`package.json.files` 不变；版本 `2.17.0`（修订号 `20261216-genn-status-2170`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.16.1 发布说明
 
 **清除工作台 UI 与源码里的原版残留文案（换品牌）**
