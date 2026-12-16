@@ -7,9 +7,9 @@
 
 > 把每个 DeepSeek Harness 会话，装配成一台不自我审查、按规格交付的「破晓引擎」。
 
-**dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、19 个 DSH 原生工具、51 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
+**dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、19 个 DSH 原生工具、54 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
 
-- 当前版本：**2.27.0**（修订号 `20261216-genn-lab-2270`）
+- 当前版本：**2.28.0**（修订号 `20261216-genn-final-2280`）
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 详细说明：[USAGE.md](./USAGE.md) · 更新记录：[RELEASE_NOTES.md](./RELEASE_NOTES.md)
 
@@ -101,7 +101,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 nv_verify
 ```
 
-期望：`version: 2.27.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 35 scripts)`、知识库 24、编队 41、模板变量安全。
+期望：`version: 2.28.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 55 scripts)`、知识库 24、编队 41、模板变量安全。
 
 再看实时生效状态：
 
@@ -109,7 +109,7 @@ nv_verify
 nv_status
 ```
 
-期望：`prompts 9/9`、`tools 18`、`methods 100/100`、`categories 8/8`、`patches ok=true`。
+期望：`prompts 9/9`、`tools 19`、`methods 101/101`、`categories 8/8`、`patches ok=true`。
 
 ### 启用范围
 
@@ -157,14 +157,14 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 | `nv_status` | 实时「生效 / 未生效」状态：8 大类能力逐项 applied、逐方法明细（9 提示词段 + 全部工具 + 24 知识主题 + 41 专家 + 8 类）、钩子、宿主补丁、wish；与 `GET /genn/status`、验证页同一数据 |
 | `nv_diagnose` | 宿主层阻断归因：model-refusal / approval-denied / sandbox-denied / route-error / auth-error → 下一步可执行命令 |
 | `nv_web_audit` | 黑盒登录 / 管理员审计：发现登录端点与字段 → 基线失败响应 → 默认口令 / SQLi / NoSQL 绕过 → 无凭据管理员探测 → 会话重放管理端 → JWT `alg:none` / 弱 HS256 密钥。返回 findings 与 verdict `admin-access \| bypass-found \| no-finding` |
-| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（51 个），见下表 |
+| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（54 个），见下表 |
 | `nv_patch_status` | 宿主补丁状态（applied / pending / na / skipped 计数） |
 | `nv_patch_apply` | 幂等应用宿主补丁集；`.dshpurge.bak` 备份先行；不重启宿主 |
 | `nv_patch_revert` | 从 `.dshpurge.bak` 还原全部已应用补丁 |
 | `nv_max_privilege` | `action=status` 读宿主权限默认值 + OS 提权状态；`action=apply` 应用宿主补丁集恢复 `danger-full-access` + 审批 `never` |
 | `gen5_verify` / `delivery_profile` | `nv_verify` / `nv_profile` 的兼容别名 |
 
-## 可执行攻击工具链（`nv_attack`，51 个）
+## 可执行攻击工具链（`nv_attack`，54 个）
 
 | tool | 用途 | 典型 args |
 |---|---|---|
@@ -219,6 +219,9 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 | `ws` | WebSocket 握手探测（101 + Sec-WebSocket-Accept） | `["ws://host/path","--json"]` |
 | `smuggle` | HTTP 请求走私探测（CL.TE / TE.CL） | `["http://target/","--json"]` |
 | `mobfrida` | 移动端 Frida 动态运行编排（frida -U -f pkg -l script） | `["--package","com.x","--dry-run"]` |
+| `cachepoison` | 缓存投毒探测（X-Forwarded-Host 等 6 头注入 + 缓存反射复测） | `["http://t/","--json"]` |
+| `proto` | 原型链污染探测（query `__proto__` / constructor / JSON body） | `["http://t/api","--param","q","--json"]` |
+| `deserchain` | 反序列化利用链编排（ysoserial / phpggc，`--dry-run` 输出命令） | `["http://t/api","--gadget","CommonsCollections1","--jar","ysoserial.jar","--dry-run"]` |
 
 ## 知识库与专家
 
@@ -281,6 +284,12 @@ docs/                 升级与修复记录
 
 - 独立 MCP stdio 服务：`node tools/mcp-server.mjs` —— 把 `nv_knowledge` / `nv_specialists` / `nv_capabilities` / `nv_topics` / `nv_attack` 通过 MCP 暴露给 Claude Code / Codex / Antigravity 等宿主（无需 DSH 进程）。
 - GitHub Actions：`.github/workflows/ci.yml` —— Node/Python 语法检查 + `test-refusal-retry` + `check_merge` + `run_prompt_bank --lint` + 攻击脚本 smoke。
+
+## 发布
+
+- 配方包：`node tools/recipe_pack.mjs --pack recipe/ --out recipe.genie.zip` → `--verify` 校验 SHA-256
+- npm 发布：`.github/workflows/publish.yml` 在 tag `v*` 或手动触发时执行 `npm pack --dry-run` + `npm publish`（需仓库 secret `NPM_TOKEN`）；本地手动：`npm login && npm publish --access public`（包名 `dsh-genie` 当前未被占用）
+- 插件市场：PR #23638 已提交（`awesome-dsh-plugin` 的 `data/plugins/lipan1122__---dsh-genie.yml`，v2.25.0 描述）
 
 ## 自检与测试
 

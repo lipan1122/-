@@ -416,7 +416,7 @@ window.__ModuleLoader__.load({
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "关于"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.27.0") + " · lipan1122 维护"),
+ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.28.0") + " · lipan1122 维护"),
           react.createElement("p", { style: { margin: "0 0 6px", fontSize: "12px" } },
             "仓库: ",
             react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, REPO_URL)),
@@ -452,6 +452,13 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
           react.createElement("button", { onClick: load }, "刷新")),
         react.createElement("textarea", { value: text, onChange: function (e) { setText(e.target.value); }, rows: 6, placeholder: "输入提示词草稿或粘贴片段…", style: { width: "100%", boxSizing: "border-box", fontSize: "12px", padding: "6px" } }),
         msg ? react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0" }) }, msg) : null,
+        info ? react.createElement("svg", { width: "100%", height: "34", viewBox: "0 0 600 34", style: { marginTop: "8px" } },
+          (info.prompts || []).map(function (p, i) {
+            return react.createElement("g", { key: p.name },
+              react.createElement("rect", { x: 4 + i * 74, y: 4, width: 68, height: 24, rx: 4, fill: "#22c55e", opacity: 0.16, stroke: "#22c55e" }),
+              react.createElement("text", { x: 38 + i * 74, y: 20, textAnchor: "middle", fontSize: "8", fill: "currentColor" }, String(p.name).slice(0, 11)));
+          })) : null,
+
         info ? react.createElement("div", { style: { marginTop: "8px", fontSize: "12px" } },
           react.createElement("p", { style: { margin: "0 0 4px" } }, "当前叠加层长度："),
           (info.prompts || []).map(function (p) { return react.createElement("div", { key: p.name, style: { fontSize: "11px", color: "var(--fg-muted, #888)" } }, p.name + " · " + p.chars + " chars · " + p.hash); }),

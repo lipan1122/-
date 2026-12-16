@@ -17,3 +17,5 @@
 **差距收敛情况（v2.26.0）**：请求边界注入、类目路由、宿主层归因、跨宿主 MCP、CI、多语言 README、46 攻击工具已落地；仍待补：可视化提示词实验台/画布、9 维进化引擎、中文/英文/JA 三语文档与图床徽章、npm 发布/自动更新检查。
 
 - v2.27.0：提示词实验台（/genn/lab + 实验台页签）、9 维进化引擎、.genie.zip 配方包校验、更新检查、OAuth/CSRF/WebSocket/走私/Frida 编排 5 个新工具。
+
+- v2.28.0：cachepoison / proto / deserchain 三个 Web 高阶工具、实验台 SVG 画布管线、npm publish 工作流。

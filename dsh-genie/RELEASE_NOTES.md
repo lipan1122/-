@@ -1,3 +1,16 @@
+# 破晓引擎（dsh-genie）v2.28.0 发布说明
+
+**3 个 Web 高阶工具 + 实验台画布管线图 + npm 发布工作流**
+- 新攻击工具 3 个（`nv_attack` 51 → 54，校验清单 52 → 55）：
+  - `cachepoison`（web_cache_poison_scan.mjs）：对 X-Forwarded-Host/Scheme/Prefix、X-Original-URL、X-Rewrite-URL、X-Host 共 6 个头注入 `evil.genie-cache.example`，比对首次响应与二次缓存请求是否固化；
+  - `proto`（web_proto_pollution_scan.mjs）：query `__proto__[x]`/`constructor[prototype][x]`/`__proto__.x`/`param[__proto__][x]` + JSON `__proto__`/`constructor.prototype` 共 6 载荷，反射 marker `geniePolluted123` 即标记；
+  - `deserchain`（deser_chain.mjs）：ysoserial/phpggc 利用链命令生成 + 可用时真实生成 base64 payload 并投递（`--dry-run` 仅输出命令）；
+- 实验台页签新增 SVG 画布：9 层提示词按注入顺序排布（600×34 viewBox）；
+- 新增 `.github/workflows/publish.yml`（tag 或手动触发 `npm pack --dry-run` + `npm publish`，需 `NPM_TOKEN`）；`package.json` 添加 `publishConfig.registry`；`npm pack --dry-run` 校验通过；包名 `dsh-genie` 在 npm registry 404（可用）；
+- 版本 `2.28.0`（修订号 `20261216-genn-final-2280`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.27.0 发布说明
 
 **实验台 UI + 进化引擎 + 配方包/更新检查 + 5 个新攻击工具**
