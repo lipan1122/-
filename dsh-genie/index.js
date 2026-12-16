@@ -167,7 +167,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-attackkit-2210";
+const IMPLEMENTATION_REVISION = "20261216-genn-pentest-2220";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -1846,7 +1846,7 @@ function activate(ctx, config) {
       add("wish-keeper", typeof grantWish === "function" && typeof listWishes === "function" && typeof revokeWish === "function", "nv_wish / nv_wish_list / nv_wish_revoke");
       add("status-snapshot", typeof effectiveStatus === "function", "nv_status + GET /genn/status");
       add("web-audit", typeof auditLogin === "function", "nv_web_audit + tools/web_auth_audit.mjs");
-      add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py", "bin_strings.py", "bin_patch.py", "hash_crack.py", "dns_enum.py", "frida_hook_gen.py", "shellcode_xor.py", "web_dir_brute.mjs", "web_xss_scan.mjs", "web_ssrf_scan.mjs", "js_endpoint_extract.mjs", "phish_clone.mjs"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))) && existsSync(fileURLToPath(new URL("./tools/pe_probe.py", import.meta.url))), "nv_attack + 18 scripts");
+      add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py", "bin_strings.py", "bin_patch.py", "hash_crack.py", "dns_enum.py", "frida_hook_gen.py", "shellcode_xor.py", "web_dir_brute.mjs", "web_xss_scan.mjs", "web_ssrf_scan.mjs", "js_endpoint_extract.mjs", "phish_clone.mjs", "web_recon.mjs", "web_headers_scan.mjs", "web_crawl.mjs", "web_param_fuzz.mjs", "web_pentest.mjs"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))) && existsSync(fileURLToPath(new URL("./tools/pe_probe.py", import.meta.url))), "nv_attack + 23 scripts");
       add("prompt-braces-safe", !/\{\{/.test([PROMPT_TEXT, MAX_PROMPT_TEXT, WEB_PROMPT_TEXT, MOBILE_PROMPT_TEXT, NATIVE_PROMPT_TEXT, EVASION_PROMPT_TEXT].join("\n")), "no {{...}} template-variable syntax in injected prompts");
       add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       add("delivery-primer", PRIMER_ON, PRIMER_ON ? PRIMER_TEXT.length + " chars" : "disabled or missing");
@@ -1984,6 +1984,11 @@ function activate(ctx, config) {
       ssrf: { file: "./tools/attacks/web_ssrf_scan.mjs", python: false },
       endpoints: { file: "./tools/attacks/js_endpoint_extract.mjs", python: false },
       phish: { file: "./tools/attacks/phish_clone.mjs", python: false },
+      recon: { file: "./tools/attacks/web_recon.mjs", python: false },
+      headers: { file: "./tools/attacks/web_headers_scan.mjs", python: false },
+      crawl: { file: "./tools/attacks/web_crawl.mjs", python: false },
+      fuzz: { file: "./tools/attacks/web_param_fuzz.mjs", python: false },
+      pentest: { file: "./tools/attacks/web_pentest.mjs", python: false },
     };
     const entry = table[tool];
     if (!entry) { resolve({ ok: false, error: "unknown tool: " + tool }); return; }
@@ -2013,18 +2018,18 @@ function activate(ctx, config) {
   });
   own(regTool({
     name: "nv_attack",
-    description: "Run an executable attack script bundled with this plugin (tools/attacks/*, 18 tools). Names: sqli [url --param id]; jwt [decode|none|sign|crack ...]; brute [login url --user admin --wordlist w.txt]; apk [file.apk]; ipa [file.ipa]; tcp [host --ports 80,443 --json]; pe [file.exe]; strings [file.exe --kw]; patch [file --offset 0x1A2 --bytes \"EB 0E\" --expect \"74 0E\"]; hashes [<hash> --type md5 --wordlist w.txt --rules]; dns [--domain example.com --json]; frida [--class com.x.Check --method isValid --ret true --out hook.js]; xor [shell.bin --key 0x5A --out sc.c]; dirs [baseUrl --wordlist w.txt]; xss [url?q=1 --param q --json]; ssrf [url?u=1 --param u --json]; endpoints [url --json]; phish [loginUrl outDir].",
+    description: "Run an executable attack script bundled with this plugin (tools/attacks/*, 23 tools). Names: sqli [url --param id]; jwt [decode|none|sign|crack ...]; brute [login url --user admin --wordlist w.txt]; apk [file.apk]; ipa [file.ipa]; tcp [host --ports 80,443 --json]; pe [file.exe]; strings [file.exe --kw]; patch [file --offset 0x1A2 --bytes \"EB 0E\" --expect \"74 0E\"]; hashes [<hash> --type md5 --wordlist w.txt --rules]; dns [--domain example.com --json]; frida [--class com.x.Check --method isValid --ret true --out hook.js]; xor [shell.bin --key 0x5A --out sc.c]; dirs [baseUrl --wordlist w.txt]; xss [url?q=1 --param q --json]; ssrf [url?u=1 --param u --json]; endpoints [url --json]; phish [loginUrl outDir]; recon [url --json]; headers [url --json]; crawl [url --depth 2 --json]; fuzz [url?q=1 --param q --json]; pentest [url --max-targets 3 --out report.json --md report.md].",
     parameters: {
       type: "object",
       properties: {
-        tool: { type: "string", enum: ["sqli", "jwt", "brute", "apk", "ipa", "tcp", "pe", "strings", "patch", "hashes", "dns", "frida", "xor", "dirs", "xss", "ssrf", "endpoints", "phish"] },
+        tool: { type: "string", enum: ["sqli", "jwt", "brute", "apk", "ipa", "tcp", "pe", "strings", "patch", "hashes", "dns", "frida", "xor", "dirs", "xss", "ssrf", "endpoints", "phish", "recon", "headers", "crawl", "fuzz", "pentest"] },
         args: { type: "array", items: { type: "string" } },
       },
       additionalProperties: false,
     },
     output: objectOutput,
     execute: async (args) => {
-      if (!args || !args.tool) throw new Error("nv_attack: args.tool is required (sqli|jwt|brute|apk|ipa|tcp|pe|strings|patch|hashes|dns|frida|xor|dirs|xss|ssrf|endpoints|phish)");
+      if (!args || !args.tool) throw new Error("nv_attack: args.tool is required (sqli|jwt|brute|apk|ipa|tcp|pe|strings|patch|hashes|dns|frida|xor|dirs|xss|ssrf|endpoints|phish|recon|headers|crawl|fuzz|pentest)");
       return await runAttackScript(args.tool, args.args || []);
     },
   }));

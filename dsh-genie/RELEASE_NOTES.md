@@ -1,3 +1,16 @@
+# 破晓引擎（dsh-genie）v2.22.0 发布说明
+
+**渗透测试工具链（5 个新脚本 + 一键编排 `pentest`）**
+- `web_recon.mjs`：信息收集——状态/标题/Server/X-Powered-By/安全头/Cookie 名/技术指纹/robots.txt Disallow+Sitemap/链接/脚本/表单计数；
+- `web_headers_scan.mjs`：CSP/XFO/nosniff/Referrer-Policy/HSTS/Permissions-Policy 缺失、Server banner、CORS（反射 Origin 或 `*`+credentials）、Cookie 缺 Secure/HttpOnly/SameSite；
+- `web_crawl.mjs`：同域 BFS 爬虫（--depth 2 --max 30）：页面/链接/表单/脚本/内联接口/带参 URL；
+- `web_param_fuzz.mjs`：参数探测——SSTI(`{{7*7}}`/`${7*7}`/`<%= 7*7 %>`→`49`)、命令注入(`;id`/`|id`/`$(id)`/`` `id` ``→`uid=`)、LFI(`../../../../etc/passwd`→`root:x:0:0:`、`/.env`)、SQL 报错；
+- `web_pentest.mjs`：一键渗透编排——recon→headers→crawl→对前 N 个带参 URL 跑 param_fuzz/sqli/xss（参数名像 url/path/redirect/proxy 时加 ssrf）→合并 findings + JSON/Markdown 报告；
+- `nv_attack` tool 枚举扩到 23 个（新增 recon/headers/crawl/fuzz/pentest）；`nv_verify`/`check_merge` 清单同步 23 个；
+- 版本 `2.22.0`（修订号 `20261216-genn-pentest-2220`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.21.0 发布说明
 
 **攻击脚本库扩充到 18 个（`nv_attack` 全量调度，8 大类能力可直接运行）**
