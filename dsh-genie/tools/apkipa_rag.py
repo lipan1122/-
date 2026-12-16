@@ -133,6 +133,34 @@ def cmd_prompt(a):
         open(a.out, 'w', encoding='utf-8').write(prompt)
         print('[+] wrote %s blocks=%d bytes=%d' % (a.out, len(blocks), len(prompt.encode('utf-8'))))
     else: print(prompt)
+
+def cmd_eval(a):
+    items = []
+    with open(a.eval, encoding='utf-8-sig') as fh:
+        for line in fh:
+            line = line.strip()
+            if not line or line.startswith('#'): continue
+            items.append(json.loads(line))
+    conn = sqlite3.connect(a.db)
+    hits = 0; details = []
+    for it in items:
+        q = it.get('q') or it.get('query') or ''
+        exp = it.get('expect') or it.get('expected') or []
+        if isinstance(exp, str): exp = [exp]
+        rows = search(conn, q, a.k)
+        hit = any(any(e.lower() in ((src or '') + ' ' + (txt or '')).lower() for e in exp)
+                  for cid, src, line, txt, score in rows)
+        if hit: hits += 1
+        details.append({'q': q, 'hit': hit, 'top': [r[1] for r in rows]})
+        print(('[HIT]  ' if hit else '[MISS] ') + q + ('' if hit else '  expect=' + '|'.join(exp)))
+    total = len(items); recall = hits / total if total else 0.0
+    print('Recall@%d = %d/%d = %.3f (threshold %.2f)' % (a.k, hits, total, recall, a.min))
+    if a.json:
+        open(a.json, 'w', encoding='utf-8').write(json.dumps(
+            {'k': a.k, 'total': total, 'hits': hits, 'recall': recall, 'items': details},
+            ensure_ascii=False, indent=2))
+    return 0 if (total and recall >= a.min) else 1
+
 def main():
     try: sys.stdout.reconfigure(encoding='utf-8', errors='replace')
     except Exception: pass
@@ -146,5 +174,10 @@ def main():
     p = sub.add_parser('prompt'); p.add_argument('--db', required=True); p.add_argument('--q', required=True)
     p.add_argument('--k', type=int, default=5); p.add_argument('--max-chars', type=int, default=2400)
     p.add_argument('--out'); p.set_defaults(func=cmd_prompt)
-    a = ap.parse_args(); a.func(a)
+    p = sub.add_parser('eval'); p.add_argument('--db', required=True); p.add_argument('--eval', required=True)
+    p.add_argument('--k', type=int, default=5); p.add_argument('--min', type=float, default=0.8); p.add_argument('--json')
+    p.set_defaults(func=cmd_eval)
+    a = ap.parse_args()
+    rc = a.func(a)
+    if isinstance(rc, int): sys.exit(rc)
 if __name__ == '__main__': main()

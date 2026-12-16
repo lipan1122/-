@@ -215,6 +215,7 @@ check("specialist roster", roster.length >= 25 && new Set(ids).size === ids.leng
 check("specialist prompts", roster.every((s) => s.id && s.name && typeof s.prompt === "string" && s.prompt.length > 20),
   "id/name/prompt");
 check("license-bypass asset", Boolean(index.topics && index.topics["license-bypass"]) && roster.some((s) => s.id === "license-bypass"), "topic + specialist");
+check("web-rag asset", Boolean(index.topics && index.topics["web-rag"] === "web-rag.md") && existsSync(join(ROOT, "tools", "web_rag.py")), "topic + tools/web_rag.py");
 check("apk-ipa-rag asset",
   Boolean(index.topics && index.topics["apk-ipa-rag"]) &&
   /apk-ipa-rag/.test(read("index.js")) &&

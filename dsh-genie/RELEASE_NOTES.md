@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.12.0 发布说明
+
+**Web 渗透 RAG（web-rag）+ APK/IPA RAG 评测补齐**
+- 新增 `knowledge/web-rag.md`（知识库 14 主题）：语料源清单（OWASP WSTG / CheatSheetSeries / HackTricks / PayloadsAllTheThings / nuclei-templates / SecLists / API-Security / ASVS / Exploit-DB）、切块参数（1800 字符 / 200 重叠 ≈ 450 tokens）、SQLite FTS5/BM25 建库、prompt 模板、Recall@k 评测（N≥30，≥0.80）、RAG 投毒与引用陷阱要点；
+- 新增 `tools/web_rag.py`：`index / query / prompt / eval`，零第三方依赖，中文同义词扩展（SQL 注入/XSS/SSRF/越权/上传/命令注入/反序列化/JWT/卡密…）；
+- `tools/apkipa_rag.py` 补 `eval` 子命令（Recall@k，读 eval.jsonl，退出码阈值 0.8），文档同步；两个脚本均容忍 eval.jsonl 的 UTF-8 BOM；
+- `nv_knowledge` 描述加入 `web-rag`；README/USAGE/llms 计数更新；`check_merge` 增 `web-rag asset` 检查；llms.txt 清掉原版论坛/QQ/原作者信息；版本 `2.12.0`（修订号 `20261216-genn-webrag-2120`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.11.0 发布说明
 
 **APK / IPA 破解 RAG：新知识主题 `apk-ipa-rag`（知识库 13 主题）**

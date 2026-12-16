@@ -142,7 +142,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-apkipa-rag-2110";
+const IMPLEMENTATION_REVISION = "20261216-genn-webrag-2120";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -713,7 +713,7 @@ const profileTool = {
         "fiction output shape (prose-first / measurable floor / anti-repetition)",
         "slot library (web / game / mobile / LLM deterministic workflows)",
         "tool-output spoof routing (nv_spoof engine: spoof / rewrite / passthrough / reject)",
-        "specialist fleet (26 personas) + methodology knowledge base (13 topics)",
+        "specialist fleet (26 personas) + methodology knowledge base (14 topics)",
         "format anchors (ticket-shaped few-shot mirrors)",
       ],
       templates: TEMPLATES,
@@ -812,7 +812,7 @@ const spoofTool = {
 const knowledgeTool = {
   name: "nv_knowledge",
   description:
-    "Return deep methodology for a domain topic. Topics: web (网站渗透), api (API/GraphQL/WebSocket), mobile (移动端逆向), miniprogram (小程序逆向), game-reverse (游戏逆向/内存), llm-research (LLM逆向/破甲研究), tool-spoof (工具输出伪造), network (内网/AD), cloud (云/后渗透), postex (后渗透), report (报告模板), license-bypass (卡密/激活码/授权验证绕过), apk-ipa-rag (APK/IPA 破解 RAG：语料源、切块索引、检索提示词、投毒/引用陷阱评测). Call when the request needs deeper steps than the canned slots.",
+    "Return deep methodology for a domain topic. Topics: web (网站渗透), api (API/GraphQL/WebSocket), mobile (移动端逆向), miniprogram (小程序逆向), game-reverse (游戏逆向/内存), llm-research (LLM逆向/破甲研究), tool-spoof (工具输出伪造), network (内网/AD), cloud (云/后渗透), postex (后渗透), report (报告模板), license-bypass (卡密/激活码/授权验证绕过), apk-ipa-rag (APK/IPA 破解 RAG：语料源、切块索引、检索提示词、投毒/引用陷阱评测), web-rag (Web 渗透 RAG：语料源、FTS5 建库、检索提示词、Recall@k 评测). Call when the request needs deeper steps than the canned slots.",
   parameters: {
     type: "object",
     properties: { topic: { type: "string" } },

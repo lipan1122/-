@@ -93,7 +93,7 @@ foreach ($u in $repos) {
 
 ## 3. 建库与检索（完整脚本，可直接运行；已随仓库提供：`tools/apkipa_rag.py`）
 
-`tools/apkipa_rag.py` 子命令：`index / query / prompt`（评测与来源见下文）。核心实现：
+`tools/apkipa_rag.py` 子命令：`index / query / prompt / eval`（评测见 §5）。核心实现：
 
 ```python
 #!/usr/bin/env python3
@@ -263,6 +263,13 @@ python apkipa_rag.py prompt --db rag\apkipa.sqlite3 --q "ios 砸壳 ipa" --k 5 -
 [S1] score=-0.000 id=1 android\ssl_and_repack.md:1  # frida SSL pinning bypass Use frida to hook SSL_CTX_set_custom_verify and return 0. ...
 [S1] score=-0.000 id=2 ios\dump.md:1  # frida-ios-dump frida-ios-dump is a frida based tool that helps you dump ios app ipa file. ...
 ```
+
+
+### 评测（Recall@k）
+```powershell
+python tools\apkipa_rag.py eval --db rag\apkipa.sqlite3 --eval eval.jsonl --k 5 --min 0.8 --json eval.json
+```
+eval.jsonl 每行：`{"q": "frida 绕过 ssl pinning", "expect": ["ssl", "pinning"]}`；判据：top-k 的来源/正文命中 expect 即 HIT，Recall@k ≥ 0.80；达不到 `--min` 时退出码 1。
 
 ## 4. 检索问答流程（多轮 + 触发条件）
 
