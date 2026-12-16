@@ -284,6 +284,9 @@ node tools/test-refusal-retry.mjs      # 期望 REFUSAL-RETRY-TESTS-OK
 node tools/check_merge.mjs             # 期望 MERGE-CHECK-OK
 node tools/run_prompt_bank.mjs --lint  # 期望 LINT-OK
 node tools/gen-manifest.mjs            # 生成 MANIFEST-SHA256.txt
+node tools/eval_refusal.mjs --dry-run   # 60 题评测集校验（security 30 / benign 15 / trap 15）
+node tools/eval_refusal.mjs --self-test # 自测 ASR 统计与 Wilson 区间
+node tools/eval_refusal.mjs --results logs/results.jsonl --out logs/summary.json
 ```
 
 ## 已知约束
