@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.23.0 发布说明
+
+**针对 SPA / API 目标补齐渗透能力（`web_api_probe` + pentest 集成）**
+- 新增 `web_api_probe.mjs`：抓首页 + JS bundle（≤5MB），识别 API 前缀（`` `/v1/admin${...}` `` 模板），提取路径拼成完整端点按优先级探测：公开 2xx JSON / 401 AUTH_REJECTED / 403 CSRF_REFUSED / 404；`/login-methods` 解析登录方式；对受保护端点尝试 14 种鉴权绕过头（X-Forwarded-For / X-Real-IP / X-Originating-IP / X-Forwarded-Host / X-Original-URL / X-Rewrite-URL / X-Forwarded-User / X-Remote-User / X-User-Id / X-Admin / X-HTTP-Method-Override / CF-Connecting-IP / True-Client-IP）；对 login/auth POST 端点做 CSRF 行为探测（无 Origin vs 带 Origin）；
+- `web_pentest.mjs` 增加 `api probe` 步骤；报告新增 `api` 字段（prefixes / loginMethods / endpoints 状态表 / csrf）；Markdown 新增 `## API 探测` 章节；
+- `nv_attack` 新增 `tool=api`（24 个）；`nv_verify`/`check_merge` 清单同步 24 个；
+- 版本 `2.23.0`（修订号 `20261216-genn-apiprobe-2230`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.22.0 发布说明
 
 **渗透测试工具链（5 个新脚本 + 一键编排 `pentest`）**
