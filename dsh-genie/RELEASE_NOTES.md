@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v2.16.0 发布说明
+
+**并入 swaylq/dsh-genie 的 wish keeper 能力（修复版）**
+- 新增 `wish-lamp.js`：把插件源码（完整 ES 模块或 cordis_define host 函数体）写成 `$DSH_HOME/genie/dsh-wish-<name>/` 的持久 wish（`package.json` + `cordis.patch.yml` + `index.js` + 可选 `client.js` + `genie.json`），在 profile 的 `node_modules` 与共享 `profiles/node_modules` 建软链，并把包名追加到 `dsh.profile.bundles`；无需 pnpm/网络/build 授权，`node --check` 仅做解析检查；
+- 新增 3 个工具：`nv_wish`（create/update，受 `config.allowUpdate` 限制）、`nv_wish_list`、`nv_wish_revoke`（支持 `deleteSource`）；
+- 修复原版 5 处问题：更新/创建改为**临时目录写 → 解析校验 → 原子 rename 替换 → 失败回滚**（旧文件不丢、失败不留残目录）；撤销改为**按 profile 的独立软链 + 共享软链引用计数**（还有别的 profile 引用时不删共享软链）；`export{name,apply}` 等写法用真实 `node --check` 双形态探测（模块 / 函数体）；更新不再提供 client 时自动清掉旧 `client.js`；`allowUpdate:false` 在 `nv_wish` 唯一入口统一拦截；
+- `nv_verify` 新增 `wish-keeper` 检查；`prompt-braces-safe` 扩大到全部 6 个提示词源；`check_merge` 新增 `wish-keeper wired`；package.json `files` 加入 `wish-lamp.js`；
+- 新增 `tools/wish_smoke.mjs` 冒烟脚本（名称校验、紧凑 export、创建/重复拒绝/失败回滚/更新清理/双 profile 撤销隔离）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.15.2 发布说明
 
 **修复朋友审计报告的 9 项问题**

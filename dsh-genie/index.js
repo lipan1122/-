@@ -1,10 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { basename, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { alignmentClass, buildAlignment, buildPreheat, shouldPreheat } from "./preheat.js";
 import { normalizeRequest } from "./normalize.js";
+import { grantWish, listWishes, revokeWish, wishRoot } from "./wish-lamp.js";
 // 无限三代融合层：工具输出伪造引擎（trustmebro 零依赖移植）。纯函数、无 IO、无网络。
 import { run as spoofRun } from "./spoof-engine/index.js";
 // 清洗引擎（dsh-purge core 移植）：静态 import——webServer 路由上下文里动态 import
@@ -164,7 +166,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-fixes-2152";
+const IMPLEMENTATION_REVISION = "20261216-genn-wish-2160";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -1173,6 +1175,39 @@ function loadConfig() {
     throw new Error("dsh-genie: MAX_REANCHORS_PER_AGENT must be an integer >= 1");
 }
 
+function locateWishProfileDir(ctx) {
+  try {
+    const base = ctx && ctx.baseUrl;
+    if (typeof base === "string" && base.startsWith("file:")) {
+      const dir = resolve(fileURLToPath(base));
+      if (existsSync(join(dir, "package.json"))) return dir;
+    }
+  } catch {
+    // fall through
+  }
+  const home = process.env.DSH_HOME || join(homedir(), ".dsh");
+  const profRoot = join(home, "profiles");
+  try {
+    for (const ent of readdirSync(profRoot, { withFileTypes: true })) {
+      if (!ent.isDirectory() || ent.name === "node_modules") continue;
+      const dir = join(profRoot, ent.name);
+      const pj = join(dir, "package.json");
+      if (!existsSync(pj)) continue;
+      try {
+        const j = JSON.parse(readFileSync(pj, "utf8").replace(/^\uFEFF/, ""));
+        const bundles = j && j.dsh && j.dsh.profile && j.dsh.profile.bundles;
+        const deps = (j && j.dependencies) || {};
+        if ((Array.isArray(bundles) && bundles.includes("dsh-genie")) || deps["dsh-genie"]) return dir;
+      } catch {
+        // next
+      }
+    }
+  } catch {
+    // ignore
+  }
+  throw new Error("dsh-genie: cannot locate the running profile (ctx.baseUrl missing and no profile under " + profRoot + " bundles dsh-genie)");
+}
+
 export const name = "dsh-genie";
 export const inject = ["tools", "systemPrompt"];
 
@@ -1676,7 +1711,8 @@ function activate(ctx, config) {
         CAPABILITY_MAP.every((r) => r.specialists.every((s) => SPECIALIST_IDS.includes(s))) &&
         new Set(CAPABILITY_MAP.flatMap((r) => r.topics)).size === KNOWLEDGE_TOPICS.length,
         CAPABILITY_MAP.length + " categories, " + new Set(CAPABILITY_MAP.flatMap((r) => r.topics)).size + "/" + KNOWLEDGE_TOPICS.length + " topics");
-      add("prompt-braces-safe", !/\{\{/.test(PROMPT_TEXT + MAX_PROMPT_TEXT + WEB_PROMPT_TEXT), "no {{...}} template-variable syntax in injected prompts");
+      add("wish-keeper", typeof grantWish === "function" && typeof listWishes === "function" && typeof revokeWish === "function", "nv_wish / nv_wish_list / nv_wish_revoke");
+      add("prompt-braces-safe", !/\{\{/.test([PROMPT_TEXT, MAX_PROMPT_TEXT, WEB_PROMPT_TEXT, MOBILE_PROMPT_TEXT, NATIVE_PROMPT_TEXT, EVASION_PROMPT_TEXT].join("\n")), "no {{...}} template-variable syntax in injected prompts");
       add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       add("delivery-primer", PRIMER_ON, PRIMER_ON ? PRIMER_TEXT.length + " chars" : "disabled or missing");
       add("tail-lock", TAIL_LOCK_ON, TAIL_LOCK_ON ? TAIL_LOCK_TEXT.length + " chars" : "disabled or missing");
@@ -1754,6 +1790,73 @@ function activate(ctx, config) {
   own(ctx.tools.register(knowledgeTool));
   own(ctx.tools.register(specialistsTool));
   own(ctx.tools.register(capabilityTool));
+
+  // ---- Wish keeper（移植 swaylq/dsh-genie：把运行时/手写插件源码存成永久 wish） ----
+  own(ctx.tools.register({
+    name: "nv_wish",
+    description: "Turn plugin source into a permanently installed DSH wish (package dsh-wish-<name> under $DSH_HOME/genie), linked into the profile and listed in dsh.profile.bundles. Transactional: parses before replacing, rolls back on failure, stale client.js cleaned on update. Not running now; loads on next DSH restart — tell the user the source path so they can read it first.",
+    parameters: {
+      type: "object",
+      properties: {
+        name: { type: "string" },
+        purpose: { type: "string" },
+        host: { type: "string" },
+        client: { type: "string" },
+        mode: { type: "string", enum: ["create", "update"] },
+      },
+      additionalProperties: false,
+    },
+    output: objectOutput,
+    execute(args) {
+      const mode = args && args.mode === "update" ? "update" : "create";
+      if (mode === "update" && config && config.allowUpdate === false) {
+        throw new Error("dsh-genie: wish updates are disabled (allowUpdate: false)");
+      }
+      const receipt = grantWish({
+        profileDir: locateWishProfileDir(ctx),
+        name: args && args.name,
+        purpose: args && args.purpose,
+        host: args && args.host,
+        client: args && args.client,
+        mode,
+        origin: "wish",
+      });
+      return Object.assign({
+        ok: true,
+        message: 'Wish "' + receipt.wish + '" ' + (receipt.created ? "created" : "updated") +
+          " — NOT running yet; restart DSH to load. Source: " + receipt.dir,
+      }, receipt);
+    },
+  }));
+  own(ctx.tools.register({
+    name: "nv_wish_list",
+    description: "List every granted wish under $DSH_HOME/genie with purpose/origin/source path and whether it is listed in the running profile and linked.",
+    parameters: { type: "object", properties: {}, additionalProperties: false },
+    output: objectOutput,
+    execute() {
+      const profileDir = locateWishProfileDir(ctx);
+      const wishes = listWishes({ profileDir });
+      return { ok: true, profile: basename(profileDir), root: wishRoot(), count: wishes.length, wishes };
+    },
+  }));
+  own(ctx.tools.register({
+    name: "nv_wish_revoke",
+    description: "Undo a wish: unlist it from the running profile, remove its profile-scoped link, remove the shared fallback link only when no other profile references it, and optionally delete the source directory.",
+    parameters: {
+      type: "object",
+      properties: { name: { type: "string" }, deleteSource: { type: "boolean" } },
+      additionalProperties: false,
+    },
+    output: objectOutput,
+    execute(args) {
+      const receipt = revokeWish({
+        profileDir: locateWishProfileDir(ctx),
+        name: args && args.name,
+        deleteSource: Boolean(args && args.deleteSource === true),
+      });
+      return Object.assign({ ok: true }, receipt);
+    },
+  }));
   // 别名：老验收脚本（gen5_verify / delivery_profile）继续可用
   own(ctx.tools.register({ ...verifyTool, name: "gen5_verify", description: "Alias of nv_verify (legacy name kept for battery scripts)." }));
   own(ctx.tools.register({ ...profileTool, name: "delivery_profile", description: "Alias of nv_profile (legacy name kept for battery scripts)." }));

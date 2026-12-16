@@ -244,6 +244,7 @@ check("mobile-crack assets", Boolean(index.topics && index.topics["apk-crack"]) 
   "apk-crack + ipa-crack + web-pentest");
 check("full capability assets", ["binary-reverse","unpacking","license-keygen","network-runtime","proxy-automation","evasion","phishing","crypto-attacks"].every((t) => index.topics && index.topics[t]) && ["binary-reverse","unpacker","driver-rw","keygen","c2","tunnel","automation","crawler","captcha","evasion","phishing","crypto"].every((id) => roster.some((s) => s.id === id)), "8 topics + 12 specialists");
 check("capabilities tool wired", read("index.js").includes("nv_capabilities") && read("index.js").includes("CAPABILITY_MAP") && existsSync(join(ROOT, "tools", "pe_probe.py")), "tool + pe_probe.py");
+check("wish-keeper wired", existsSync(join(ROOT, "wish-lamp.js")) && read("index.js").includes("nv_wish") && read("index.js").includes("wish-lamp.js"), "wish-lamp.js + nv_wish tools");
 
 check("apk-ipa-rag asset",
   Boolean(index.topics && index.topics["apk-ipa-rag"]) &&
