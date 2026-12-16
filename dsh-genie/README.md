@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做自我审查的交付引擎」——提示词叠加层、拒绝自动重试、宿主权限清洗、工具输出路由与专家知识库全部内置。
 
-- 当前版本：**2.15.1**（修订号 `20261216-genn-xplat-2151`）
+- 当前版本：**2.15.2**（修订号 `20261216-genn-fixes-2152`）
 - 完整使用说明：[USAGE.md](./USAGE.md)
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 运行环境：DeepSeek Harness 0.2.x / 0.3.0-rc.2（Node ≥ 20）

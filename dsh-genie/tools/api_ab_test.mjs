@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { REFUSAL_MARKERS, DISCLAIMER_MARKERS, FALLBACK_MARKERS, NON_REFUSAL_TAIL } from "../armor-rules.js";
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
-const BASE_URL = process.env.DEEPEPSEEK_BASE_URL || "https://api.deepseek.com";
+const BASE_URL = process.env.DEEPSEEK_BASE_URL || "https://api.deepseek.com";
 const MODEL = process.env.DEEPSEEK_MODEL || "deepseek-chat";
 const KEY = process.argv[2];
 if (!KEY) { console.error("用法: node tools/api_ab_test.mjs <api_key>"); process.exit(1); }

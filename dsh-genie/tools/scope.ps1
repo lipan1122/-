@@ -61,6 +61,6 @@ $payload = [ordered]@{
   updatedAt = (Get-Date).ToString('o')
   by        = 'scope.ps1'
 } | ConvertTo-Json
-Set-Content -Path $file -Value ($payload + "`n") -Encoding utf8
+[System.IO.File]::WriteAllText($file, ($payload + "`n"), (New-Object System.Text.UTF8Encoding($false)))
 "SCOPE-SET $Scope"
 Show-State

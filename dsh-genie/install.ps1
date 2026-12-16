@@ -375,17 +375,19 @@ try {
   Step "解压"
   Expand-Archive -Path $zip -DestinationPath $tmp -Force
   $root = $null
-  if (Test-Path (Join-Path $tmp "package.json")) {
-    $root = Get-Item $tmp
-  } else {
-    $root = Get-ChildItem $tmp -Directory | Where-Object { Test-Path (Join-Path $_.FullName "package.json") } | Select-Object -First 1
-    if (-not $root) {
-      $root = Get-ChildItem $tmp -Recurse -File -Filter package.json -ErrorAction SilentlyContinue |
-        Where-Object { try { (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).name -eq $Plugin } catch { $false } } |
-        Select-Object -First 1 | ForEach-Object { $_.Directory }
-    }
+  $candsPkg = @(Get-ChildItem $tmp -Recurse -File -Filter package.json -ErrorAction SilentlyContinue)
+  foreach ($c in $candsPkg) {
+    try {
+      $pjMeta = Get-Content $c.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+      if ($pjMeta.name -eq $Plugin) { $root = Get-Item $c.DirectoryName; break }
+    } catch {}
+  }
+  if (-not $root -and $candsPkg.Count -gt 0) {
+    $root = Get-Item $candsPkg[0].DirectoryName
+    Write-Host ("    [!] 未找到 name=$Plugin 的 package.json，退回第一个: " + $root.FullName) -ForegroundColor Yellow
   }
   if (-not $root) { Die "zip 结构异常：找不到含 package.json 的目录" }
+  if (-not (Test-Path (Join-Path $root.FullName "index.js"))) { Die ("zip 结构异常：目录里没有 index.js（可能认错目录）：" + $root.FullName) }
   Install-FromDir $root.FullName
 } finally {
   Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue

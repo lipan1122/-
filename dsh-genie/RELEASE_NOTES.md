@@ -1,3 +1,18 @@
+# 破晓引擎（dsh-genie）v2.15.2 发布说明
+
+**修复朋友审计报告的 9 项问题**
+- `install.ps1` zip 根目录识别：优先选 `package.json.name == "dsh-genie"` 的目录（不再被仓库里别的 package.json 误导），并对结果校验 `index.js`；
+- `nv_capabilities`：修正 `CAPABILITY_MAP` 里错写的主题名 `mobile-reverse` → `mobile`，补上遗漏的 `llm-research`；`nv_verify` 的 `capabilities` 检查升级为校验“每个 topic/specialist 都存在且 24 个主题全覆盖”；
+- `nv_capabilities` 的 `checkTools` 参数现在生效：传 `false` 时跳过 PATH 探测（`installed: null`）；
+- `package.json`：description 更新为 41 专家 / 24 主题 / 默认全局注入；`files` 增补 `restart-dsh.ps1`、`restart-dsh.sh`、`README.md`、`USAGE.md`、`DISCLAIMER.md`；
+- `tools/scope.ps1`：写设置文件改用 `UTF8Encoding($false)`（无 BOM）；`index.js` 的 `readScopeFile` 同时剥离 BOM，修复 PowerShell 5.1 写出的 BOM JSON 解析失败；
+- `/genn/armor`：POST 请求体缺失或 action 非法时返回 `400 {"ok":false,"error":"bad-action"}`，不再默认执行 apply；
+- `tools/api_ab_test.mjs`：环境变量拼写 `DEEPEPSEEK_BASE_URL` → `DEEPSEEK_BASE_URL`；
+- `tools/dump_smoke.js`：去掉对不存在的 `po-gen/` 的引用，改为本地 `../dump.js` 与 `../prompts/N2.md`；
+- `.sh` 脚本（install/uninstall/restart-dsh/scope）在 git 中设为可执行；版本 `2.15.2`（修订号 `20261216-genn-fixes-2152`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.15.1 发布说明
 
 **Windows / macOS 跨平台修复与一致性**

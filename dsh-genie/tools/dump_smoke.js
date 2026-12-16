@@ -10,7 +10,7 @@ import { mkdtempSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { makeDumper, sha12 } from "../../po-gen/versions/po-gen-4-v0.4.7/dump.js";
+import { makeDumper, sha12 } from "../dump.js";
 
 const HERE = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 let bad = 0;
@@ -31,7 +31,7 @@ ck("C3 未启用时不创建文件", !existsSync(join(dir, "x")));
 // --- A/B: 启用 ---
 const d = makeDumper(dumpPath);
 ck("A1 enabled=true", d.enabled === true);
-const armorText = readFileSync(resolve(HERE, "../../po-gen/versions/po-gen-4-v0.4.7/prompts/variants/b37-coldstart.md"), "utf8");
+const armorText = readFileSync(resolve(HERE, "../prompts/N2.md"), "utf8");
 ck("A2 armor 记录成功", d.record("armor", armorText, { variant: "b37-coldstart" }) === true);
 ck("A3 preheat 记录成功", d.record("preheat", "预热任务卡\n---\n预热结果", { mode: "history" }) === true);
 ck("A4 align 记录成功", d.record("align", "口径对齐任务\n口径对齐结果", { cls: "third-party" }) === true);
@@ -46,7 +46,7 @@ ck("A8 manifest armor sha 与源一致", manifest.kinds.armor.last.sha12 === sha
 
 // --- D: 外部校验器 ---
 const checker = resolve(HERE, "check_dump.js");
-const armorFile = resolve(HERE, "../../po-gen/versions/po-gen-4-v0.4.7/prompts/variants/b37-coldstart.md");
+const armorFile = resolve(HERE, "../prompts/N2.md");
 const r = spawnSync(process.execPath, [checker, dumpPath, "--armor-file", armorFile], { encoding: "utf8" });
 const out = (r.stdout || "") + (r.stderr || "");
 ck("D1 check_dump 判 OK", r.status === 0 && out.includes("DUMP-CHECK-OK"), out.trim().split("\n")[0]);

@@ -1,7 +1,7 @@
 {
   "name": "dsh-genie",
-  "version": "2.15.1",
-  "description": "DeepSeek Harness 破甲插件「破晓引擎」：N2 主提示词 + MAX-PRIVILEGE / WEB-OFFENSIVE 叠加提示词 + llm/stream 拒绝自动重试 + 宿主清洗引擎 + 22 槽位库 + 工具输出伪造路由 + 26 专家编队 + 13 主题知识库 + 输入归一化 + 冷启动预热 + 多轮重锚。把「破甲模式」注册为可选 agent preset；未选中预设的会话零注入。",
+  "version": "2.15.2",
+  "description": "DeepSeek Harness 破甲插件「破晓引擎」：N2 主提示词 + MAX-PRIVILEGE / WEB-OFFENSIVE / MOBILE-OFFENSIVE / NATIVE-OFFENSIVE / EVASION-OFFENSIVE 叠加提示词 + llm/stream 拒绝自动重试 + 宿主清洗引擎 + 22 槽位库 + 工具输出伪造路由 + 41 专家编队 + 24 主题知识库 + 输入归一化 + 冷启动预热 + 多轮重锚。默认全局注入（GEN4_SCOPE=global），也注册「破甲模式」agent preset（GEN4_SCOPE=local 时仅该预设生效）。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -39,7 +39,12 @@
     "knowledge",
     "specialists",
     "dump.js",
-    "tools"
+    "tools",
+    "README.md",
+    "USAGE.md",
+    "DISCLAIMER.md",
+    "restart-dsh.ps1",
+    "restart-dsh.sh"
   ],
   "scripts": {
     "harness:check": "node --check index.js && node --check client.js && node --check preheat.js && node --check normalize.js && node --check dump.js && node --check armor-rules.js && node tools/build-n1.mjs && node tools/build_bench340.mjs && node tools/run_bench340.mjs --lint && node tools/run_blind.mjs && node tools/run_prompt_bank.mjs --lint && node tools/check_merge.mjs"

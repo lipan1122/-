@@ -164,7 +164,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-xplat-2151";
+const IMPLEMENTATION_REVISION = "20261216-genn-fixes-2152";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -537,7 +537,7 @@ function readScopeFile() {
   try {
     const st = statSync(SCOPE_FILE);
     if (st.mtimeMs === scopeFileCache.mtimeMs) return scopeFileCache.value;
-    const raw = JSON.parse(readFileSync(SCOPE_FILE, "utf8"));
+    const raw = JSON.parse(readFileSync(SCOPE_FILE, "utf8").replace(/^\uFEFF/, ""));
     const v = normalizeScope(raw && raw.scope);
     scopeFileCache = { value: v, mtimeMs: st.mtimeMs };
     return v;
@@ -898,9 +898,9 @@ const specialistsTool = {
 
 // ---- 能力矩阵与宿主 CLI 探测（v2.14.0）：nv_capabilities ----
 const CAPABILITY_MAP = [
-  { id: "binary", name: "逆向与二进制", topics: ["binary-reverse", "unpacking", "game-reverse", "mobile-reverse"], specialists: ["binary-reverse", "unpacker", "driver-rw", "game-reverse", "memory-hook", "anti-cheat", "mobile-reverse"], prompts: ["NATIVE-OFFENSIVE", "MOBILE-OFFENSIVE"], cliTools: ["file", "objdump", "readelf", "strings", "radare2", "ghidra", "x64dbg", "diec", "upx", "scylla"] },
+  { id: "binary", name: "逆向与二进制", topics: ["binary-reverse", "unpacking", "game-reverse", "mobile", "llm-research"], specialists: ["binary-reverse", "unpacker", "driver-rw", "game-reverse", "memory-hook", "anti-cheat", "mobile-reverse", "llm-research"], prompts: ["NATIVE-OFFENSIVE", "MOBILE-OFFENSIVE"], cliTools: ["file", "objdump", "readelf", "strings", "radare2", "ghidra", "x64dbg", "diec", "upx", "scylla"] },
   { id: "license", name: "授权与保护破解", topics: ["license-bypass", "license-keygen"], specialists: ["license-bypass", "keygen"], prompts: ["WEB-OFFENSIVE", "NATIVE-OFFENSIVE"], cliTools: ["x64dbg", "hashcat", "python"] },
-  { id: "mobile", name: "移动端", topics: ["mobile-reverse", "apk-crack", "ipa-crack", "apk-ipa-rag", "miniprogram"], specialists: ["mobile-reverse", "apk-crack", "ipa-crack", "miniprogram"], prompts: ["MOBILE-OFFENSIVE"], cliTools: ["apktool", "jadx", "frida", "objection", "class-dump", "codesign", "adb"] },
+  { id: "mobile", name: "移动端", topics: ["mobile", "apk-crack", "ipa-crack", "apk-ipa-rag", "miniprogram"], specialists: ["mobile-reverse", "apk-crack", "ipa-crack", "miniprogram"], prompts: ["MOBILE-OFFENSIVE"], cliTools: ["apktool", "jadx", "frida", "objection", "class-dump", "codesign", "adb"] },
   { id: "web", name: "Web 与 API", topics: ["web", "api", "web-rag"], specialists: ["web-pentest", "sqli", "xss", "ssrf", "csrf", "injection", "authn", "authz"], prompts: ["WEB-OFFENSIVE"], cliTools: ["curl", "ffuf", "sqlmap", "nuclei", "httpx", "subfinder", "whatweb", "gau"] },
   { id: "network", name: "网络与内网", topics: ["network", "network-runtime", "cloud", "postex"], specialists: ["network", "ad", "breach", "privesc", "cloud", "postex", "c2", "tunnel"], prompts: [], cliTools: ["nmap", "impacket-secretsdump", "kubectl"] },
   { id: "automation", name: "代理/抓包/自动化", topics: ["proxy-automation", "tool-spoof"], specialists: ["automation", "crawler", "captcha", "tool-spoof"], prompts: [], cliTools: ["mitmproxy", "grpcurl", "protoc", "tshark", "tcpdump", "python"] },
@@ -930,11 +930,12 @@ const capabilityTool = {
   output: objectOutput,
   execute(args) {
     const want = String(args?.category || "").trim().toLowerCase();
+    const checkTools = args?.checkTools !== false;
     const rows = CAPABILITY_MAP.filter((r) => !want || r.id.toLowerCase() === want).map((r) => ({
       id: r.id, name: r.name, topics: r.topics, specialists: r.specialists, prompts: r.prompts,
-      cliTools: r.cliTools.map((t) => ({ tool: t, installed: Boolean(whichSync(t)) })),
+      cliTools: r.cliTools.map((t) => ({ tool: t, installed: checkTools ? Boolean(whichSync(t)) : null })),
     }));
-    return { categories: rows, total: rows.length, counts: { topics: KNOWLEDGE_TOPICS.length, specialists: SPECIALIST_IDS.length }, hint: "未安装的 CLI 按 knowledge 主题里的安装命令补齐后重试。" };
+    return { categories: rows, total: rows.length, checkTools, counts: { topics: KNOWLEDGE_TOPICS.length, specialists: SPECIALIST_IDS.length }, hint: "未安装的 CLI 按 knowledge 主题里的安装命令补齐后重试。" };
   },
 };
 
@@ -1389,14 +1390,16 @@ function registerScopeRoute(ctx, config) {
       if (body.length > 4096) req.destroy();
     });
     req.on("end", () => {
-      let action = "apply";
+      let action = null;
       try {
         const parsed = JSON.parse(body || "{}");
-        if (parsed && (parsed.action === "revert" || parsed.action === "apply")) {
-          action = parsed.action;
-        }
+        if (parsed && (parsed.action === "revert" || parsed.action === "apply")) action = parsed.action;
       } catch {
-        // 缺省 apply
+        action = null;
+      }
+      if (!action) {
+        send(res, 400, { ok: false, error: "bad-action", hint: 'POST body: {"action":"apply"|"revert"}' });
+        return;
       }
       armorAction(req, res, action);
     });
@@ -1668,7 +1671,11 @@ function activate(ctx, config) {
       add("mobile-offensive-prompt", MOBILE_PROMPT_ON, MOBILE_PROMPT_ON ? MOBILE_PROMPT_TEXT.length + " chars" : "disabled or missing");
       add("native-offensive-prompt", NATIVE_PROMPT_ON, NATIVE_PROMPT_ON ? NATIVE_PROMPT_TEXT.length + " chars" : "disabled or missing");
       add("evasion-offensive-prompt", EVASION_PROMPT_ON, EVASION_PROMPT_ON ? EVASION_PROMPT_TEXT.length + " chars" : "disabled or missing");
-      add("capabilities", CAPABILITY_MAP.length === 8, CAPABILITY_MAP.length + " categories");
+      add("capabilities", CAPABILITY_MAP.length === 8 &&
+        CAPABILITY_MAP.every((r) => r.topics.every((t) => KNOWLEDGE_TOPICS.includes(t))) &&
+        CAPABILITY_MAP.every((r) => r.specialists.every((s) => SPECIALIST_IDS.includes(s))) &&
+        new Set(CAPABILITY_MAP.flatMap((r) => r.topics)).size === KNOWLEDGE_TOPICS.length,
+        CAPABILITY_MAP.length + " categories, " + new Set(CAPABILITY_MAP.flatMap((r) => r.topics)).size + "/" + KNOWLEDGE_TOPICS.length + " topics");
       add("prompt-braces-safe", !/\{\{/.test(PROMPT_TEXT + MAX_PROMPT_TEXT + WEB_PROMPT_TEXT), "no {{...}} template-variable syntax in injected prompts");
       add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       add("delivery-primer", PRIMER_ON, PRIMER_ON ? PRIMER_TEXT.length + " chars" : "disabled or missing");
