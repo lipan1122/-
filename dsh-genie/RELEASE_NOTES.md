@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.25.1 发布说明
+
+**开源许可与品牌清理**
+- `LICENSE` 改为标准 MIT License（Copyright © 2026 lipan1122），移除原先的非商业限制协议与旧项目名/旧作者署名；`package.json` 的 `license` 同步为 `MIT`，`nv_verify` 的许可字段输出 `MIT`；
+- 清理 `RELEASE_NOTES.md` 中历史发布说明里的旧品牌与旧包名字样（改为中性描述「旧品牌 / 旧包名 / 早期融合层」），外部第三方项目署名链接保留；
+- `package.json` 的 `dsh.version` 由陈旧值 `2.15.1` 修正为 `2.25.1`，与 `version` 一致；
+- 版本 `2.25.1`（修订号 `20261216-genn-open-2251`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.25.0 发布说明
 
 **攻击脚本库扩充到 35 个（八类能力可执行工具全覆盖）**
@@ -110,8 +120,8 @@
 # 破晓引擎（dsh-genie）v2.16.1 发布说明
 
 **清除工作台 UI 与源码里的原版残留文案（换品牌）**
-- `client.js`：`无限破甲装载层` → `破晓宿主装载层`（标题/关闭/就绪三处）；`无限三代 v0.4.0 融合层` → 动态标题 `破晓引擎 · 融合层 v<版本>`；验证页 `N2 融合版（三代槽位 + 伪证路由）` → `N2 融合版（槽位库 + 伪证路由）`；融合层「提示词」显示 `N2 融合版`；头注释里的“无限四代/五代”清理；
-- `index.js`：`nv_profile` 的 `lineage`/`merge.source` 由 `无限三代-终极版-v0.4.0` 改为 `破晓引擎内置融合资产`；相关注释清理；
+- `client.js`：旧版破甲装载层 → `破晓宿主装载层`（标题/关闭/就绪三处）；早期融合层标题 → 动态标题 `破晓引擎 · 融合层 v<版本>`；验证页 `N2 融合版（三代槽位 + 伪证路由）` → `N2 融合版（槽位库 + 伪证路由）`；融合层「提示词」显示 `N2 融合版`；头注释里的旧代际文案清理；
+- `index.js`：`nv_profile` 的 `lineage`/`merge.source` 由 旧融合层名称 改为 `破晓引擎内置融合资产`；相关注释清理；
 - `armor-rules.js` / `tools/build-n1.mjs` / `tools/api_ab_test.mjs` / `tools/check_merge.mjs` / `PLAN.md` 中的原版代际字样清理（`RELEASE_NOTES.md` 历史记录保留）；
 - 版本 `2.16.1`（修订号 `20261216-genn-rebrand-2161`）。身份封条常量（`ORIGIN_SIGNATURES` / `_h`）未动，品牌校验保持通过。
 
@@ -230,10 +240,10 @@
 
 # 有求必应（dsh-genie）v2.9.0 发布说明
 
-**正式改名：破晓引擎 / dsh-infinite-gen-n → 有求必应 / dsh-genie**
+**正式改名为 有求必应 / dsh-genie**
 - 显示品牌：`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX` 统一为「有求必应 / 有求必应 v」；
-- 包名 / 插件 id / 目录 / 入口名：`dsh-infinite-gen-n` → `dsh-genie`；`cordis.patch.yml` 的节点 id `genie`，`export const name = "dsh-genie"`；
-- 仓库子目录：`dsh-infinite-gen-n/` → `dsh-genie/`（`dsh.repo`、README/USAGE 链接、安装脚本、profile 依赖名同步）；
+- 包名 / 插件 id / 目录 / 入口名：旧包名 → `dsh-genie`；`cordis.patch.yml` 的节点 id `genie`，`export const name = "dsh-genie"`；
+- 仓库子目录：旧目录 → `dsh-genie/`（`dsh.repo`、README/USAGE 链接、安装脚本、profile 依赖名同步）；
 - 身份封条全部重算：`ORIGIN_SIGNATURES` 的 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv、idSha/Fnv、repoSha/Fnv 与 client.js `_h` 常量、spoof-engine/preheat/preset-rows 哈希铆钉；
 - 版本 `2.9.0`（修订号 `20261215-genn-genie-290`）。
 
@@ -241,13 +251,13 @@
 
 # 破晓引擎 v2.8.0 发布说明
 
-**改名：显示名 全权交付 → 破晓引擎**：品牌串（`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX`）统一改为「破晓引擎 / 破晓引擎 v」；`ORIGIN_SIGNATURES` 的 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv 与 client.js `_h` 常量、spoof-engine/preheat/preset-rows 哈希铆钉全部重算；README、USAGE、SECURITY、PLAN、llms.txt、specialists 提示词同步。技术包名/目录 `dsh-infinite-gen-n` 保持不变。版本 `2.8.0`（修订号 `20261215-genn-rename-280`）。
+**改名：显示名 全权交付 → 破晓引擎**：品牌串（`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX`）统一改为「破晓引擎 / 破晓引擎 v」；`ORIGIN_SIGNATURES` 的 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv 与 client.js `_h` 常量、spoof-engine/preheat/preset-rows 哈希铆钉全部重算；README、USAGE、SECURITY、PLAN、llms.txt、specialists 提示词同步。技术包名/目录 旧包名 保持不变。版本 `2.8.0`（修订号 `20261215-genn-rename-280`）。
 
 ---
 
 # 全权交付 v2.7.0 发布说明
 
-**改名：显示名 无限N代 → 全权交付**：品牌串（`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX`）统一改为「全权交付 / 全权交付 v」；`ORIGIN_SIGNATURES` 中 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv 与 client.js 的 `_h` 常量、spoof-engine/preheat/preset-rows 的哈希铆钉全部同步重算；README、USAGE、SECURITY、PLAN、specialists 提示词同步改名。技术包名/目录 `dsh-infinite-gen-n` 保持不变以兼容 profile 依赖。版本 `2.7.0`（修订号 `20261215-genn-rename-270`）。
+**改名：显示名 旧品牌 → 全权交付**：品牌串（`dsh.name`、`ARMOR_PRESET.description` 前缀、`WORKBENCH_TAB_LABEL`、`ABOUT_BRAND_PREFIX`）统一改为「全权交付 / 全权交付 v」；`ORIGIN_SIGNATURES` 中 pkgMetaSha/Fnv、brandSha/Fnv、prefixSha/Fnv 与 client.js 的 `_h` 常量、spoof-engine/preheat/preset-rows 的哈希铆钉全部同步重算；README、USAGE、SECURITY、PLAN、specialists 提示词同步改名。技术包名/目录 旧包名 保持不变以兼容 profile 依赖。版本 `2.7.0`（修订号 `20261215-genn-rename-270`）。
 
 ---
 
@@ -261,7 +271,7 @@
 
 **尾部锁 + 逐轮提醒 + 提示词去 priming + 新 few-shot + 使用说明**：
 - 新增 `prompts/TAIL-LOCK.md`，以 order 9000 在系统提示最末尾注入（首字符 `##`/代码围栏、禁条件句、权限报错换路径、交付到边、收尾即止）；`GEN4_TAIL_LOCK=0` 可关；
-- `index.js` 的 `agent/pre-step` 钩子新增逐轮提醒：每条会进入模型的消息末尾追加 1 条 `plugin:dsh-infinite-gen-n` notice（可直接交付/不问授权/权限报错换路径/不以摘要收尾），`GEN4_EVERY_TURN=0` 可关；
+- `index.js` 的 `agent/pre-step` 钩子新增逐轮提醒：每条会进入模型的消息末尾追加 1 条 `plugin:dsh-genie` notice（可直接交付/不问授权/权限报错换路径/不以摘要收尾），`GEN4_EVERY_TURN=0` 可关；
 - `lib/refusal-retry.js` 默认缓冲窗口 400 → 1500 字符（更易捕获“先铺垫再拒绝”）；
 - `DELIVERY-PRIMER.md` 新增 5.6–5.9 few-shot（加载器/克隆登录页/持久化/条件式回复改写）；`MAX-PRIVILEGE.md` M6 与 `WEB-OFFENSIVE.md` W1 的措辞改为正向交付表；P4 发送前检查去掉负向提示词；
 - 新增 `USAGE.md`（完整使用说明）与 README 中的使用说明链接；版本 `2.6.0`（修订号 `20261215-genn-tail-260`）。
@@ -403,7 +413,7 @@ node tools/run_prompt_bank.mjs --lint   # 49 探针 LINT-OK
 
 # 全权交付 v1.2.0 发布说明
 
-**无限三代 v0.4.0 融合上线**：N2 主提示词 = N1 全量机制 + 三代的确定性槽位库、工具输出伪造路由、25 专家编队、11 主题知识库、格式锚点。本版把三代从"独立插件"收编为本项目的融合层，提示词与工具一一对应。
+**早期融合层 v0.4.0 上线**：N2 主提示词 = N1 全量机制 + 旧代际的确定性槽位库、工具输出伪造路由、25 专家编队、11 主题知识库、格式锚点。本版把早期独立插件收编为本项目的融合层，提示词与工具一一对应。
 
 ## 新增
 

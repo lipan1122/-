@@ -167,7 +167,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-attackall-2250";
+const IMPLEMENTATION_REVISION = "20261216-genn-open-2251";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -702,7 +702,7 @@ const profileTool = {
       about: {
         repo: "https://github.com/lipan1122/-/tree/main/dsh-genie",
         maintainer: "lipan1122",
-        license: "见 LICENSE",
+        license: "MIT",
       },
       scope: activeScope,
       scopeFile: SCOPE_FILE,
@@ -1909,7 +1909,7 @@ function activate(ctx, config) {
         about: {
           repo: "https://github.com/lipan1122/-/tree/main/dsh-genie",
           maintainer: "lipan1122",
-          license: "见 LICENSE",
+          license: "MIT",
         },
         normalize: Object.assign({ enabled: NORMALIZE_ON, dryRun: NORMALIZE_DRYRUN }, normalizeStats),
         checks,

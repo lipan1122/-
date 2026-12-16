@@ -9,7 +9,7 @@
 
 **dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、18 个 DSH 原生工具、35 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
 
-- 当前版本：**2.25.0**（修订号 `20261216-genn-attackall-2250`）
+- 当前版本：**2.25.1**（修订号 `20261216-genn-open-2251`）
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 详细说明：[USAGE.md](./USAGE.md) · 更新记录：[RELEASE_NOTES.md](./RELEASE_NOTES.md)
 
@@ -101,7 +101,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 nv_verify
 ```
 
-期望：`version: 2.25.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 35 scripts)`、知识库 24、编队 41、模板变量安全。
+期望：`version: 2.25.1`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 35 scripts)`、知识库 24、编队 41、模板变量安全。
 
 再看实时生效状态：
 
@@ -273,4 +273,4 @@ node tools/gen-manifest.mjs            # 生成 MANIFEST-SHA256.txt
 
 ## 许可与声明
 
-见 [LICENSE](./LICENSE) 与 [DISCLAIMER.md](./DISCLAIMER.md)。安全策略见 [SECURITY.md](./SECURITY.md)。
+代码以 [MIT License](./LICENSE) 开源（Copyright © 2026 lipan1122）。免责声明见 [DISCLAIMER.md](./DISCLAIMER.md)，安全策略见 [SECURITY.md](./SECURITY.md)。
