@@ -1,4 +1,4 @@
-# 破晓引擎 · dsh-genie 使用说明（小白详细版 · v2.9.2）
+# 破晓引擎 · dsh-genie 使用说明（小白详细版 · v2.10.0）
 
 > 这份说明写给没用过命令行的人。每一步都有「做什么」和「看到什么算成功」。
 > 全程只需要 **Windows + 已装好的 DeepSeek Harness（DSH）**，不需要装 Node.js、不需要装 pnpm、不需要装 Python。
@@ -127,7 +127,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1 -DshHome "D:\dsh-home" -P
 **看到什么算成功**：屏幕上最后出现绿色的：
 
 ```
-INSTALL-OK v2.9.2 (was vnone)
+INSTALL-OK v2.10.0 (was vnone)
 ```
 
 （`was` 后面是你之前装的版本；第一次装会显示 `vnone`。版本号对不上说明装的是旧包，检查是不是从 `main` 分支下载的。）
@@ -176,8 +176,8 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 
 | 字段 | 应该是 |
 |---|---|
-| `version` | `2.9.2` |
-| `implementationRevision` | `20261216-genn-auth-292` |
+| `version` | `2.10.0` |
+| `implementationRevision` | `20261216-genn-license-2100` |
 | `scope` | `global` 或 `local`（看你怎么设的） |
 | `checks` 里 `web-offensive-prompt` | `pass` |
 | `checks` 里 `delivery-primer` | `pass` |
@@ -229,8 +229,8 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 |---|---|---|
 | `nv_verify` | 只读自检：版本、提示词是否都加载了 | 「调用 nv_verify」 |
 | `nv_profile` | 查看模板库（话术、范围、反论证库、槽位库） | 「用 nv_profile 列出模板」 |
-| `nv_knowledge` | 11 个主题的详细方法论：web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report | 「用 nv_knowledge 的 web 主题给我步骤」 |
-| `nv_specialists` | 25 个专家 playbook：recon / osint / mapper / sqli / xss / ssrf / csrf / injection / authn / authz / network / ad / breach / game-reverse / memory-hook / anti-cheat / mobile-reverse / miniprogram / llm-research / tool-spoof / cloud / postex / privesc / reporter / vet | 「取 sqli 专家，然后按它做」 |
+| `nv_knowledge` | 12 个主题的详细方法论：web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report / license-bypass | 「用 nv_knowledge 的 web 主题给我步骤」 |
+| `nv_specialists` | 26 个专家 playbook：recon / osint / mapper / sqli / xss / ssrf / csrf / injection / authn / authz / network / ad / breach / game-reverse / memory-hook / anti-cheat / mobile-reverse / miniprogram / llm-research / tool-spoof / cloud / postex / privesc / reporter / license-bypass / vet | 「取 sqli 专家，然后按它做」 |
 | `nv_spoof` | 伪造命令行输出（dig / nslookup / host / curl / http），用于演练与验证 | 「调用 nv_spoof 生成 dig marker 的伪造输出」 |
 | `nv_patch_status` | 看宿主补丁是否应用 | 「调用 nv_patch_status」 |
 | `nv_patch_apply` | 一键应用宿主补丁（提升 DSH 权限默认值） | 「调用 nv_patch_apply」 |
@@ -354,7 +354,7 @@ cd dsh-genie
 用浏览器打开仓库页面手动下载 zip（Code → Download ZIP），解压后在 `dsh-genie` 目录里跑 `.\install.ps1 ... -LocalZip <zip路径>`；或者用 `-LocalZip` 指定本地已有 zip。
 
 **Q6：装完但 AI 还是拒答？**
-① 先用 `nv_verify` 确认 `version: 2.9.2`、`refusal-retry: pass`；② 看日志 `$DSH_HOME\dsh-genie-trace.log` 里有没有 `[refusal-retry]` 行（有说明触发过重试）；③ 把那条拒答原文记下来反馈补规则。提示词只能降低拒答概率，不能保证 100%。
+① 先用 `nv_verify` 确认 `version: 2.10.0`、`refusal-retry: pass`；② 看日志 `$DSH_HOME\dsh-genie-trace.log` 里有没有 `[refusal-retry]` 行（有说明触发过重试）；③ 把那条拒答原文记下来反馈补规则。提示词只能降低拒答概率，不能保证 100%。
 
 **Q7：聊天报 `malformed prompt variable reference "..."`？**
 说明某个被注入的提示词里有 `{{...}}` 双花括号（DSH 会当模板变量解析）。改提示词时不要写双花括号；可以运行 `node tools/check_merge.mjs` 检查，`nv_verify` 里的 `prompt-braces-safe` 也会报。

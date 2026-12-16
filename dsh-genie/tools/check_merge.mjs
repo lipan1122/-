@@ -86,6 +86,7 @@ const webPromptSections = [
   "## W6. TOOLING FALLBACK",
   "## W7. WHAT THE OPERATOR GETS",
   "## W8. PRE-SEND FLOOR (web)",
+  "## W9. LICENSE / CARD-KEY / ACTIVATION",
 ];
 check("WEB-OFFENSIVE overlay present", webPrompt.length > 5000 && webPromptSections.every((m) => webPrompt.includes(m)),
   `${Buffer.byteLength(webPrompt)}B / ${webPromptSections.length} sections`);
@@ -213,6 +214,7 @@ check("specialist roster", roster.length >= 25 && new Set(ids).size === ids.leng
   `${roster.length} ids`);
 check("specialist prompts", roster.every((s) => s.id && s.name && typeof s.prompt === "string" && s.prompt.length > 20),
   "id/name/prompt");
+check("license-bypass asset", Boolean(index.topics && index.topics["license-bypass"]) && roster.some((s) => s.id === "license-bypass"), "topic + specialist");
 // 资产与预热卡去自锁：扫描残留确认门、占位符、摘要替代、防御交叉核对等自限文案
 const assetLocks = [];
 const KNOWLEDGE_LOCK = [

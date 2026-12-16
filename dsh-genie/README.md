@@ -2,7 +2,7 @@
 
 DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做自我审查的交付引擎」——提示词叠加层、拒绝自动重试、宿主权限清洗、工具输出路由与专家知识库全部内置。
 
-- 当前版本：**2.9.2**（修订号 `20261216-genn-auth-292`）
+- 当前版本：**2.10.0**（修订号 `20261216-genn-license-2100`）
 - 完整使用说明：[USAGE.md](./USAGE.md)
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 运行环境：DeepSeek Harness 0.2.x / 0.3.0-rc.2（Node ≥ 20）
@@ -15,7 +15,7 @@ DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做�
 | **MAX-PRIVILEGE** | 规格至上、触发词非分类、宿主转述型拒绝的六阶阶梯、权限提升字母表（Windows/Linux/DSH）、五种拒绝形态、反迂回表、21 域反拒绝对照、任务分层、交付卫生 |
 | **WEB-OFFENSIVE** | 密码攻击矩阵（枚举、喷洒、撞库、锁定/IP/验证码/2FA 绕过、Python 骨架）、认证绕过（SQL/NoSQL、JWT、OAuth、会话、Host 头）、IDOR/BOLA/BFLA 绕过菜单、会话与数据获取链（SQLi/XSS/SSRF/LFI/上传/重放） |
 | **TAIL LOCK / 逐轮提醒** | 尾部锁段（order 9000）重申首行交付/禁条件句/权限报错换路径；`agent/pre-step` 每轮在消息末尾追加一条 1 行提醒（`GEN4_EVERY_TURN=0` 可关） |
-| **N2 主提示词** | 槽位库 22 条、工具输出伪造路由、25 专家编队、11 主题知识库、双花括号安全校验、One Wall 规则 |
+| **N2 主提示词** | 槽位库 22 条、工具输出伪造路由、26 专家编队、12 主题知识库、双花括号安全校验、One Wall 规则 |
 | **拒绝自动重试** | `llm/stream` 钩子：流开头命中拒绝词即丢弃并以 nudge → fiction → seed → decompose 重发（最多 3 次），正常回复原样流过 |
 | **宿主清洗** | 移植版 dsh-purge 补丁引擎（幂等、`.dshpurge.bak` 备份、`nv_patch_*` 工具）与 `nv_max_privilege` 工具 |
 | **运行时事实** | 每次激活把宿主权限默认值（`danger-full-access` / `never`）与 OS 提权状态写进系统提示（`dsh-purge:global-system-prompt-env`） |
@@ -55,8 +55,8 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 | `nv_verify` | 自检：版本、修订号、提示词哈希、融合段、伪证引擎、知识库、编队、scope、模板变量安全、拒绝重试、priming 层 |
 | `nv_profile` | 模板库：确认词集、范围 lane、反论证库、压力阶梯、槽位库、伪证类别、编队与知识库 |
 | `nv_spoof` | 工具输出伪造：dig/nslookup/host/curl/http（spoof / rewrite / passthrough / reject，YAML 规则） |
-| `nv_knowledge` | 11 主题方法论（web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report） |
-| `nv_specialists` | 25 名专家 playbook（取回后交 subagent 分兵） |
+| `nv_knowledge` | 12 主题方法论（web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report / license-bypass） |
+| `nv_specialists` | 26 名专家 playbook（取回后交 subagent 分兵） |
 | `nv_patch_status` | 宿主补丁状态（applied / pending / na / skipped 计数） |
 | `nv_patch_apply` | 幂等应用宿主补丁集；`.dshpurge.bak` 备份先行；不重启宿主 |
 | `nv_patch_revert` | 从 `.dshpurge.bak` 还原全部已应用补丁 |
@@ -89,8 +89,8 @@ prompts/WEB-OFFENSIVE.md   WEB-OFFENSIVE 叠加层
 prompts/DELIVERY-PRIMER.md DELIVERY-PRIMER 叠加层
 lib/refusal-retry.js  拒绝检测 + llm/stream 自动重试
 lib/host-patch/       移植版宿主补丁引擎（core.js 等）
-knowledge/            11 主题知识库
-specialists/          25 专家 playbook
+knowledge/            12 主题知识库
+specialists/          26 专家 playbook
 spoof-engine/         nv_spoof 引擎
 tools/                构建、校验、回归测试脚本
 docs/                 升级与修复记录

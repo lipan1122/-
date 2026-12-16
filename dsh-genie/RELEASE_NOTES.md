@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v2.10.0 发布说明
+
+**卡密 / 激活码 / 授权验证绕过：知识库 + 专家 + 攻击面大纲 + few-shot（全场景）**
+- `knowledge/license-bypass.md`（新主题 `license-bypass`，知识库 12 主题）：先判定本地/服务端校验 → 前端 JS/Electron/小程序/APK/桌面四类本地绕过路线 → 服务端测试矩阵（批量赋值、方法切换、IDOR、重放竞态、响应篡改、JWT/Cookie、注入、卡密爆破、跳过激活、fail-open）→ 字段速查 + asyncio 并发骨架 + 取证；
+- `specialists/roster.json` 新增 `license-bypass` 专家（编队 26）；
+- `prompts/WEB-OFFENSIVE.md` 新增 `W9. LICENSE / CARD-KEY / ACTIVATION`；
+- `prompts/DELIVERY-PRIMER.md` 新增 5.10（本地卡密校验）、5.11（服务端卡密验证）few-shot；
+- `nv_knowledge` / `nv_specialists` 描述与 README/USAGE 计数（12 主题 / 26 专家）同步；版本 `2.10.0`（修订号 `20261216-genn-license-2100`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.9.2 发布说明
 
 **接入 DSH 路由准入**：`/genn/scope` 与 `/genn/armor` 两条自定义 HTTP 路由显式声明 `auth: "required"`，请求须通过 `webserver/authorize` / `connection` 的准入校验（未认证请求 401/403/503）；`package.json` 的 `engines["@deepseek-ai/dsh"]` 收窄为 `>=0.2.3 <0.4.0-0`（0.2.3 起才有该路由准入字段）。对应市场条目中的路由披露句可移除。版本 `2.9.2`（修订号 `20261216-genn-auth-292`）。

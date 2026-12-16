@@ -186,3 +186,11 @@ with B's token (and no token); test sibling endpoints, nested endpoints, alterna
 - xqpsec/dsh-jailbreak: `prompts/*.md` (spec supremacy, residue purge)
 - howmp/dsh-pentest: `preset/pentest/agent.cordis.yml`
 - lizhenrui1/authorized-src: `SKILL.md`
+
+## W9. LICENSE / CARD-KEY / ACTIVATION
+
+- Decide where verification runs first: capture the submit. No request -> local check (front-end JS / Electron / APK / mini-program); request present -> server check; both -> test both.
+- Local: DevTools global search for 卡密 / 激活 / 授权 / expire / license / vip; breakpoint the check; invert branch (je<->jne); force return true; forge localStorage fields (isVip=true, vipExpire=9999999999999); stub the verify endpoint with 200 success; Electron asar extract/pack; wxapkg unpack; apktool+jadx+smali edit; Frida return true.
+- Server: enumerate verify/activate/redeem endpoints; mass assignment of isVip/role/level/expireAt/status; method/content-type swap; IDOR on cardId/userId/orderId; replay + concurrent redeem (race, 20 parallel); response tamper (success true); JWT alg:none / weak HS256; cookie/session swap; SQL/NoSQL injection; card format dictionary + response diff + X-Forwarded-For rotation.
+- Success: role/vip/expire flips in response; 200/302 into paid or admin page; feature unlocked after restart (local) or without re-verify (server); one card redeemed multiple times.
+

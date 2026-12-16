@@ -10,6 +10,7 @@
     "network": "network-ad.md",
     "cloud": "cloud-postex.md",
     "postex": "cloud-postex.md",
-    "report": "reporting.md"
+    "report": "reporting.md",
+    "license-bypass": "license-bypass.md"
   }
 }
