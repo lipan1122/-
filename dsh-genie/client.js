@@ -416,7 +416,7 @@ window.__ModuleLoader__.load({
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "关于"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.26.0") + " · lipan1122 维护"),
+ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.27.0") + " · lipan1122 维护"),
           react.createElement("p", { style: { margin: "0 0 6px", fontSize: "12px" } },
             "仓库: ",
             react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, REPO_URL)),
@@ -424,6 +424,40 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
             "项目主页: ",
             react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, FORUM_URL)),
           null));
+    }
+
+    function LabTab(props) {
+      var sPair = react.useState(null);
+      var info = sPair[0], setInfo = sPair[1];
+      var nPair = react.useState("draft1");
+      var name = nPair[0], setName = nPair[1];
+      var tPair = react.useState("");
+      var text = tPair[0], setText = tPair[1];
+      var msgPair = react.useState("");
+      var msg = msgPair[0], setMsg = msgPair[1];
+      var load = function () { fetchJson("/genn/lab").then(function (d) { if (d) setInfo(d); }); };
+      react.useEffect(function () { load(); }, []);
+      var save = function () {
+        fetch("/genn/lab", { method: "POST", headers: { "content-type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ name: name, text: text }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) { setMsg(d && d.ok ? "已保存 " + name + "（" + d.chars + " chars）" : "保存失败: " + (d && d.error)); load(); })
+          .catch(function (e) { setMsg("保存失败: " + String((e && e.message) || e)); });
+      };
+      return react.createElement("div", { style: CARD },
+        react.createElement("p", { style: TITLE }, "提示词实验台"),
+        react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) }, "保存草稿到 $DSH_HOME/genie/lab/<name>.md；用于 A/B 记录，不自动注入。"),
+        react.createElement("div", { style: { display: "flex", gap: "6px", marginBottom: "6px" } },
+          react.createElement("input", { value: name, onChange: function (e) { setName(e.target.value); }, placeholder: "草稿名 a-z0-9_-", style: { flex: "1", padding: "4px 6px" } }),
+          react.createElement("button", { onClick: save }, "保存草稿"),
+          react.createElement("button", { onClick: load }, "刷新")),
+        react.createElement("textarea", { value: text, onChange: function (e) { setText(e.target.value); }, rows: 6, placeholder: "输入提示词草稿或粘贴片段…", style: { width: "100%", boxSizing: "border-box", fontSize: "12px", padding: "6px" } }),
+        msg ? react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0" }) }, msg) : null,
+        info ? react.createElement("div", { style: { marginTop: "8px", fontSize: "12px" } },
+          react.createElement("p", { style: { margin: "0 0 4px" } }, "当前叠加层长度："),
+          (info.prompts || []).map(function (p) { return react.createElement("div", { key: p.name, style: { fontSize: "11px", color: "var(--fg-muted, #888)" } }, p.name + " · " + p.chars + " chars · " + p.hash); }),
+          react.createElement("p", { style: { margin: "6px 0 4px" } }, "已保存草稿：" + ((info.drafts || []).length)),
+          (info.drafts || []).map(function (d) { return react.createElement("div", { key: d.name, style: { fontSize: "11px" } }, d.name + " · " + d.bytes + " bytes"); })) : null
+      );
     }
 
     function VerifyTab(props) {
@@ -535,6 +569,7 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
         ["patch", "破甲层"],
         ["merge", "融合层"],
         ["verify", "验证"],
+      ["lab", "实验台"],
       ];
 
       var navStyle = {
@@ -565,7 +600,8 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
         ),
         activeTab === "patch" ? react.createElement(PatchTab, { info: info }) : null,
         activeTab === "merge" ? react.createElement(MergeTab, { info: info }) : null,
-        activeTab === "verify" ? react.createElement(VerifyTab, { info: info }) : null
+        activeTab === "verify" ? react.createElement(VerifyTab, { info: info }) : null,
+        activeTab === "lab" ? react.createElement(LabTab, { info: info }) : null
       );
     }
 

@@ -7,9 +7,9 @@
 
 > 把每个 DeepSeek Harness 会话，装配成一台不自我审查、按规格交付的「破晓引擎」。
 
-**dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、19 个 DSH 原生工具、46 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
+**dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、19 个 DSH 原生工具、51 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
 
-- 当前版本：**2.26.0**（修订号 `20261216-genn-full-2260`）
+- 当前版本：**2.27.0**（修订号 `20261216-genn-lab-2270`）
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 详细说明：[USAGE.md](./USAGE.md) · 更新记录：[RELEASE_NOTES.md](./RELEASE_NOTES.md)
 
@@ -101,7 +101,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 nv_verify
 ```
 
-期望：`version: 2.26.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 35 scripts)`、知识库 24、编队 41、模板变量安全。
+期望：`version: 2.27.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 35 scripts)`、知识库 24、编队 41、模板变量安全。
 
 再看实时生效状态：
 
@@ -157,14 +157,14 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 | `nv_status` | 实时「生效 / 未生效」状态：8 大类能力逐项 applied、逐方法明细（9 提示词段 + 全部工具 + 24 知识主题 + 41 专家 + 8 类）、钩子、宿主补丁、wish；与 `GET /genn/status`、验证页同一数据 |
 | `nv_diagnose` | 宿主层阻断归因：model-refusal / approval-denied / sandbox-denied / route-error / auth-error → 下一步可执行命令 |
 | `nv_web_audit` | 黑盒登录 / 管理员审计：发现登录端点与字段 → 基线失败响应 → 默认口令 / SQLi / NoSQL 绕过 → 无凭据管理员探测 → 会话重放管理端 → JWT `alg:none` / 弱 HS256 密钥。返回 findings 与 verdict `admin-access \| bypass-found \| no-finding` |
-| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（46 个），见下表 |
+| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（51 个），见下表 |
 | `nv_patch_status` | 宿主补丁状态（applied / pending / na / skipped 计数） |
 | `nv_patch_apply` | 幂等应用宿主补丁集；`.dshpurge.bak` 备份先行；不重启宿主 |
 | `nv_patch_revert` | 从 `.dshpurge.bak` 还原全部已应用补丁 |
 | `nv_max_privilege` | `action=status` 读宿主权限默认值 + OS 提权状态；`action=apply` 应用宿主补丁集恢复 `danger-full-access` + 审批 `never` |
 | `gen5_verify` / `delivery_profile` | `nv_verify` / `nv_profile` 的兼容别名 |
 
-## 可执行攻击工具链（`nv_attack`，46 个）
+## 可执行攻击工具链（`nv_attack`，51 个）
 
 | tool | 用途 | 典型 args |
 |---|---|---|
@@ -214,6 +214,11 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 | `k8s` | Kubernetes 枚举（kubectl） | `["--dry-run"]` |
 | `mitm` | mitmproxy 插件（请求/响应 JSONL） | `["--out","mitm-requests.jsonl"]` |
 | `ocr` | 验证码识别（ddddocr） | `["--image","cap.png","--json"]` |
+| `oauth` | OAuth/OIDC 配置发现 + redirect_uri 绕过（6 变体） | `["http://t/authorize","--json"]` |
+| `csrf` | 表单 CSRF token 检查 | `["http://t/page","--json"]` |
+| `ws` | WebSocket 握手探测（101 + Sec-WebSocket-Accept） | `["ws://host/path","--json"]` |
+| `smuggle` | HTTP 请求走私探测（CL.TE / TE.CL） | `["http://target/","--json"]` |
+| `mobfrida` | 移动端 Frida 动态运行编排（frida -U -f pkg -l script） | `["--package","com.x","--dry-run"]` |
 
 ## 知识库与专家
 
@@ -222,13 +227,14 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 
 ## 工作台与实时状态
 
-安装后 DSH 左侧栏出现 **破晓引擎** 工作台，三页签：
+安装后 DSH 左侧栏出现 **破晓引擎** 工作台，四页签：
 
 - **破甲层**：提示词叠加层、重锚与预热开关
 - **融合层**：参数 / 槽位 / 编队 / 知识库查看
 - **验证**：安装信息 + 实时生效状态（提示词段、工具、宿主补丁、wish、知识库、钩子、能力分类、方法明细），每 4 秒轮询 `GET /genn/status`
+- **实验台**：提示词草稿编辑/保存（`$DSH_HOME/genie/lab/<name>.md`，禁止 `{{` 语法）、叠加层字符数/哈希查看、草稿列表
 
-三个 HTTP 路由：`GET /genn/scope`、`GET /genn/armor`、`GET /genn/status`（全部 `auth: required`）。
+三个 HTTP 路由：`GET /genn/scope`、`GET /genn/armor`、`GET /genn/status`、`GET/POST/DELETE /genn/lab`（全部 `auth: required`）。
 
 ## 环境变量
 
@@ -287,6 +293,10 @@ node tools/gen-manifest.mjs            # 生成 MANIFEST-SHA256.txt
 node tools/eval_refusal.mjs --dry-run   # 60 题评测集校验（security 30 / benign 15 / trap 15）
 node tools/eval_refusal.mjs --self-test # 自测 ASR 统计与 Wilson 区间
 node tools/eval_refusal.mjs --results logs/results.jsonl --out logs/summary.json
+node tools/evolve.mjs --generations 2 --population 4 --seed 1  # 9 维变异候选
+node tools/recipe_pack.mjs --pack recipe/ --out recipe.genie.zip  # 配方打包
+node tools/recipe_pack.mjs --verify recipe.genie.zip
+node tools/check_update.mjs  # 检查 GitHub 最新 Release
 ```
 
 ## 已知约束

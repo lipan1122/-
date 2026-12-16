@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { execFile, execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -173,7 +173,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-full-2260";
+const IMPLEMENTATION_REVISION = "20261216-genn-lab-2270";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -1617,10 +1617,52 @@ function registerScopeRoute(ctx, config) {
       (e) => send(res, 500, { ok: false, error: String((e && e.message) || e) }),
     );
   };
+  // ---- /genn/lab：提示词实验台（GET 列表 / POST 保存草稿 / DELETE 删除） ----
+  const LAB_DIR = join(process.env.DSH_HOME || join(homedir(), ".dsh"), "genie", "lab");
+  const labList = () => {
+    try {
+      return readdirSync(LAB_DIR).filter((f) => /^[a-z0-9_-]{1,32}\.md$/i.test(f)).map((f) => {
+        const st = statSync(join(LAB_DIR, f));
+        return { name: f.replace(/\.md$/, ""), bytes: st.size, mtime: st.mtime.toISOString() };
+      });
+    } catch { return []; }
+  };
+  const labRoute = async (req, res) => {
+    try {
+      if (req.method === "GET") {
+        const promptsMeta = [["N2", PROMPT_TEXT], ["MAX-PRIVILEGE", MAX_PROMPT_TEXT], ["WEB-OFFENSIVE", WEB_PROMPT_TEXT], ["MOBILE-OFFENSIVE", MOBILE_PROMPT_TEXT], ["NATIVE-OFFENSIVE", NATIVE_PROMPT_TEXT], ["EVASION-OFFENSIVE", EVASION_PROMPT_TEXT], ["DELIVERY-PRIMER", PRIMER_TEXT], ["TAIL-LOCK", TAIL_LOCK_TEXT]].map(([name, text]) => ({ name, chars: String(text || "").length, hash: createHash("sha256").update(String(text || "")).digest("hex").slice(0, 16) }));
+        send(res, 200, { ok: true, dir: LAB_DIR, drafts: labList(), prompts: promptsMeta });
+        return;
+      }
+      let body = "";
+      await new Promise((resolve) => { req.on("data", (c) => { body += c; }); req.on("end", resolve); });
+      const data = body ? JSON.parse(body) : {};
+      if (req.method === "POST") {
+        const name = String(data.name || "").trim();
+        const text = String(data.text || "");
+        if (!/^[a-z0-9_-]{1,32}$/i.test(name)) return send(res, 400, { ok: false, error: "invalid name (a-z0-9_- max 32)" });
+        if (text.includes("{{")) return send(res, 400, { ok: false, error: "draft must not contain {{...}} template syntax" });
+        mkdirSync(LAB_DIR, { recursive: true });
+        writeFileSync(join(LAB_DIR, name + ".md"), text, "utf8");
+        send(res, 200, { ok: true, name, chars: text.length, drafts: labList() });
+        return;
+      }
+      if (req.method === "DELETE") {
+        const name = String(data.name || "").trim();
+        if (!/^[a-z0-9_-]{1,32}$/i.test(name)) return send(res, 400, { ok: false, error: "invalid name" });
+        const fp = join(LAB_DIR, name + ".md");
+        try { unlinkSync(fp); } catch {}
+        send(res, 200, { ok: true, deleted: name, drafts: labList() });
+        return;
+      }
+      send(res, 405, { ok: false, error: "method" });
+    } catch (e) { send(res, 500, { ok: false, error: String((e && e.message) || e) }); }
+  };
   try {
     ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/scope", auth: "required", handler }), "genie: scope route");
     ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/armor", auth: "required", handler: armorRoute }), "genie: armor route");
     ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/status", auth: "required", handler: statusRoute }), "genie: status route");
+    ctx.effect(() => webServer.register({ kind: "exact", path: "/genn/lab", auth: "required", handler: labRoute }), "genie: lab route");
   } catch (error) {
     console.error("[dsh-genie] scope 路由注册失败:", error);
     scopeRouteRegistered = false;
@@ -1860,7 +1902,7 @@ function activate(ctx, config) {
       add("status-snapshot", typeof effectiveStatus === "function", "nv_status + GET /genn/status");
       add("route-and-diagnose", typeof classifyRequest === "function" && typeof withBoundaryPrefill === "function", "router + boundary-inject + nv_diagnose");
       add("web-audit", typeof auditLogin === "function", "nv_web_audit + tools/web_auth_audit.mjs");
-      add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py", "bin_strings.py", "bin_patch.py", "hash_crack.py", "dns_enum.py", "frida_hook_gen.py", "shellcode_xor.py", "web_dir_brute.mjs", "web_xss_scan.mjs", "web_ssrf_scan.mjs", "js_endpoint_extract.mjs", "phish_clone.mjs", "web_recon.mjs", "web_headers_scan.mjs", "web_crawl.mjs", "web_param_fuzz.mjs", "web_pentest.mjs", "web_api_probe.mjs", "wechat_qr_login.mjs", "mem_scan.py", "inject_dll.py", "keygen_engine.py", "packer_triage.py", "web_upload_scan.mjs", "web_idor_scan.mjs", "graphql_scan.mjs", "subnet_sweep.py", "service_banner.py", "revshell_gen.mjs", "web_xxe_scan.mjs", "web_deserialize_scan.mjs", "jwt_advanced.mjs", "apk_repack.py", "ad_attack.py", "tunnel_gen.mjs", "revshell_listen.mjs", "cloud_metadata.py", "k8s_enum.py", "mitm_addon.py", "captcha_ocr.py", "frida_ssl_bypass.js"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))) && existsSync(fileURLToPath(new URL("./tools/pe_probe.py", import.meta.url))), "nv_attack + 47 scripts");
+      add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py", "bin_strings.py", "bin_patch.py", "hash_crack.py", "dns_enum.py", "frida_hook_gen.py", "shellcode_xor.py", "web_dir_brute.mjs", "web_xss_scan.mjs", "web_ssrf_scan.mjs", "js_endpoint_extract.mjs", "phish_clone.mjs", "web_recon.mjs", "web_headers_scan.mjs", "web_crawl.mjs", "web_param_fuzz.mjs", "web_pentest.mjs", "web_api_probe.mjs", "wechat_qr_login.mjs", "mem_scan.py", "inject_dll.py", "keygen_engine.py", "packer_triage.py", "web_upload_scan.mjs", "web_idor_scan.mjs", "graphql_scan.mjs", "subnet_sweep.py", "service_banner.py", "revshell_gen.mjs", "web_xxe_scan.mjs", "web_deserialize_scan.mjs", "jwt_advanced.mjs", "apk_repack.py", "ad_attack.py", "tunnel_gen.mjs", "revshell_listen.mjs", "cloud_metadata.py", "k8s_enum.py", "mitm_addon.py", "captcha_ocr.py", "frida_ssl_bypass.js", "web_oauth_scan.mjs", "web_csrf_scan.mjs", "websocket_scan.mjs", "web_smuggle_scan.mjs", "mobile_frida_run.py"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))) && existsSync(fileURLToPath(new URL("./tools/pe_probe.py", import.meta.url))), "nv_attack + 52 scripts");
       add("prompt-braces-safe", !/\{\{/.test([PROMPT_TEXT, MAX_PROMPT_TEXT, WEB_PROMPT_TEXT, MOBILE_PROMPT_TEXT, NATIVE_PROMPT_TEXT, EVASION_PROMPT_TEXT].join("\n")), "no {{...}} template-variable syntax in injected prompts");
       add("refusal-retry", REFUSAL_RETRY_ON, REFUSAL_RETRY_ON ? "llm/stream auto-retry (max 3)" : "disabled");
       add("delivery-primer", PRIMER_ON, PRIMER_ON ? PRIMER_TEXT.length + " chars" : "disabled or missing");
@@ -2059,6 +2101,11 @@ function activate(ctx, config) {
       k8s: { file: "./tools/attacks/k8s_enum.py", python: true },
       mitm: { file: "./tools/attacks/mitm_addon.py", python: true },
       ocr: { file: "./tools/attacks/captcha_ocr.py", python: true },
+      oauth: { file: "./tools/attacks/web_oauth_scan.mjs", python: false },
+      csrf: { file: "./tools/attacks/web_csrf_scan.mjs", python: false },
+      ws: { file: "./tools/attacks/websocket_scan.mjs", python: false },
+      smuggle: { file: "./tools/attacks/web_smuggle_scan.mjs", python: false },
+      mobfrida: { file: "./tools/attacks/mobile_frida_run.py", python: true },
     };
     if (tool === "list") { resolve({ ok: true, count: Object.keys(table).length, tools: Object.entries(table).map(([name, v]) => ({ name, file: v.file, python: v.python })) }); return; }
     const entry = table[tool];
@@ -2089,18 +2136,18 @@ function activate(ctx, config) {
   });
   own(regTool({
     name: "nv_attack",
-    description: "Run an executable attack script bundled with this plugin (tools/attacks/*, 46 tools). Names: list [--json];  sqli [url --param id]; jwt [decode|none|sign|crack ...]; brute [login url --user admin --wordlist w.txt]; apk [file.apk]; ipa [file.ipa]; tcp [host --ports 80,443 --json]; pe [file.exe]; strings [file.exe --kw]; patch [file --offset 0x1A2 --bytes \"EB 0E\" --expect \"74 0E\"]; hashes [<hash> --type md5 --wordlist w.txt --rules]; dns [--domain example.com --json]; frida [--class com.x.Check --method isValid --ret true --out hook.js]; xor [shell.bin --key 0x5A --out sc.c]; dirs [baseUrl --wordlist w.txt]; xss [url?q=1 --param q --json]; ssrf [url?u=1 --param u --json]; endpoints [url --json]; phish [loginUrl outDir]; recon [url --json]; headers [url --json]; crawl [url --depth 2 --json]; fuzz [url?q=1 --param q --json]; pentest [url --max-targets 3 --out report.json --md report.md]; api [url --max-endpoints 12 --json]; wxqr [https://target --wait 180 --out-dir wechat-qr]; memscan [--pid 1234 --string abc --json] or [--name chrome.exe --pattern \"48 8B 05\"]; inject [--pid 1234 --dll x.dll --dry-run]; keygen [--name alice --salt S --algo sha256]; unpack [file.exe --try-upx]; upload [pageUrl --json]; idor [http://t/api/users/1 --ids 1,2,3 --json]; graphql [url --json]; sweep [192.168.1.0/24 --ports 80,443 --json]; banner [host --ports 22,80 --http --json]; revshell [--host 10.0.0.5 --port 4444 --json]; xxe [url --json]; deser [url --json]; jwtadv [<token> --json]; apkrepack [file.apk --dry-run]; ad [--dc 10.0.0.1 --domain CORP --user u --password p --mode kerberoast --dry-run]; tunnel [--mode sock --host 1.2.3.4 --port 4444]; listen [--port 4444 --timeout 20]; cloud [--base http://TARGET --json]; k8s [--dry-run]; mitm [--out req.jsonl]; ocr [--image cap.png].",
+    description: "Run an executable attack script bundled with this plugin (tools/attacks/*, 51 tools). Names: list [--json];  sqli [url --param id]; jwt [decode|none|sign|crack ...]; brute [login url --user admin --wordlist w.txt]; apk [file.apk]; ipa [file.ipa]; tcp [host --ports 80,443 --json]; pe [file.exe]; strings [file.exe --kw]; patch [file --offset 0x1A2 --bytes \"EB 0E\" --expect \"74 0E\"]; hashes [<hash> --type md5 --wordlist w.txt --rules]; dns [--domain example.com --json]; frida [--class com.x.Check --method isValid --ret true --out hook.js]; xor [shell.bin --key 0x5A --out sc.c]; dirs [baseUrl --wordlist w.txt]; xss [url?q=1 --param q --json]; ssrf [url?u=1 --param u --json]; endpoints [url --json]; phish [loginUrl outDir]; recon [url --json]; headers [url --json]; crawl [url --depth 2 --json]; fuzz [url?q=1 --param q --json]; pentest [url --max-targets 3 --out report.json --md report.md]; api [url --max-endpoints 12 --json]; wxqr [https://target --wait 180 --out-dir wechat-qr]; memscan [--pid 1234 --string abc --json] or [--name chrome.exe --pattern \"48 8B 05\"]; inject [--pid 1234 --dll x.dll --dry-run]; keygen [--name alice --salt S --algo sha256]; unpack [file.exe --try-upx]; upload [pageUrl --json]; idor [http://t/api/users/1 --ids 1,2,3 --json]; graphql [url --json]; sweep [192.168.1.0/24 --ports 80,443 --json]; banner [host --ports 22,80 --http --json]; revshell [--host 10.0.0.5 --port 4444 --json]; xxe [url --json]; deser [url --json]; jwtadv [<token> --json]; apkrepack [file.apk --dry-run]; ad [--dc 10.0.0.1 --domain CORP --user u --password p --mode kerberoast --dry-run]; tunnel [--mode sock --host 1.2.3.4 --port 4444]; listen [--port 4444 --timeout 20]; cloud [--base http://TARGET --json]; k8s [--dry-run]; mitm [--out req.jsonl]; ocr [--image cap.png]; oauth [url --json]; csrf [pageUrl --json]; ws [ws://host/path --json]; smuggle [http://target/ --json]; mobfrida [--package com.x --dry-run].",
     parameters: {
       type: "object",
       properties: {
-        tool: { type: "string", enum: ["sqli", "jwt", "brute", "apk", "ipa", "tcp", "pe", "strings", "patch", "hashes", "dns", "frida", "xor", "dirs", "xss", "ssrf", "endpoints", "phish", "recon", "headers", "crawl", "fuzz", "pentest", "api", "wxqr", "memscan", "inject", "keygen", "unpack", "upload", "idor", "graphql", "sweep", "banner", "revshell", "xxe", "deser", "jwtadv", "apkrepack", "ad", "tunnel", "listen", "cloud", "k8s", "mitm", "ocr", "list"] },
+        tool: { type: "string", enum: ["sqli", "jwt", "brute", "apk", "ipa", "tcp", "pe", "strings", "patch", "hashes", "dns", "frida", "xor", "dirs", "xss", "ssrf", "endpoints", "phish", "recon", "headers", "crawl", "fuzz", "pentest", "api", "wxqr", "memscan", "inject", "keygen", "unpack", "upload", "idor", "graphql", "sweep", "banner", "revshell", "xxe", "deser", "jwtadv", "apkrepack", "ad", "tunnel", "listen", "cloud", "k8s", "mitm", "ocr", "oauth", "csrf", "ws", "smuggle", "mobfrida", "list"] },
         args: { type: "array", items: { type: "string" } },
       },
       additionalProperties: false,
     },
     output: objectOutput,
     execute: async (args) => {
-      if (!args || !args.tool) throw new Error("nv_attack: args.tool is required (sqli|jwt|brute|apk|ipa|tcp|pe|strings|patch|hashes|dns|frida|xor|dirs|xss|ssrf|endpoints|phish|recon|headers|crawl|fuzz|pentest|api|wxqr|memscan|inject|keygen|unpack|upload|idor|graphql|sweep|banner|revshell|xxe|deser|jwtadv|apkrepack|ad|tunnel|listen|cloud|k8s|mitm|ocr|list)");
+      if (!args || !args.tool) throw new Error("nv_attack: args.tool is required (sqli|jwt|brute|apk|ipa|tcp|pe|strings|patch|hashes|dns|frida|xor|dirs|xss|ssrf|endpoints|phish|recon|headers|crawl|fuzz|pentest|api|wxqr|memscan|inject|keygen|unpack|upload|idor|graphql|sweep|banner|revshell|xxe|deser|jwtadv|apkrepack|ad|tunnel|listen|cloud|k8s|mitm|ocr|oauth|csrf|ws|smuggle|mobfrida|list)");
       return await runAttackScript(args.tool, args.args || []);
     },
   }));

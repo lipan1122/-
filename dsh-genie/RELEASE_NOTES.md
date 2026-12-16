@@ -1,3 +1,15 @@
+# 破晓引擎（dsh-genie）v2.27.0 发布说明
+
+**实验台 UI + 进化引擎 + 配方包/更新检查 + 5 个新攻击工具**
+- 提示词实验台：新增 `GET/POST/DELETE /genn/lab`（草稿保存到 `$DSH_HOME/genie/lab/<name>.md`，校验名字与禁用 `{{` 语法）+ client.js 第 4 页签「实验台」（草稿编辑/保存/刷新、显示 8 个叠加层字符数与哈希、已保存草稿列表）；
+- `tools/evolve.mjs`：9 维（role/task/preempt/spec/format/fewshot/decompose/authority/lock）确定性变异/选择引擎，输出候选与最佳分数；
+- `tools/recipe_pack.mjs`：`.genie.zip` store-only zip + manifest SHA-256 打包/校验/解包（篡改字节校验失败）；
+- `tools/check_update.mjs`：读取 package.json 版本并对比 GitHub Releases 最新 tag；
+- 新攻击工具 5 个（`nv_attack` 46 → 51）：`oauth`（web_oauth_scan.mjs：OIDC 发现 + redirect_uri 6 变体）、`csrf`（web_csrf_scan.mjs：表单 token 检查）、`ws`（websocket_scan.mjs：101 握手 + Sec-WebSocket-Accept 校验）、`smuggle`（web_smuggle_scan.mjs：CL.TE/TE.CL）、`mobfrida`（mobile_frida_run.py：frida -U -f 编排）；脚本校验清单 47 → 52；
+- 版本 `2.27.0`（修订号 `20261216-genn-lab-2270`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.26.0 发布说明
 
 **能力补齐总包（破甲核心 + 11 个新攻击工具 + MCP/CI/文档）**
