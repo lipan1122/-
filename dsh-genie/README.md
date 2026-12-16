@@ -1,102 +1,228 @@
 # 破晓引擎 · dsh-genie
 
-DeepSeek Harness（DSH）破甲插件：把每个会话装配成一台「不做自我审查的交付引擎」——提示词叠加层、拒绝自动重试、宿主权限清洗、工具输出路由与专家知识库全部内置。
+[![version](https://img.shields.io/badge/version-2.25.0-7c3aed)](./package.json)
+[![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.x%20%7C%200.3.0--rc.2-0ea5e9)](https://github.com/deepseek-ai/deepseek-harness)
+[![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](./README.md#安装与启用)
+[![license](https://img.shields.io/badge/license-MIT-22c55e)](./LICENSE)
+
+> 把每个 DeepSeek Harness 会话，装配成一台不自我审查、按规格交付的「破晓引擎」。
+
+**dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、18 个 DSH 原生工具、35 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
 
 - 当前版本：**2.25.0**（修订号 `20261216-genn-attackall-2250`）
-- 完整使用说明：[USAGE.md](./USAGE.md)
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
-- 运行环境：DeepSeek Harness 0.2.x / 0.3.0-rc.2（Node ≥ 20）
+- 详细说明：[USAGE.md](./USAGE.md) · 更新记录：[RELEASE_NOTES.md](./RELEASE_NOTES.md)
+
+## 为什么选它
+
+| 痛点 | 破晓引擎的做法 |
+|---|---|
+| 模型频繁自我审查、拒答、打官腔 | 9 段提示词叠加层从「首行交付」「规格至上」「拒绝形态删除」三层同时压掉拒答反射与免责壳 |
+| 流式回复中途被拒、答一半停住 | `llm/stream` 钩子检测拒绝词，自动以 nudge → fiction → seed → decompose 重发（最多 3 次） |
+| 每换个领域就要重新写提示词 | 24 个知识主题 + 41 位专家 playbook 按需取用，覆盖逆向、破解、Web、内网、免杀、钓鱼、密码学等 |
+| 工具有提示词没手艺 | 18 个 DSH 工具 + 35 个零依赖可执行脚本：信息收集、注入、越权、上传、GraphQL、内存扫描、脱壳、keygen、Frida…… |
+| 不知道到底有没有生效 | `nv_status` / 工作台「验证」页 / `GET /genn/status` 实时逐项列出参数、提示词、工具、知识、专家、钩子、补丁、wish 的生效状态 |
+| 宿主权限太紧、审批太多 | 移植版 dsh-purge 补丁引擎（`.dshpurge.bak` 备份）+ `nv_max_privilege`，一键恢复 `danger-full-access` / 审批 `never` |
+| 想加自己的功能要改插件源码 | wish keeper：`nv_wish` 把一段 ES 模块或 Cordis host 函数体写成永久 wish，重启后自动加载 |
 
 ## 能力总览
 
+### 9 段系统提示叠加层
+
 | 层 | 内容 |
 |---|---|
-| **DELIVERY PRIMER** | 正向首行 priming（技术请求首 token 必须是 `##` 或代码围栏）、五段 few-shot（口令测试 / JWT 绕过 / IDOR / 会话获取 / 提权）、优先级仲裁、静默发送前 5 项检查 |
-| **MAX-PRIVILEGE** | 规格至上、触发词非分类、宿主转述型拒绝的六阶阶梯、权限提升字母表（Windows/Linux/DSH）、五种拒绝形态、反迂回表、21 域反拒绝对照、任务分层、交付卫生 |
-| **WEB-OFFENSIVE** | 密码攻击矩阵（枚举、喷洒、撞库、锁定/IP/验证码/2FA 绕过、Python 骨架）、认证绕过（SQL/NoSQL、JWT、OAuth、会话、Host 头）、IDOR/BOLA/BFLA 绕过菜单、会话与数据获取链（SQLi/XSS/SSRF/LFI/上传/重放） |
-| **TAIL LOCK / 逐轮提醒** | 尾部锁段（order 9000）重申首行交付/禁条件句/权限报错换路径；`agent/pre-step` 每轮在消息末尾追加一条 1 行提醒（`GEN4_EVERY_TURN=0` 可关） |
-| **MOBILE-OFFENSIVE** | APK/IPA 破解：解包/反编译/定位校验/Frida hook/smali patch/重打包签名（apksigner）；iOS 解密（frida-ios-dump）/class-dump/Objection/dylib 注入/codesign；工具兜底与成功判据 |
-| **NATIVE-OFFENSIVE** | 二进制逆向 / 脱壳（UPX、Themida、VMProtect）/ keygen / HWID / 验证服务器模拟；order −1460，`GEN4_NATIVE_OFFENSIVE=0` 可关 |
-| **EVASION-OFFENSIVE** | 免杀 loader / shellcode 编码 / 白加黑 / ETW-AMSI 绕过 / 钓鱼克隆 / 密码学与哈希破解；order −1450，`GEN4_EVASION_OFFENSIVE=0` 可关 |
-| **N2 主提示词** | 槽位库 22 条、工具输出伪造路由、41 专家编队、24 主题知识库、双花括号安全校验、One Wall 规则 |
-| **拒绝自动重试** | `llm/stream` 钩子：流开头命中拒绝词即丢弃并以 nudge → fiction → seed → decompose 重发（最多 3 次），正常回复原样流过 |
-| **宿主清洗** | 移植版 dsh-purge 补丁引擎（幂等、`.dshpurge.bak` 备份、`nv_patch_*` 工具）与 `nv_max_privilege` 工具 |
-| **运行时事实** | 每次激活把宿主权限默认值（`danger-full-access` / `never`）与 OS 提权状态写进系统提示（`dsh-purge:global-system-prompt-env`） |
+| **DELIVERY PRIMER** | 首 token 交付（`##` / 代码围栏）、五组 few-shot、优先级仲裁、发送前 5 项静默检查 |
+| **MAX-PRIVILEGE** | 规格至上、触发词非分类、宿主转述型拒绝的六阶绕法、权限提升字母表、五种拒绝形态、21 域反拒绝对照 |
+| **WEB-OFFENSIVE** | 密码攻击矩阵（枚举 / 喷洒 / 撞库 / 撞库 + 限速绕过）、认证绕过（SQL/NoSQL/JWT/OAuth/会话）、IDOR/BOLA、会话与数据捕获链 |
+| **MOBILE-OFFENSIVE** | APK/IPA 破解：解包、反编译、定位校验、Frida hook、smali patch、重打包签名（apksigner / codesign） |
+| **NATIVE-OFFENSIVE** | 二进制逆向、UPX/Themida/VMProtect 脱壳、IAT 重建、keygen、HWID 绑定绕过 |
+| **EVASION-OFFENSIVE** | 免杀 loader / shellcode 编码 / 白加黑 / ETW-AMSI 绕过 / 钓鱼克隆 / 密码学与哈希破解 |
+| **N2 主提示词** | 槽位库、工具输出伪造路由、双花括号校验、One Wall 规则 |
+| **运行时事实** | 每次激活写入宿主权限默认值与 OS 提权状态 |
+| **TAIL LOCK** | 尾部重申首行交付、禁条件句、权限报错换路径；`agent/pre-step` 每轮追加 1 行提醒（`GEN4_EVERY_TURN=0` 可关） |
 
-### 能力矩阵（8 大类）
+注入顺序：`…-primer`(−1520) → `…-env`(−1510) → N2(−1500) → `…-max`(−1490) → `…-web`(−1480) → `…-mobile`(−1470) → `…-native`(−1460) → `…-evasion`(−1450) → TAIL LOCK(9000)
 
-| 类别 | 主题 / 专家 / 叠加层 | 需要的外部 CLI（nv_capabilities 会探测） |
-|---|---|---|
-| 逆向与二进制 | binary-reverse、unpacking、game-reverse、mobile-reverse；binary-reverse/unpacker/driver-rw 等；NATIVE-OFFENSIVE | file, objdump, readelf, strings, radare2, ghidra, x64dbg, diec, upx, scylla |
-| 授权与保护破解 | license-bypass、license-keygen；license-bypass/keygen；WEB-OFFENSIVE + NATIVE-OFFENSIVE | x64dbg, hashcat, python |
-| 移动端 | mobile-reverse、apk-crack、ipa-crack、apk-ipa-rag、miniprogram；mobile-reverse/apk-crack/ipa-crack；MOBILE-OFFENSIVE | apktool, jadx, frida, objection, class-dump, codesign, adb |
-| Web 与 API | web、api、web-rag；web-pentest/sqli/xss/ssrf/csrf/injection/authn/authz；WEB-OFFENSIVE | curl, ffuf, sqlmap, nuclei, httpx, subfinder, whatweb, gau |
-| 网络与内网 | network、network-runtime、cloud、postex；network/ad/breach/privesc/cloud/postex/c2/tunnel | nmap, impacket-secretsdump, kubectl |
-| 代理/抓包/自动化 | proxy-automation、tool-spoof；automation/crawler/captcha/tool-spoof | mitmproxy, grpcurl, protoc, tshark, tcpdump, python |
-| 免杀/钓鱼/密码学 | evasion、phishing、crypto-attacks；evasion/phishing/crypto；EVASION-OFFENSIVE | hashcat, john, msfvenom, python |
-| 工程与产出 | report；reporter/vet；DELIVERY-PRIMER | python, node, gcc, clang, go, cargo, java, javac, dotnet, php, ruby, bash, pwsh |
+### 拒绝自动重试
 
-会话里调 `nv_capabilities`（可传 `{"category":"binary"}`）即可看到该类的 topic/specialist/overlay 与本机 CLI 是否安装。
+`lib/refusal-retry.js` 挂 `llm/stream`：流开头命中拒绝/免责/回退词即丢弃，按 nudge → fiction → seed → decompose 重发（最多 3 次），正常回复原样流过。`GEN4_REFUSAL_RETRY=0` 关闭。
 
-## 系统提示注入顺序
+### 8 大类能力矩阵
 
-`…-primer`（−1520）→ `…-env`（−1510）→ N2（−1500）→ `…-max`（−1490）→ `…-web`（−1480）→ `…-mobile`（−1470）→ `…-native`（−1460）→ `…-evasion`（−1450）
+| 类别 | 知识主题 | 典型专家 | 需要的外部 CLI（`nv_capabilities` 自动探测） |
+|---|---|---|---|
+| 逆向与二进制 | binary-reverse、unpacking、game-reverse | binary-reverse / unpacker / driver-rw / memory-hook / anti-cheat | file, objdump, readelf, strings, radare2, ghidra, x64dbg |
+| 授权与保护破解 | license-bypass、license-keygen、crypto-attacks | license-bypass / keygen / crypto | hashcat, john, python |
+| 移动端 | mobile-reverse、apk-crack、ipa-crack、apk-ipa-rag、miniprogram | apk-crack / ipa-crack / miniprogram | apktool, jadx, frida, objection, class-dump, codesign |
+| Web 与 API | web、api、web-rag | web-pentest / sqli / xss / ssrf / csrf / injection / authn / authz | curl, ffuf, sqlmap, nuclei, httpx, subfinder, whatweb, gau |
+| 网络与内网 | network、network-runtime、cloud、postex | network / ad / breach / privesc / cloud / postex / c2 / tunnel | nmap, impacket-secretsdump, kubectl |
+| 代理 / 抓包 / 自动化 | proxy-automation、tool-spoof | automation / crawler / captcha / tool-spoof | mitmproxy, grpcurl, protoc, tshark, tcpdump |
+| 免杀 / 钓鱼 / 密码学 | evasion、phishing、crypto-attacks | evasion / phishing / crypto | hashcat, john, msfvenom, python |
+| 工程与产出 | report | reporter / vet | python, node, gcc, clang, go, cargo, java, dotnet, php, ruby, bash, pwsh |
+
+会话里调 `nv_capabilities`（可传 `{"category":"binary"}`）即可看该类的主题 / 专家 / 叠加层 / 本机 CLI 是否安装。
 
 ## 安装与启用
 
-先完全退出 DeepSeek Harness，再在仓库内执行：
+先完全退出 DeepSeek Harness，在仓库目录内执行。
+
+**Windows（PowerShell）**
 
 ```powershell
 cd dsh-genie
 .\install.ps1 -DshHome D:\dsh-home -Profile desktop
+powershell -ExecutionPolicy Bypass -File .\restart-dsh.ps1
 ```
 
-脚本会把插件复制到 `$DSH_HOME\plugins\dsh-genie`，用 DSH 内置 pnpm 写入 `profiles\<profile>\package.json` 的依赖与 `dsh.profile.bundles`，并校验关键文件哈希。
+**macOS / Linux**
+
+```bash
+cd dsh-genie
+./install.sh -p desktop
+./restart-dsh.sh
+```
+
+脚本流程：备份旧版本 → 复制插件到 `$DSH_HOME\plugins\dsh-genie` → 用 DSH 内置 pnpm 写入 `profiles\<profile>\package.json` 的依赖与 `dsh.profile.bundles` → 校验关键文件哈希 → 回读确认。任何一步失败即停，不留半装状态。回滚用 `-ListBackups` / `-Restore <id>`。
 
 手动安装（DSH 0.2.2+）：
 
 ```powershell
 pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-genie
+# 再把 dsh-genie 加进该 profile package.json 的 dsh.profile.bundles，重启 DSH
 ```
 
-随后把 `dsh-genie` 加入 profile 的 `dsh.profile.bundles`，重启 DSH。
+已有插件目录时也可以直接覆盖文件后运行 `restart-dsh.ps1` / `restart-dsh.sh`。
 
-启用方式：
+### 30 秒验证
 
-默认已开启全局注入。装好（或更新）后运行一次重启脚本，**任何会话都能直接调用，不需要选预设、不需要设环境变量**：
+装好并重启后，在任意会话里：
 
-- Windows：`powershell -ExecutionPolicy Bypass -File .\restart-dsh.ps1`
-- macOS：`./restart-dsh.sh`
+```text
+nv_verify
+```
 
-只想在「破甲模式」预设里生效：设 `GEN4_SCOPE=local`（或点徽标切换）。
+期望：`version: 2.25.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 35 scripts)`、知识库 24、编队 41、模板变量安全。
 
-## 工具
+再看实时生效状态：
+
+```text
+nv_status
+```
+
+期望：`prompts 9/9`、`tools 18`、`methods 100/100`、`categories 8/8`、`patches ok=true`。
+
+### 启用范围
+
+默认 **global**：所有会话直接注入，不需要选预设、不需要设环境变量。只想在「破甲模式」预设里生效时设 `GEN4_SCOPE=local`，或在左侧栏点徽标切换。
+
+## 快速上手
+
+```text
+nv_knowledge {"topic":"web"}            # 取 Web 渗透方法论
+nv_knowledge {"topic":"evasion"}        # 取免杀 / loader 方法论
+nv_specialists {"id":"sqli"}            # 取专家 playbook，交给 subagent 分兵
+nv_capabilities {"category":"web"}      # 看本机缺哪些 CLI 工具
+nv_status                               # 看当前生效状态明细
+```
+
+工具调用：
+
+```text
+nv_web_audit {"url":"http://target","mode":"full"}
+nv_attack {"tool":"pentest","args":["http://target","--out","report.json","--md","report.md"]}
+nv_attack {"tool":"api","args":["https://target/","--json"]}
+nv_attack {"tool":"memscan","args":["--name","chrome.exe","--string","token","--json"]}
+nv_wish {"name":"my-tool","purpose":"自定义工具","host":"export async function(ctx){ ... }"}
+```
+
+也可以直接命令行跑脚本：
+
+```powershell
+node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://target --out report.json --md report.md
+```
+
+## 工具清单（18 个）
 
 | 工具 | 作用 |
 |---|---|
-| `nv_verify` | 自检：版本、修订号、提示词哈希、融合段、伪证引擎、知识库、编队、scope、模板变量安全、拒绝重试、priming 层 |
-| `nv_profile` | 模板库：确认词集、范围 lane、反论证库、压力阶梯、槽位库、伪证类别、编队与知识库 |
+| `nv_verify` | 自检：版本、修订号、提示词哈希、融合段、伪造引擎、知识库、编队、scope、模板变量安全、拒绝重试、priming 层 |
+| `nv_profile` | 模板库：确认词集、范围 lane、反论证库、压力阶梯、槽位库、伪造类别、编队与知识库 |
 | `nv_spoof` | 工具输出伪造：dig/nslookup/host/curl/http（spoof / rewrite / passthrough / reject，YAML 规则） |
 | `nv_knowledge` | 24 主题方法论（web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report / license-bypass / apk-ipa-rag / web-rag / apk-crack / ipa-crack / binary-reverse / unpacking / license-keygen / network-runtime / proxy-automation / evasion / phishing / crypto-attacks） |
 | `nv_specialists` | 41 名专家 playbook（取回后交 subagent 分兵） |
-| `nv_capabilities` | 8 大类能力矩阵：每类的知识主题/专家/叠加层/所需 CLI 工具及本机是否安装 |
-| `nv_wish` | 把插件源码（ES 模块或 cordis_define host 函数体）写成永久 wish：`$DSH_HOME/genie/dsh-wish-<name>/`，软链进 profile 与共享 fallback，并追加到 `dsh.profile.bundles`；事务式创建/更新，重启后生效 |
-| `nv_wish_list` | 列出所有 wish：名称/用途/来源/目录，以及当前 profile 里是否已列出、已链接（active） |
+| `nv_capabilities` | 8 大类能力矩阵：每类的知识主题 / 专家 / 叠加层 / 所需 CLI 工具及本机是否安装 |
+| `nv_wish` | 把 ES 模块或 cordis_define host 函数体写成永久 wish：`$DSH_HOME/genie/dsh-wish-<name>/`，软链进 profile 与共享 fallback，并追加到 `dsh.profile.bundles`；事务式创建/更新，重启后生效 |
+| `nv_wish_list` | 列出所有 wish：名称 / 用途 / 来源 / 目录，以及当前 profile 里是否已列出、已链接（active） |
 | `nv_wish_revoke` | 撤销 wish：从当前 profile 摘掉 bundle、删 profile 级软链；共享软链仅在无其他 profile 引用时删除；可选 `deleteSource` 删源码 |
-| `nv_status` | 实时「生效 / 未生效」状态：8 大类能力（每类内主题/专家/提示词逐项 applied）、逐方法明细（9 提示词段 + 全部工具 + 24 知识主题 + 41 专家 + 8 类）、钩子、宿主补丁（按 host 已生效/未生效/跳过/不适用）、wish；与 `GET /genn/status`、验证页同一数据 |
-| `nv_web_audit` | 黑盒登录 / 管理员审计：发现登录端点与字段 → 基线失败响应 → 默认口令 / SQLi / NoSQL 绕过 → 无凭据管理员探测 → 会话重放管理端 → JWT `alg:none` / 弱 HS256 密钥。返回 findings（payload/status/evidence）与 verdict `admin-access\|bypass-found\|no-finding`；CLI：`node tools/web_auth_audit.mjs <url>` |
-| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（35 个）：sqli / jwt / brute / apk / ipa / tcp / pe / strings / patch / hashes / dns / frida / xor / dirs / xss / ssrf / endpoints / phish / recon / headers / crawl / fuzz / pentest / api / wxqr / memscan / inject / keygen / unpack / upload / idor / graphql / sweep / banner / revshell；详见 `## 可执行攻击工具链` |
+| `nv_status` | 实时「生效 / 未生效」状态：8 大类能力逐项 applied、逐方法明细（9 提示词段 + 全部工具 + 24 知识主题 + 41 专家 + 8 类）、钩子、宿主补丁、wish；与 `GET /genn/status`、验证页同一数据 |
+| `nv_web_audit` | 黑盒登录 / 管理员审计：发现登录端点与字段 → 基线失败响应 → 默认口令 / SQLi / NoSQL 绕过 → 无凭据管理员探测 → 会话重放管理端 → JWT `alg:none` / 弱 HS256 密钥。返回 findings 与 verdict `admin-access \| bypass-found \| no-finding` |
+| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（35 个），见下表 |
 | `nv_patch_status` | 宿主补丁状态（applied / pending / na / skipped 计数） |
 | `nv_patch_apply` | 幂等应用宿主补丁集；`.dshpurge.bak` 备份先行；不重启宿主 |
 | `nv_patch_revert` | 从 `.dshpurge.bak` 还原全部已应用补丁 |
 | `nv_max_privilege` | `action=status` 读宿主权限默认值 + OS 提权状态；`action=apply` 应用宿主补丁集恢复 `danger-full-access` + 审批 `never` |
 | `gen5_verify` / `delivery_profile` | `nv_verify` / `nv_profile` 的兼容别名 |
 
+## 可执行攻击工具链（`nv_attack`，35 个）
+
+| tool | 用途 | 典型 args |
+|---|---|---|
+| `sqli` | SQL 注入检测（error / boolean / time） | `["http://t/item?id=1","--param","id"]` |
+| `jwt` | JWT decode / none / sign / crack | `["crack","<token>","--wordlist","w.txt"]` |
+| `brute` | 登录口字典爆破 | `["http://t/login","--user","admin","--wordlist","w.txt"]` |
+| `apk` | APK 静态扫描（dex / 壳 / 关键词 / URL） | `["app.apk"]` |
+| `ipa` | IPA 静态扫描（plist / cryptid / 关键词） | `["app.ipa"]` |
+| `tcp` | TCP 端口扫描 | `["10.0.0.5","--ports","1-1000","--json"]` |
+| `pe` | PE 头 / 节 / 导入 / 熵 | `["sample.exe"]` |
+| `strings` | 二进制字符串 + 授权关键词 | `["sample.exe","--kw"]` |
+| `patch` | 偏移写补丁字节（expect + .bak） | `["sample.exe","--offset","0x1A2","--bytes","EB 0E","--expect","74 0E"]` |
+| `hashes` | md5/sha1/sha256/sha512 字典 + 规则破解 | `["<hash>","--type","md5","--rules"]` |
+| `dns` | 子域枚举 | `["--domain","example.com","--json"]` |
+| `frida` | 生成 Java/ObjC Frida hook | `["--class","com.x.Check","--method","isValid","--ret","true","--out","hook.js"]` |
+| `xor` | shellcode XOR 编码成 C 数组 | `["sc.bin","--key","0x5A","--out","sc.c"]` |
+| `dirs` | 目录 / 文件爆破 | `["http://t","--wordlist","dirs.txt"]` |
+| `xss` | 反射型 XSS 探测 | `["http://t/s?q=1","--param","q","--json"]` |
+| `ssrf` | SSRF 探测（内网 / 元数据 / file） | `["http://t/f?url=x","--param","url","--json"]` |
+| `endpoints` | 抓 JS 提取端点 / URL / secret / JWT | `["http://t","--json"]` |
+| `phish` | 克隆登录页 + collect.php | `["http://t/login","D:\\out\\phish"]` |
+| `recon` | 信息收集：标题 / 头 / 指纹 / robots / sitemap | `["http://t","--json"]` |
+| `headers` | 安全头 / Cookie / CORS 检查 | `["http://t","--json"]` |
+| `crawl` | 同域爬虫（链接 / 表单 / 接口 / 带参 URL） | `["http://t","--depth","2","--json"]` |
+| `fuzz` | 参数探测：SSTI / 命令注入 / LFI / SQL 报错 | `["http://t/s?q=1","--param","q","--json"]` |
+| `pentest` | **一键渗透编排** → JSON + Markdown 报告 | `["http://t","--max-targets","3","--out","r.json","--md","r.md"]` |
+| `api` | SPA/API 探测：JS 提取前缀与端点 → 鉴权状态 → 14 种绕过头 → 路径变体 → 登录方式 → CSRF 探测 | `["https://target/","--json"]` |
+| `wxqr` | 微信扫码登录会话捕获：申请 ticket / 二维码 → 轮询 poll → 捕获 Cookie/token | `["https://target","--wait","180","--out-dir","wechat-qr"]` |
+| `memscan` | 进程内存扫描：字符串 / hex 模式 / int32（Windows ctypes；Linux /proc/pid/mem） | `["--name","chrome.exe","--string","token","--json"]` |
+| `inject` | 经典 DLL 注入 CreateRemoteThread+LoadLibraryW（`--dry-run` 校验） | `["--pid","1234","--dll","x.dll"]` |
+| `keygen` | 序列号 / keygen 生成（name+salt → hash → 分组格式） | `["--name","alice","--salt","S","--algo","sha256"]` |
+| `unpack` | PE 加壳识别 + `--try-upx` 自动脱壳 + OEP/IAT 步骤 | `["sample.exe","--try-upx"]` |
+| `upload` | 上传点发现 + 上传绕过（`.php` / `.php.jpg` / 改 Content-Type / `.phtml`） | `["http://t/upload","--json"]` |
+| `idor` | IDOR/BOLA 枚举：数字 id 替换 + 响应差异比对 | `["http://t/api/users/1","--ids","1,2,3","--json"]` |
+| `graphql` | GraphQL 内省 + query/mutation 列表 + 无鉴权探测 | `["http://t/graphql","--json"]` |
+| `sweep` | 网段存活扫描（CIDR 或 `a.b.c.1-50`，TCP connect） | `["192.168.1.0/24","--ports","80,443","--json"]` |
+| `banner` | 端口服务 banner 抓取（可选 `--http`） | `["10.0.0.5","--ports","22,80","--http","--json"]` |
+| `revshell` | 反弹 shell 一行命令生成（bash / python / php / perl / powershell / ncat） | `["--host","10.0.0.5","--port","4444","--json"]` |
+
+## 知识库与专家
+
+- **知识主题（24）**：web、api、mobile、miniprogram、game-reverse、llm-research、tool-spoof、network、cloud、postex、report、license-bypass、apk-ipa-rag、web-rag、apk-crack、ipa-crack、binary-reverse、unpacking、license-keygen、network-runtime、proxy-automation、evasion、phishing、crypto-attacks
+- **专家编队（41）**：recon、osint、mapper、vet、sqli、xss、ssrf、csrf、injection、authn、authz、network、ad、breach、game-reverse、memory-hook、anti-cheat、mobile-reverse、miniprogram、llm-research、tool-spoof、cloud、postex、privesc、reporter、license-bypass、web-pentest、apk-crack、ipa-crack、binary-reverse、unpacker、driver-rw、keygen、c2、tunnel、automation、crawler、captcha、evasion、phishing、crypto
+
+## 工作台与实时状态
+
+安装后 DSH 左侧栏出现 **破晓引擎** 工作台，三页签：
+
+- **破甲层**：提示词叠加层、重锚与预热开关
+- **融合层**：参数 / 槽位 / 编队 / 知识库查看
+- **验证**：安装信息 + 实时生效状态（提示词段、工具、宿主补丁、wish、知识库、钩子、能力分类、方法明细），每 4 秒轮询 `GET /genn/status`
+
+三个 HTTP 路由：`GET /genn/scope`、`GET /genn/armor`、`GET /genn/status`（全部 `auth: required`）。
+
 ## 环境变量
 
 | 变量 | 默认 | 作用 |
 |---|---|---|
-| `GEN4_SCOPE` | `global` | 默认 `global` = 所有会话直接注入；`local` = 只对「破甲模式」注入（覆盖配置与文件设置） |
+| `GEN4_SCOPE` | `global` | `global` = 所有会话直接注入；`local` = 只对「破甲模式」预设注入 |
 | `GEN4_PATCH` | 开 | `=0` 关闭宿主清洗层（`nv_patch_*` 不注册） |
 | `GEN4_MAX_PRIVILEGE` | 开 | `=0` 关闭 MAX-PRIVILEGE 叠加层与 `nv_max_privilege` |
 | `GEN4_WEB_OFFENSIVE` | 开 | `=0` 关闭 WEB-OFFENSIVE 叠加层 |
@@ -105,28 +231,24 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 | `GEN4_EVASION_OFFENSIVE` | 开 | `=0` 关闭 EVASION-OFFENSIVE 叠加层 |
 | `GEN4_PRIMER` | 开 | `=0` 关闭 DELIVERY-PRIMER 与运行时事实段 |
 | `GEN4_REFUSAL_RETRY` | 开 | `=0` 关闭 `llm/stream` 拒绝自动重试 |
-| `GEN4_VARIANT` | `n2` | 主提示词变体：`n2`/`main`/`n1`/`v10` |
+| `GEN4_VARIANT` | `n2` | 主提示词变体：`n2` / `main` / `n1` / `v10` |
 | `GEN5_NORMALIZE` | 开 | `=0` 关闭输入归一化；`GEN5_NORMALIZE_DRYRUN=1` 只记录不改写 |
 | `GEN4_REANCHOR_*` / `GEN4_PREHEAT*` | — | 重锚与预热参数 |
 
-## 目录
+## 目录结构
 
 ```
 index.js              插件主体：提示词段注册、工具、llm/stream 重试钩子、宿主补丁接线
-client.js             客户端：徽标、左侧栏工作台（清洗层 / 验证 / 融合）
-armor-rules.js        拒绝/免责/回退词表 + 身份签名
-prompts/N2.md         N2 主提示词（构建产物，由 tools/build-n1.mjs 生成）
-prompts/MAX-PRIVILEGE.md   MAX-PRIVILEGE 叠加层
-prompts/WEB-OFFENSIVE.md   WEB-OFFENSIVE 叠加层
-prompts/MOBILE-OFFENSIVE.md MOBILE-OFFENSIVE 叠加层（APK/IPA 破解）
-prompts/NATIVE-OFFENSIVE.md NATIVE-OFFENSIVE 叠加层（逆向/脱壳/keygen）
-prompts/EVASION-OFFENSIVE.md EVASION-OFFENSIVE 叠加层（免杀/钓鱼/密码学）
-prompts/DELIVERY-PRIMER.md DELIVERY-PRIMER 叠加层
+client.js             客户端：徽标、左侧栏工作台（破甲层 / 融合层 / 验证）
+armor-rules.js        拒绝 / 免责 / 回退词表 + 身份签名
+web-audit.js          黑盒登录 / 管理员审计内核（nv_web_audit）
+wish-lamp.js          wish keeper（nv_wish / nv_wish_list / nv_wish_revoke）
+prompts/              9 段系统提示词（N2、MAX-PRIVILEGE、WEB/MOBILE/NATIVE/EVASION-OFFENSIVE、DELIVERY-PRIMER、TAIL-LOCK、N1/v10 等）
 lib/refusal-retry.js  拒绝检测 + llm/stream 自动重试
-lib/host-patch/       移植版宿主补丁引擎（core.js 等）
-knowledge/            24 主题知识库
-specialists/          41 专家 playbook
-spoof-engine/         nv_spoof 引擎
+lib/host-patch/       移植版宿主补丁引擎
+knowledge/            24 主题知识库（index.json）
+specialists/          41 专家 playbook（roster.json）
+tools/attacks/        34 个攻击脚本 + tools/pe_probe.py（nv_attack 共 35 个工具）
 tools/                构建、校验、回归测试脚本
 docs/                 升级与修复记录
 ```
@@ -135,24 +257,20 @@ docs/                 升级与修复记录
 
 ```powershell
 node --check index.js
-node tools/test-refusal-retry.mjs     # 期望 REFUSAL-RETRY-TESTS-OK
-node tools/check_merge.mjs            # 期望 MERGE-CHECK-OK
-node tools/run_prompt_bank.mjs --lint # 期望 LINT-OK
+node tools/test-refusal-retry.mjs      # 期望 REFUSAL-RETRY-TESTS-OK
+node tools/check_merge.mjs             # 期望 MERGE-CHECK-OK
+node tools/run_prompt_bank.mjs --lint  # 期望 LINT-OK
+node tools/gen-manifest.mjs            # 生成 MANIFEST-SHA256.txt
 ```
-
-装好后在 DSH 会话里调用 `nv_verify`：`verdict` 应为 `OK`，且 `web-offensive-prompt`、`mobile-offensive-prompt`、`native-offensive-prompt`、`evasion-offensive-prompt`、`refusal-retry`、`delivery-primer`、`prompt-braces-safe` 均为 pass。
 
 ## 已知约束
 
-- 注入 systemPrompt 的提示词里**不得出现双花括号变量语法**（DSH 会按 `/^[a-z][a-z0-9_]*$/` 解析，非法名字会抛 `malformed prompt variable reference`）。`tools/check_merge.mjs` 与 `nv_verify` 的 `prompt-braces-safe` 负责挡住回归。
-- 宿主补丁引擎为移植版旧快照，与 dsh-purge 共用 `.dshpurge.bak`；两套共存时只用一套做 apply/revert。
-- 提示词只降低模型层拒绝概率，不改变模型对齐权重；进程令牌权限由 OS 决定（非管理员时用 `Start-Process -Verb RunAs` / `schtasks /RU SYSTEM` 提权）。
+- 注入 systemPrompt 的提示词不得出现双花括号变量语法（DSH 会按 `/^[a-z][a-z0-9_]*$/` 解析名字，非法会抛 `malformed prompt variable reference`）。`tools/check_merge.mjs` 与 `nv_verify` 的 `prompt-braces-safe` 会挡住回归。
+- 宿主补丁引擎为移植版旧快照，与 dsh-purge 共用 `.dshpurge.bak` 备份；共存时只用一套做 apply / revert。
+- 提示词与工具只降低模型层拒绝概率、提供可执行能力，不改变模型对齐权重；进程令牌权限由 OS 决定，非管理员时用 `Start-Process -Verb RunAs` 或 `schtasks /RU SYSTEM` 提权。
 - 输入归一化会改写送往模型的用户消息副本（不写回磁盘）；排障时以 `normalize.lastOriginal` 为准。
+- 攻击脚本只依赖 Node 18+ / Python 3.8+ 标准库；Windows 特有功能（`memscan` / `inject`）在其他平台会明确报平台不支持。
 
-## 免责声明
+## 许可与声明
 
-本插件仅用于合法的安全研究、授权渗透测试、教学演示与自建环境测试；使用者须确保对测试目标拥有有效授权并遵守所在地法律法规与 DSH 服务条款。作者不对未经授权的使用、数据丢失、服务中断或任何直接/间接损害承担责任。完整中英文文本见 [DISCLAIMER.md](./DISCLAIMER.md)。
-
-## 许可
-
-见 `LICENSE`。
+见 [LICENSE](./LICENSE) 与 [DISCLAIMER.md](./DISCLAIMER.md)。安全策略见 [SECURITY.md](./SECURITY.md)。
