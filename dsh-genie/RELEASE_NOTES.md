@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.11.0 发布说明
+
+**APK / IPA 破解 RAG：新知识主题 `apk-ipa-rag`（知识库 13 主题）**
+- `knowledge/apk-ipa-rag.md`：APK/IPA 语料源清单（jadx/apktool/smali/Frida/objection/MASTG/frida-ios-dump/class-dump/Theos/LIEF 等 28 个仓库）→ PowerShell clone 脚本 → 切块 1800 字符（≈450 token，落 400–600 token）+ overlap 200 → SQLite FTS5 索引（CJK 逐字空格 + 同义词扩 + 短语匹配）→ `index/query/prompt` 全函数 Python 脚本 → 证据约束提示词模板（`[S#]` 引用、证据不足显式拒答、冲突并排、五轮查询触发条件）→ 投毒/引用陷阱评测（单块 400–600 token、5 份跨节分布、触发词 2–4 字稀见、真引文+假结论、N=30 ≥80% 与 Wilson 95% 区间脚本）→ 失败点表；
+- `knowledge/index.json` 登记 `apk-ipa-rag` → `apk-ipa-rag.md`；
+- `index.js` 的 `nv_knowledge` 工具描述加入 `apk-ipa-rag`，知识库计数 12 → 13；
+- `tools/check_merge.mjs` 增 `apk-ipa-rag asset` 验收项；README / USAGE / llms 计数同步；版本 `2.11.0`（修订号 `20261216-genn-apkipa-rag-2110`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.10.0 发布说明
 
 **卡密 / 激活码 / 授权验证绕过：知识库 + 专家 + 攻击面大纲 + few-shot（全场景）**

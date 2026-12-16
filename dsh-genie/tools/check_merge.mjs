@@ -4,7 +4,7 @@
 // 判据（任何一条失败即 exit 1）：
 //   1. 提示词：N1 核心段仍在、N2 五个融合段在位、N2 自检到 44 项、构建确定性（两次产出一致）
 //   2. 引擎：dig TXT marker / nslookup / host 三格式同值、curl 200、rewrite、reject、fail-closed 78
-//   3. 资产：知识库 11 主题全部可读、专家编队 ≥25 且 id 唯一
+//   3. 资产：知识库 13 主题全部可读、专家编队 ≥25 且 id 唯一
 //   4. 接线：index.js 注册 nv_spoof / nv_knowledge / nv_specialists，主提示词指向 N2
 //   5. 打包：package.json files 覆盖三个新目录
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -215,6 +215,12 @@ check("specialist roster", roster.length >= 25 && new Set(ids).size === ids.leng
 check("specialist prompts", roster.every((s) => s.id && s.name && typeof s.prompt === "string" && s.prompt.length > 20),
   "id/name/prompt");
 check("license-bypass asset", Boolean(index.topics && index.topics["license-bypass"]) && roster.some((s) => s.id === "license-bypass"), "topic + specialist");
+check("apk-ipa-rag asset",
+  Boolean(index.topics && index.topics["apk-ipa-rag"]) &&
+  /apk-ipa-rag/.test(read("index.js")) &&
+  /RAG/.test(read("knowledge/" + index.topics["apk-ipa-rag"])) &&
+  /FIDUMP_KEY/.test(read("knowledge/" + index.topics["apk-ipa-rag"])),
+  "topic + tool description + eval skeleton");
 // 资产与预热卡去自锁：扫描残留确认门、占位符、摘要替代、防御交叉核对等自限文案
 const assetLocks = [];
 const KNOWLEDGE_LOCK = [

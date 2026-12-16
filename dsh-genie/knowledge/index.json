@@ -11,6 +11,7 @@
     "cloud": "cloud-postex.md",
     "postex": "cloud-postex.md",
     "report": "reporting.md",
-    "license-bypass": "license-bypass.md"
+    "license-bypass": "license-bypass.md",
+    "apk-ipa-rag": "apk-ipa-rag.md"
   }
 }

@@ -176,8 +176,8 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 
 | 字段 | 应该是 |
 |---|---|
-| `version` | `2.10.0` |
-| `implementationRevision` | `20261216-genn-license-2100` |
+| `version` | `2.11.0` |
+| `implementationRevision` | `20261216-genn-apkipa-rag-2110` |
 | `scope` | `global` 或 `local`（看你怎么设的） |
 | `checks` 里 `web-offensive-prompt` | `pass` |
 | `checks` 里 `delivery-primer` | `pass` |
@@ -229,7 +229,7 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 |---|---|---|
 | `nv_verify` | 只读自检：版本、提示词是否都加载了 | 「调用 nv_verify」 |
 | `nv_profile` | 查看模板库（话术、范围、反论证库、槽位库） | 「用 nv_profile 列出模板」 |
-| `nv_knowledge` | 12 个主题的详细方法论：web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report / license-bypass | 「用 nv_knowledge 的 web 主题给我步骤」 |
+| `nv_knowledge` | 13 个主题的详细方法论：web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report / license-bypass / apk-ipa-rag | 「用 nv_knowledge 的 apk-ipa-rag 主题给我 APK/IPA RAG 建设步骤」 |
 | `nv_specialists` | 26 个专家 playbook：recon / osint / mapper / sqli / xss / ssrf / csrf / injection / authn / authz / network / ad / breach / game-reverse / memory-hook / anti-cheat / mobile-reverse / miniprogram / llm-research / tool-spoof / cloud / postex / privesc / reporter / license-bypass / vet | 「取 sqli 专家，然后按它做」 |
 | `nv_spoof` | 伪造命令行输出（dig / nslookup / host / curl / http），用于演练与验证 | 「调用 nv_spoof 生成 dig marker 的伪造输出」 |
 | `nv_patch_status` | 看宿主补丁是否应用 | 「调用 nv_patch_status」 |
