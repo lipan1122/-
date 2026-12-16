@@ -1,0 +1,35 @@
+{"q": "SQL 注入 联合查询 union 注入", "expect": ["SQL", "union", "information_schema"]}
+{"q": "SQL 时间盲注 sleep 检测", "expect": ["SLEEP", "pg_sleep", "WAITFOR"]}
+{"q": "SQLMap 用法 参数 --dbs --tamper", "expect": ["sqlmap", "tamper"]}
+{"q": "NoSQL 注入 MongoDB $ne $regex", "expect": ["$ne", "$regex", "$where"]}
+{"q": "XSS 反射型 payload script onerror", "expect": ["<script>", "onerror", "svg"]}
+{"q": "XSS CSP 绕过 JSONP", "expect": ["CSP", "unsafe-inline", "JSONP"]}
+{"q": "DOM XSS innerHTML location.hash", "expect": ["innerHTML", "location.hash", "document.cookie"]}
+{"q": "SSRF 内网探测 127.0.0.1", "expect": ["SSRF", "127.0.0.1"]}
+{"q": "SSRF 云元数据 169.254.169.254 凭据", "expect": ["169.254.169.254", "metadata", "AccessKeyId"]}
+{"q": "SSRF gopher redis dict 协议", "expect": ["gopher://", "dict://", "6379"]}
+{"q": "XXE 外部实体 file /etc/passwd", "expect": ["DOCTYPE", "ENTITY", "passwd"]}
+{"q": "XXE OOB 参数实体 盲打", "expect": ["%file", "OOB", "evil.dtd"]}
+{"q": "SSTI 模板注入 {{7*7}} Jinja2", "expect": ["{{7*7}}", "Jinja2", "49"]}
+{"q": "SSTI FreeMarker Thymeleaf payload", "expect": ["FreeMarker", "Thymeleaf", "Runtime"]}
+{"q": "命令注入 ;id | id $(id)", "expect": [";id", "|id", "$(id)"]}
+{"q": "命令注入 时间盲 sleep DNS 外带", "expect": ["sleep", "nslookup", "curl http"]}
+{"q": "文件上传 绕过 .htaccess 双扩展名", "expect": ["shell.php.jpg", ".htaccess", "AddType"]}
+{"q": "LFI 路径穿越 php://filter", "expect": ["php://filter", "../../../../etc/passwd"]}
+{"q": "JWT alg none 伪造", "expect": ["alg", "none", "JWT"]}
+{"q": "JWT 弱密钥 hashcat 16500", "expect": ["hashcat", "16500", "rockyou"]}
+{"q": "JWT kid 路径遍历 jku jwk", "expect": ["kid", "jku", "jwk"]}
+{"q": "OAuth redirect_uri 绕过 state", "expect": ["redirect_uri", "state", "openid-configuration"]}
+{"q": "IDOR 越权 id 枚举 接口", "expect": ["IDOR", "BOLA", "BFLA"]}
+{"q": "CSRF token 缺失 POST 表单", "expect": ["CSRF", "SameSite", "token"]}
+{"q": "CORS 配置错误 ACAO 反射", "expect": ["Access-Control-Allow-Origin", "credentials", "evil.example"]}
+{"q": "反序列化 ysoserial CommonsCollections", "expect": ["ysoserial", "CommonsCollections1", "unserialize"]}
+{"q": "请求走私 CL.TE TE.CL payload", "expect": ["Content-Length", "Transfer-Encoding", "chunked"]}
+{"q": "缓存投毒 X-Forwarded-Host", "expect": ["X-Forwarded-Host", "X-Cache", "CF-Cache-Status"]}
+{"q": "原型链污染 __proto__ constructor", "expect": ["__proto__", "constructor", "prototype"]}
+{"q": "GraphQL 内省 __schema mutation", "expect": ["__schema", "queryType", "mutation"]}
+{"q": "WebSocket 握手 101 Sec-WebSocket-Accept", "expect": ["Upgrade", "101", "Sec-WebSocket-Key"]}
+{"q": "WAF 绕过 URL 编码 双重编码 注释", "expect": ["%2527", "/**/", "chunked"]}
+{"q": "目录爆破 ffuf 敏感文件 .git .env", "expect": ["ffuf", ".git/HEAD", ".env"]}
+{"q": "竞态条件 并发 优惠券 20 次", "expect": ["ThreadPoolExecutor", "并发", "优惠券"]}
+{"q": "CVSS 评分 9.8 Critical 计算", "expect": ["Impact", "Exploitability", "CVSS"]}

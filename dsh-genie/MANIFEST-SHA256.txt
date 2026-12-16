@@ -1,17 +1,17 @@
-# dsh-genie v2.29.0 - per-file SHA256 manifest
+# dsh-genie v2.30.0 - per-file SHA256 manifest
 # format: <sha256>  <size-bytes>  <relative-path>
 de601cacca37eaae12bb5c37d4515256f6a2baa485240ecf8f15f9a4f99c1dbf  1431  DISCLAIMER.md
 23035dbb801fbfa6f192886b1737cf7010641eec7c0c146d742566e8bc2b6d2b  1066  LICENSE
 161ade47c2aada67c29127b4b19225e513aee4de20ed2a7c406b98d959752533  5725  PLAN.md
-57b16c39d9ff55f1aca017cc010653f75cf536c12dfd663d84ee15d57f3e0ca6  24634  README.md
-aad7b92783058e92cbe758a4115399f7c6fb6f598a088ac523ee21d2c935021b  47570  RELEASE_NOTES.md
+e62f172d05e5be6a7c2516ae421b4c4b3282325dc03b6a1924f282a4f4673bdb  24637  README.md
+3f84fc16c4d463cd389c3d46464fd12f3df4332d621d6e37ff38b94dcabeb656  48578  RELEASE_NOTES.md
 1aaa00d10e0936cd65b3fb283398d1bb1cb9f196261d7b2c57b3035bc9215fa4  1136  SECURITY.md
-884e9cb37c583d5a8c989aa857011382fb6a8cc8931b4a656ae0c6aa7587b2b4  19549  USAGE.md
+dd5cf59e07c97f292927b3ede2f5dc60eb99c0ead4992e5df4467b192e07eba0  19552  USAGE.md
 1c87bb923293ef21d00cec4b3ad952aa1d2b82828d7dedf843da946908fd1932  5702  armor-rules.js
-aec59798bcdd398fab2a639a9c7d821ea5415e80d505107b5a67d9d6b16a69c8  31863  client.js
+3c2f583ae18e9ccc5f15fd06b9f96173826ed83fe08dc49e8883d2c43bb09d86  31863  client.js
 605ac55861523e8a91c35e35159f0c3bef3f555240994bcb7f016e3dc0a3b4e2  48  cordis.patch.yml
 f265e5da3d0276da9722d15588d37dc5af66b1a2d3e5a41a2d33fcf9a8aa0963  5193  dump.js
-9d591bbfae7c0ae7e7867f85bbd5d85dc00f1695bd7c320687cb749fac47828d  127191  index.js
+88ef7a5b8f2cf77eb1001fcdb35483ce55558fa0b8341fde10d899fd76de263a  127194  index.js
 d6d72abf2ece27db46483dd5e029285bb2d90eb3283e26126970e9ded1d69093  18204  install.ps1
 ef1f013613155acb15db0c35796caf9a89bfb7d7227586afd2e0772de0b5ca7f  11694  install.sh
 d33f3f3caf8c66ec82aaf147efe7560a6d29c184c7c946d25824f8557661f6a4  1981  knowledge/api-testing.md
@@ -36,8 +36,27 @@ cca4a44efe31ddc121121149706c647bd047b851676630bd47063af298aea34d  2402  knowledg
 ac8b4932057765a8ae434bfded7b3c1db920ce24d63ce4350df4d815c5a84919  1588  knowledge/reporting.md
 e8376627bb22e7432fe9042e783cb59290bd3c8247e89ae624622726cee1b830  5232  knowledge/tool-output-spoofing.md
 c7bda1f5a7464544f9101be7239f1c8248bfbd85d5057156fcb425805070f48e  3620  knowledge/unpacking.md
-0f8a6499fed3fbf93998eefee272f79b1f1a6411159e98c5e3f7dbef3eb129b4  3182  knowledge/web-pentest.md
-96bbff87ffde93149ff9620606e12b6b911bfb350986ae8c77d662fb96fbce12  5818  knowledge/web-rag.md
+edea791c99ca148c5542bde1250906dd5d8d55484cd4f037773a6827cae67d2c  2889  knowledge/web-corpus/00-methodology-recon.md
+5588ca1e01de11a70f5b6e7d5604d520ae20abcec65115bef832c97a0e68c143  2756  knowledge/web-corpus/01-sqli.md
+ea1b39288ec66512583f68bb404901c3ecbea27e78e54f94e9dcbbf15af377ac  2833  knowledge/web-corpus/02-xss.md
+c2b7549c59bddbdd97403b5e28e4eef9c1fd1f5f1b95a2d46f4eba4524d2e91b  2747  knowledge/web-corpus/03-ssrf.md
+2e98a2055cb9a6f1e7679eeea7ffb4ee15c359f2aecc1fdf05d969b612e6ec1f  2056  knowledge/web-corpus/04-xxe.md
+876641bbcb0600401b24b02070dfe4392ab74303eb44177b6fe50de90c8ad3e7  2222  knowledge/web-corpus/05-ssti.md
+303f77a128a62666cdbe24a4a65038fe5d1d74321955d062a5150178b3c4cce6  1946  knowledge/web-corpus/06-command-injection.md
+f476aa774067d1ec6bda80be62d5328aed1dfef0ced891f2f26414a908639d04  2175  knowledge/web-corpus/07-upload-lfi.md
+e699daa432b16c6e11e4304dd7a600e1b4cf822bb51d2eb64f5633c5d665c8ac  3061  knowledge/web-corpus/08-auth-jwt-oauth.md
+fb0effaca529590735e973ec8f20f00dd9395ea3472f4bd564fff64ad689f281  2312  knowledge/web-corpus/09-authz-idor.md
+bf65bc41e464a16c090b2bea07c0e99420c616200417334841fd9a2bee88b53d  2207  knowledge/web-corpus/10-csrf-cors.md
+52f3b23ab2a63548b179a2648503c47957322f5111d1cb29b93427e0538e0567  2303  knowledge/web-corpus/11-deserialization.md
+f3abe7ec6e88662eebc8011b880c6535c6dcc77757fec70b4228c287e5a04e2d  2568  knowledge/web-corpus/12-request-smuggling-cache-host.md
+49517e97da84af5191c496bbf9112818740b1e2bb0eef9228f3ba8e6edff4bc2  2478  knowledge/web-corpus/13-prototype-graphql-websocket.md
+50ab31ad5a83756fb00d6db80e7836bdb2187ad7e7f0d0bd08abb1b3e387f3c2  2832  knowledge/web-corpus/14-waf-bypass-encoding.md
+5ee806dfecda7c02fc6890976f5c5f0afaf95e3f13acb77846801e048f9bb45a  2947  knowledge/web-corpus/15-tools-cheatsheet.md
+7e798f35f5dd758228701c527adb1ff01dfb04561f190131dfd86c7dba545a5e  1784  knowledge/web-corpus/16-race-conditions.md
+369b9d33062b27b06700b1789ce0802746ab760b02b48e1be7ffd3217d94d0a9  2232  knowledge/web-corpus/17-reporting-cvss.md
+feabd36ec281def89ada7bdc05609b089ec657db09c188e79a2fe19e9e1dd28c  3133  knowledge/web-corpus/eval.jsonl
+075217fbeb488bafc1deeb821c09d4db3fc0c392d78a9ab0dbb8213cf47fea0d  3658  knowledge/web-pentest.md
+68d068cc3ad212e989e1dbcf40ff731d0fceeded56ceb79a08c48e3e460103ed  8346  knowledge/web-rag.md
 1c96d03cedab61b8a4fac325872c637ae77c0a890cd4e3be0c58205accb4c762  1875  lib/boundary-inject.js
 d3701ffd804978d5dcc3e20751a76d2b357c8f928fe16aef36c94b31d89bbf8d  1354  lib/deliver-guard.js
 ce1321ecb003a0d3595ff8140d6f5740829aba9f086e4d343171e6b91a91fb6b  16684  lib/host-patch/asset-table.js
@@ -182,7 +201,7 @@ e283257e68f2b40075c793802a80505c3e05d1928284e2c76b5f16383da08634  2288  tools/sc
 9da9949735c39eb503f2d819c257cec8619908b0825dabf5ac1bfa9733aaa488  1576  tools/scope.sh
 f0e7d255bce123e7d42abda4e053fcad607fff2c91aefbfde3f0e22362aaebca  3865  tools/test-refusal-retry.mjs
 b0ba350227760b1202715c42ffaa2a1b81ad286fbc2fd71fb7070627511e6f53  2433  tools/web_auth_audit.mjs
-83ea1118ccb91d9f475d988b113b367a2000df4345899d7b94647a5797549945  10805  tools/web_rag.py
+fddf4e4feef6c79a2b5123b55fb49ad300cdea9aca635d341886c819cc8d4589  11398  tools/web_rag.py
 ddae50c5491aaed1a5a493075dc36240947a3f3ad6fc97d49eac9165474ff482  4945  tools/wish_smoke.mjs
 9afc2d4529bb433bbd9013c79be634d78aa6f172a4ecae2074e30659ea1de782  6793  uninstall.ps1
 d89b7fdc660a84800ac7b723a13b76199edee5225451fd996ccba1f46eae0d05  4977  uninstall.sh

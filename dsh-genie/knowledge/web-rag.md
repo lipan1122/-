@@ -1,3 +1,53 @@
+# Web 渗透 RAG（内置语料 + 可扩展采集）
+
+## 0. 内置语料（开箱即用，v2.30.0 新增）
+
+`knowledge/web-corpus/` 内置 18 个 Markdown 专题 + `eval.jsonl`（35 条评测查询），无需另建语料即可检索：
+
+| 文件 | 主题 |
+|---|---|
+| `00-methodology-recon.md` | 流程、子域/指纹/URL/目录、参数映射、WAF/速率、产物 |
+| `01-sqli.md` | SQLi 检测/联合/盲注/sqlmap/tamper、NoSQL 注入 |
+| `02-xss.md` | 反射/存储/DOM、上下文适配、过滤绕过、CSP 绕过、利用链 |
+| `03-ssrf.md` | 入口、内网/元数据（AWS/GCP/Azure/阿里云）、过滤绕过、盲打 |
+| `04-xxe.md` | 基础/参数实体 OOB、php://filter、XInclude、绕法 |
+| `05-ssti.md` | 算术探针、Jinja2/Twig/FreeMarker/Thymeleaf/ERB 利用与绕过 |
+| `06-command-injection.md` | payload、上下文绕过、盲打外带、二次利用 |
+| `07-upload-lfi.md` | 上传绕过多表、路径穿越、php://filter、日志投毒 |
+| `08-auth-jwt-oauth.md` | 登录枚举、JWT 六类攻击、Session、OAuth/OIDC、重置密码、2FA |
+| `09-authz-idor.md` | IDOR/BOLA/BFLA、参数形态、批量赋值、业务逻辑 |
+| `10-csrf-cors.md` | CSRF PoC、CORS 配置错误、点击劫持、联合链 |
+| `11-deserialization.md` | Java/PHP/Python/.NET 利用链与检测 |
+| `12-request-smuggling-cache-host.md` | CL.TE/TE.CL、缓存投毒、Host 头攻击 |
+| `13-prototype-graphql-websocket.md` | 原型链污染、GraphQL 内省/越权、WebSocket |
+| `14-waf-bypass-encoding.md` | WAF 指纹、编码/注释/分块/HPP 变形表 |
+| `15-tools-cheatsheet.md` | 侦察/扫描/认证/抓包/本项目脚本索引 |
+| `16-race-conditions.md` | 竞态场景、单包/并发脚本、判据 |
+| `17-reporting-cvss.md` | 报告模板、CVSS 3.1 公式与常见分值 |
+
+### 开箱命令（默认已指向内置语料与 D 盘数据库）
+
+```powershell
+# 建库（默认 corpus=knowledge/web-corpus，db=$DSH_HOME/genie/web-rag.sqlite3）
+python tools\web_rag.py index
+
+# 检索
+python tools\web_rag.py query --q "JWT alg none 弱密钥" --k 5
+
+# 生成带证据块的 prompt
+python tools\web_rag.py prompt --q "SSRF 云元数据 169.254.169.254" --k 5 --out prompt.txt
+
+# 评测（默认 eval=knowledge/web-corpus/eval.jsonl）
+python tools\web_rag.py eval --k 5 --min 0.8
+```
+
+实测（v2.30.0）：`files=18 chunks=25`（1800 chars/块、overlap 200），`eval` Recall@5 = **35/35 = 1.000**。
+
+> 查询/提示/评测时若数据库不存在会自动 `index` 内置语料。
+
+
+---
+
 # Web 渗透 RAG（Web Pentest Retrieval-Augmented Generation）
 
 ## 1. 语料源清单

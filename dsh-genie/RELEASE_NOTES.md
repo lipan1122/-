@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v2.30.0 发布说明
+
+**内置 Web 渗透 RAG 语料（18 专题 + 35 条评测）+ web_rag.py 默认指向内置语料**
+- 新增 `knowledge/web-corpus/`：18 个 Markdown 专题（方法论/侦察、SQLi+NoSQL、XSS、SSRF、XXE、SSTI、命令注入、上传+LFI、认证/JWT/OAuth、越权 IDOR、CSRF/CORS、反序列化、请求走私/缓存投毒/Host、原型链+GraphQL+WebSocket、WAF 绕过、工具速查、竞态、报告/CVSS）+ `eval.jsonl`（35 条查询）；
+- `tools/web_rag.py`：`--corpus/--db/--eval` 全部变为可选默认（corpus=knowledge/web-corpus，db=$DSH_HOME/genie/web-rag.sqlite3，eval=knowledge/web-corpus/eval.jsonl）；query/prompt/eval 在 db 不存在时自动 index；
+- 实测：`files=18 chunks=25`，`eval` Recall@5 = 35/35 = 1.000；
+- `knowledge/web-rag.md` 增加「内置语料」章节与开箱命令；`knowledge/web-pentest.md` 追加 RAG 入口说明；
+- 版本 `2.30.0`（修订号 `20261216-genn-webrag-2300`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.29.0 发布说明
 
 **破甲到顶：边界注入默认开启 + 路由真裁剪 + 运行时交付保障**

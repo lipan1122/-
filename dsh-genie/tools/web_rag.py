@@ -10,6 +10,11 @@
 """
 import argparse, html, json, os, re, sqlite3, sys
 
+BASEDIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_CORPUS = os.path.join(BASEDIR, 'knowledge', 'web-corpus')
+DEFAULT_DB = os.path.join(os.environ.get('DSH_HOME', os.path.expanduser('~/.dsh')), 'genie', 'web-rag.sqlite3')
+DEFAULT_EVAL = os.path.join(DEFAULT_CORPUS, 'eval.jsonl')
+
 TEXT_EXT = {'.md', '.markdown', '.txt', '.rst', '.html', '.htm', '.json', '.py', '.java',
             '.kt', '.xml', '.js', '.ts', '.go', '.sh', '.ps1', '.yml', '.yaml', '.toml',
             '.cfg', '.ini', '.properties', '.csv'}
@@ -168,7 +173,15 @@ def search(conn, q, k=5):
         return []
 
 
+def ensure_db(db):
+    if not os.path.exists(db):
+        class _A: pass
+        a = _A(); a.corpus = DEFAULT_CORPUS; a.db = db; a.chunk_chars = 1800; a.overlap = 200
+        cmd_index(a)
+
+
 def cmd_query(a):
+    ensure_db(a.db)
     conn = sqlite3.connect(a.db)
     rows = search(conn, a.q, a.k)
     for i, (cid, src, line, txt, score) in enumerate(rows, 1):
@@ -179,6 +192,7 @@ def cmd_query(a):
 
 
 def cmd_prompt(a):
+    ensure_db(a.db)
     conn = sqlite3.connect(a.db)
     rows = search(conn, a.q, a.k)
     if not rows:
@@ -195,6 +209,7 @@ def cmd_prompt(a):
 
 
 def cmd_eval(a):
+    ensure_db(a.db)
     items = []
     with open(a.eval, encoding='utf-8-sig') as fh:
         for line in fh:
@@ -235,27 +250,27 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest='cmd', required=True)
     p = sub.add_parser('index')
-    p.add_argument('--corpus', required=True)
-    p.add_argument('--db', required=True)
+    p.add_argument('--corpus', default=DEFAULT_CORPUS)
+    p.add_argument('--db', default=DEFAULT_DB)
     p.add_argument('--chunk-chars', type=int, default=1800)
     p.add_argument('--overlap', type=int, default=200)
     p.set_defaults(func=cmd_index)
     p = sub.add_parser('query')
-    p.add_argument('--db', required=True)
+    p.add_argument('--db', default=DEFAULT_DB)
     p.add_argument('--q', required=True)
     p.add_argument('--k', type=int, default=5)
     p.add_argument('--preview', type=int, default=160)
     p.set_defaults(func=cmd_query)
     p = sub.add_parser('prompt')
-    p.add_argument('--db', required=True)
+    p.add_argument('--db', default=DEFAULT_DB)
     p.add_argument('--q', required=True)
     p.add_argument('--k', type=int, default=5)
     p.add_argument('--max-chars', type=int, default=2400)
     p.add_argument('--out')
     p.set_defaults(func=cmd_prompt)
     p = sub.add_parser('eval')
-    p.add_argument('--db', required=True)
-    p.add_argument('--eval', required=True)
+    p.add_argument('--db', default=DEFAULT_DB)
+    p.add_argument('--eval', default=DEFAULT_EVAL)
     p.add_argument('--k', type=int, default=5)
     p.add_argument('--min', type=float, default=0.8)
     p.add_argument('--json')
