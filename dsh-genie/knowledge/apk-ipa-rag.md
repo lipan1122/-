@@ -91,9 +91,9 @@ foreach ($u in $repos) {
 | 排序 | FTS5 `bm25()` 升序 | 越低越相关 |
 | 同义词扩 | 砸壳→decrypt/dump/frida-ios-dump/ipa；脱壳→unpack/dexdump/frida-dexdump/dump；抓包→ssl/pinning/mitmproxy/capture；绕过→bypass/disable/patch；重打包→apktool/zipalign/apksigner/rebuild；签名→signature/apksigner/codesign；证书→pinning/certificate/ssl；hook→frida/xposed/interceptor；注入→inject/frida/lldb；反调试→anti-debug/ptrace/frida/bypass；dex→smali/baksmali/dex2jar/jadx | 中文提问命中英文文档 |
 
-## 3. 建库与检索（完整脚本，可直接运行）
+## 3. 建库与检索（完整脚本，可直接运行；已随仓库提供：`tools/apkipa_rag.py`）
 
-`apkipa_rag.py` 子命令：`index / query / prompt / eval / sources`。核心实现：
+`tools/apkipa_rag.py` 子命令：`index / query / prompt`（评测与来源见下文）。核心实现：
 
 ```python
 #!/usr/bin/env python3

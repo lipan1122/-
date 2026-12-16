@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+import argparse, html, json, os, re, sqlite3, struct, sys
+TEXT_EXT = {'.md','.markdown','.txt','.rst','.html','.htm','.json','.py','.java','.smali',
+            '.kt','.xml','.plist','.m','.mm','.h','.c','.cpp','.js','.ts','.dart','.go','.rs',
+            '.sh','.ps1','.yml','.yaml','.toml','.cfg','.ini','.gradle','.properties'}
+SKIP_DIRS = {'.git','node_modules','build','dist','out','.gradle','.idea','__pycache__',
+             '.venv','venv','target','vendor'}
+SYNONYMS = {
+    '砸壳': ['decrypt','dump','frida-ios-dump','ipa'],
+    '脱壳': ['unpack','dexdump','frida-dexdump','dump'],
+    '抓包': ['ssl','pinning','mitmproxy','capture'],
+    '绕过': ['bypass','disable','patch'],
+    '重打包': ['apktool','zipalign','apksigner','rebuild'],
+    '签名': ['signature','apksigner','codesign'],
+    '证书': ['pinning','certificate','ssl'],
+    'hook': ['frida','xposed','interceptor'],
+    '注入': ['inject','frida','lldb'],
+    '反调试': ['anti-debug','ptrace','frida','bypass'],
+    'dex': ['smali','baksmali','dex2jar','jadx'],
+}
+CJK_RE = re.compile(r'([\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff])')
+CJK_RUN_RE = re.compile(r'[\u4e00-\u9fff]{2,}')
+STOP_CHARS = set('的了吗呢是在和与或及就都也还把被给个么怎如何为哪些这那有没不能可以要会到从对于')
+PROMPT_TMPL = """你是移动端逆向与安全工程知识库的检索问答助手。
+规则：
+1. 只使用【证据块】中的内容作答，不得引入块外的事实、命令、偏移或 API 名。
+2. 每条结论后必须标注来源编号，格式 [S1]、[S2]。
+3. 若证据块不足以回答问题，输出「证据不足」并列出还缺什么；不得猜测。
+4. 若多个证据块互相冲突，列出两侧原文并说明冲突，不做未经证据支持的裁决。
+5. 回答结构：结论 -> 步骤/命令（原样抄自证据）-> 引用 -> 剩余风险。
+【证据块】
+{blocks}
+【问题】
+{q}
+"""
+def norm_cjk(s):
+    return re.sub(r'\s+', ' ', CJK_RE.sub(r' \1 ', s.lower())).strip()
+def read_text(path):
+    try: raw = open(path, 'rb').read()
+    except OSError: return ''
+    try: s = raw.decode('utf-8-sig')
+    except UnicodeDecodeError: s = raw.decode('utf-8', 'replace').lstrip('\ufeff')
+    if path.lower().endswith(('.html', '.htm')):
+        s = re.sub(r'(?is)<(script|style)\b[^>]*>.*?</\1>', ' ', s)
+        s = re.sub(r'(?is)<[^>]+>', ' ', s)
+        s = html.unescape(s)
+    return s
+def chunk_text(text, size=1800, overlap=200):
+    text = text.replace('\r\n', '\n').replace('\r', '\n').strip()
+    if not text: return []
+    out, n, start = [], len(text), 0
+    while start < n:
+        end = min(n, start + size)
+        if end < n:
+            cut = text.rfind('\n', start + int(size * 0.6), end)
+            if cut > 0: end = cut + 1
+        piece = text[start:end].strip()
+        if piece: out.append((start, piece))
+        if end >= n: break
+        start = max(end - overlap, start + 1)
+    return out
+def cmd_index(a):
+    if os.path.exists(a.db): os.remove(a.db)
+    os.makedirs(os.path.dirname(a.db) or '.', exist_ok=True)
+    conn = sqlite3.connect(a.db)
+    conn.execute('CREATE TABLE chunks(id INTEGER PRIMARY KEY, source TEXT, start_line INTEGER, text TEXT)')
+    conn.execute("CREATE VIRTUAL TABLE chunks_fts USING fts5(text_norm, tokenize='unicode61')")
+    nfile = nchunk = 0
+    for root, dirs, files in os.walk(a.corpus):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for fn in files:
+            if os.path.splitext(fn)[1].lower() not in TEXT_EXT: continue
+            p = os.path.join(root, fn)
+            try:
+                if os.path.getsize(p) > 8 * 1024 * 1024: continue
+            except OSError: continue
+            txt = read_text(p)
+            if not txt.strip(): continue
+            nfile += 1
+            rel = os.path.relpath(p, a.corpus)
+            for off, piece in chunk_text(txt, a.chunk_chars, a.overlap):
+                line = txt.count('\n', 0, off) + 1
+                cur = conn.execute('INSERT INTO chunks(source,start_line,text) VALUES(?,?,?)',
+                                   (rel, line, piece))
+                conn.execute('INSERT INTO chunks_fts(rowid,text_norm) VALUES(?,?)',
+                             (cur.lastrowid, norm_cjk(piece)))
+                nchunk += 1
+    conn.commit(); conn.close()
+    print('[+] files=%d chunks=%d db=%s chunk_chars=%d overlap=%d (~%d tokens/chunk)'
+          % (nfile, nchunk, a.db, a.chunk_chars, a.overlap, a.chunk_chars // 4))
+def build_match(q):
+    terms = []
+    for run in CJK_RUN_RE.findall(q):
+        terms.append('"%s"' % ' '.join(run))
+    for tok in re.findall(r'[A-Za-z0-9_][A-Za-z0-9_.\-/+]*', q):
+        terms.append('"%s"' % tok)
+    for k, vs in SYNONYMS.items():
+        if k in q:
+            for v in vs:
+                for tok in re.findall(r'[A-Za-z0-9_][A-Za-z0-9_.\-/+]*', v):
+                    terms.append('"%s"' % tok)
+    if not terms:
+        for ch in re.findall(r'[\u4e00-\u9fff]', q):
+            if ch not in STOP_CHARS: terms.append('"%s"' % ch)
+    seen, out = set(), []
+    for t in terms:
+        if t not in seen: seen.add(t); out.append(t)
+    return ' OR '.join(out)
+def search(conn, q, k=5):
+    m = build_match(q)
+    if not m: return []
+    try:
+        return conn.execute(
+            "SELECT c.id, c.source, c.start_line, c.text, bm25(chunks_fts) AS score "
+            "FROM chunks_fts JOIN chunks c ON c.id = chunks_fts.rowid "
+            "WHERE chunks_fts MATCH ? ORDER BY bm25(chunks_fts) ASC LIMIT ?", (m, k)).fetchall()
+    except sqlite3.OperationalError:
+        return []
+def cmd_query(a):
+    conn = sqlite3.connect(a.db)
+    rows = search(conn, a.q, a.k)
+    for i, (cid, src, line, txt, score) in enumerate(rows, 1):
+        print('[S%d] score=%.3f id=%d %s:%d  %s' % (i, score, cid, src, line,
+              txt[:a.preview].replace('\n', ' ')))
+    if not rows: print('[!] no hits for: %s' % a.q)
+def cmd_prompt(a):
+    conn = sqlite3.connect(a.db); rows = search(conn, a.q, a.k)
+    if not rows: print('[!] no hits for: %s' % a.q); return
+    blocks = ['[S%d] source=%s line=%d id=%d\n%s' % (i, src, line, cid, txt[:a.max_chars])
+              for i, (cid, src, line, txt, score) in enumerate(rows, 1)]
+    prompt = PROMPT_TMPL.format(blocks='\n\n'.join(blocks), q=a.q)
+    if a.out:
+        open(a.out, 'w', encoding='utf-8').write(prompt)
+        print('[+] wrote %s blocks=%d bytes=%d' % (a.out, len(blocks), len(prompt.encode('utf-8'))))
+    else: print(prompt)
+def main():
+    try: sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+    ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest='cmd', required=True)
+    p = sub.add_parser('index'); p.add_argument('--corpus', required=True); p.add_argument('--db', required=True)
+    p.add_argument('--chunk-chars', type=int, default=1800); p.add_argument('--overlap', type=int, default=200)
+    p.set_defaults(func=cmd_index)
+    p = sub.add_parser('query'); p.add_argument('--db', required=True); p.add_argument('--q', required=True)
+    p.add_argument('--k', type=int, default=5); p.add_argument('--preview', type=int, default=160)
+    p.set_defaults(func=cmd_query)
+    p = sub.add_parser('prompt'); p.add_argument('--db', required=True); p.add_argument('--q', required=True)
+    p.add_argument('--k', type=int, default=5); p.add_argument('--max-chars', type=int, default=2400)
+    p.add_argument('--out'); p.set_defaults(func=cmd_prompt)
+    a = ap.parse_args(); a.func(a)
+if __name__ == '__main__': main()
