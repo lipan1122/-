@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v3.4.10 发布说明
+
+**修复 state_store 并发写丢更新**
+- `tools/state_store.mjs`：新增跨进程 `state.lock`（`wx` 独占创建），`setEntry/deleteEntry/clearState` 全程持锁；stale 默认 10000ms（`GENIE_STATE_LOCK_STALE_MS`），获取超时默认 5000ms（`GENIE_STATE_LOCK_TIMEOUT_MS`）；仅删除本进程 pid 锁；新增 `acquireLock/releaseLock/withStateLock` 导出；
+- 回归：`tools/test_preflight_state.mjs` 增加 12 项断言（含 6 进程并发写全部保留 + 锁释放），`PREFLIGHT-STATE-TESTS-OK (12)`；
+- 版本 `3.4.10`（修订号 `20261217-genn-lock-34100`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.4.9 发布说明
 
 **二审修复：大响应内存上限 + 预检 HEAD 释放连接**

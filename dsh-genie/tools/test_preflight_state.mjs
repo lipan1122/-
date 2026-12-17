@@ -1,6 +1,6 @@
 // test_preflight_state.mjs — v3.4.7 回归：环境前置检查、跨会话状态、pe_probe 缺样本 JSON 报错
 import { mkdtempSync, rmSync, readFileSync, existsSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,6 +35,22 @@ try {
 } finally {
   if (oldDir === undefined) delete process.env.GENIE_STATE_DIR; else process.env.GENIE_STATE_DIR = oldDir;
   try { rmSync(tmp, { recursive: true, force: true }); } catch {}
+}
+
+// v3.4.10：6 进程并发 set，验证 state.lock 互斥（不能丢更新）
+{
+  const tmpLock = mkdtempSync(path.join(os.tmpdir(), "genie-lock-"));
+  try {
+    const script = path.join(ROOT, "tools", "state_store.mjs");
+    await Promise.all([0, 1, 2, 3, 4, 5].map((i) => new Promise((resolve) => {
+      const c = spawn(process.execPath, [script, "set", "k" + i, "v" + i], { env: { ...process.env, GENIE_STATE_DIR: tmpLock }, stdio: "ignore" });
+      c.on("close", resolve);
+    })));
+    const st = JSON.parse(readFileSync(path.join(tmpLock, "state.json"), "utf8"));
+    const keys = Object.keys(st.entries).sort();
+    check("state_store concurrent 6 writers keep all keys", keys.length === 6 && keys.join(",") === "k0,k1,k2,k3,k4,k5", keys.join(","));
+    check("state_store lock released after writes", !existsSync(path.join(tmpLock, "state.lock")));
+  } finally { try { rmSync(tmpLock, { recursive: true, force: true }); } catch {} }
 }
 
 const py = process.platform === "win32" ? "python" : "python3";

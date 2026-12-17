@@ -1,12 +1,53 @@
 #!/usr/bin/env node
 // state_store.mjs — v3.4.7：跨会话任务状态落盘（解决「临时状态不保留」）。
 // 存储位置：GENIE_STATE_DIR 或 <cwd>/.dsh-genie-state/state.json；原子写入 tmp+rename。
-import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, unlinkSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, unlinkSync, openSync, closeSync, statSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 export function stateDir() { return process.env.GENIE_STATE_DIR || path.join(process.cwd(), ".dsh-genie-state"); }
 export function stateFile() { return path.join(stateDir(), "state.json"); }
+export function lockFile() { return path.join(stateDir(), "state.lock"); }
+
+function sleepMs(ms) { const end = Date.now() + ms; while (Date.now() < end) { /* short spin for sync CLI lock */ } }
+
+/** v3.4.10：多进程互斥锁（O_CREAT|O_EXCL 语义 wx）；stale 默认 10s，超时默认 5s。 */
+export function acquireLock() {
+  const d = stateDir();
+  mkdirSync(d, { recursive: true });
+  const lock = lockFile();
+  const staleMs = Math.max(1000, Number(process.env.GENIE_STATE_LOCK_STALE_MS) || 10000);
+  const timeoutMs = Math.max(200, Number(process.env.GENIE_STATE_LOCK_TIMEOUT_MS) || 5000);
+  const start = Date.now();
+  while (true) {
+    try {
+      const fd = openSync(lock, "wx");
+      try { writeFileSync(fd, String(process.pid) + " " + new Date().toISOString() + "\n"); } finally { closeSync(fd); }
+      return lock;
+    } catch (e) {
+      if (!e || e.code !== "EEXIST") throw e;
+      try {
+        const st = statSync(lock);
+        if (Date.now() - st.mtimeMs > staleMs) { try { unlinkSync(lock); continue; } catch { /* another process won */ } }
+      } catch { /* lock vanished; retry */ }
+      if (Date.now() - start > timeoutMs) throw new Error("state lock timeout after " + timeoutMs + "ms: " + lock);
+      sleepMs(25);
+    }
+  }
+}
+
+export function releaseLock(lock = lockFile()) {
+  try {
+    const raw = readFileSync(lock, "utf8");
+    if (Number(String(raw).trim().split(/\s+/)[0]) === process.pid) unlinkSync(lock);
+  } catch { /* already released */ }
+}
+
+export function withStateLock(fn) {
+  const lock = acquireLock();
+  try { return fn(); } finally { releaseLock(lock); }
+}
+
 
 export function loadState() {
   const f = stateFile();
@@ -33,12 +74,14 @@ export function saveState(state) {
 export function setEntry(key, value) {
   const k = String(key || "").trim();
   if (!k) throw new Error("empty key");
-  const st = loadState();
-  let val = value;
-  if (typeof value === "string" && /^[\[{"]/.test(value.trim())) { try { val = JSON.parse(value); } catch { /* keep string */ } }
-  st.entries[k] = { value: val, updatedAt: new Date().toISOString() };
-  saveState(st);
-  return st.entries[k];
+  return withStateLock(() => {
+    const st = loadState();
+    let val = value;
+    if (typeof value === "string" && /^[\[{"]/.test(value.trim())) { try { val = JSON.parse(value); } catch { /* keep string */ } }
+    st.entries[k] = { value: val, updatedAt: new Date().toISOString() };
+    saveState(st);
+    return st.entries[k];
+  });
 }
 
 export function getEntry(key) {
@@ -47,18 +90,22 @@ export function getEntry(key) {
 }
 
 export function deleteEntry(key) {
-  const st = loadState();
-  const had = Object.prototype.hasOwnProperty.call(st.entries, key);
-  delete st.entries[key];
-  if (had) saveState(st);
-  return had;
+  return withStateLock(() => {
+    const st = loadState();
+    const had = Object.prototype.hasOwnProperty.call(st.entries, key);
+    delete st.entries[key];
+    if (had) saveState(st);
+    return had;
+  });
 }
 
 export function clearState() {
-  const st = loadState();
-  const n = Object.keys(st.entries).length;
-  saveState({ entries: {} });
-  return n;
+  return withStateLock(() => {
+    const st = loadState();
+    const n = Object.keys(st.entries).length;
+    saveState({ entries: {} });
+    return n;
+  });
 }
 
 function main() {
