@@ -23,6 +23,8 @@
     "proxy-automation": "proxy-automation.md",
     "evasion": "evasion.md",
     "phishing": "phishing.md",
-    "crypto-attacks": "crypto-attacks.md"
+    "crypto-attacks": "crypto-attacks.md",
+    "doc-weaponization": "doc-weaponization.md",
+    "anti-crawl": "anti-crawl.md"
   }
 }

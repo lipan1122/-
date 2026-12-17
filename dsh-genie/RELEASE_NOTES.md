@@ -1,3 +1,22 @@
+# 破晓引擎（dsh-genie）v3.0.0 发布说明
+
+**全领域补齐（Full Coverage Release）**
+- 新增知识主题 2 个：`doc-weaponization`（文档武器化：OOXML 远程模板/DOCM/XLSX4.0/LNK/HTA/RTF/ISO-MOTW）与 `anti-crawl`（数据抓取与反爬：代理池/指纹/挑战识别/验证码/限速退避）；总计 26 topics / 42 specialists；
+- 新增专家 `doc-weapon`（文档武器化）并纳入 `evasion` 组合；`anti-crawl` 纳入 `automation` 组合；
+- 扩展 `crypto-attacks.md`、`evasion.md`、`network-ad.md` 至可执行级别；
+- 新增 6 个可执行工具并接入 `nv_attack`：
+  - `doc` → `doc_weaponize.mjs`：docx 远程模板 zip 生成（settings.xml + External relationship）、HTA、LNK（WScript.Shell）、URL/SCF，`--verify` 自检；
+  - `crypto` → `crypto_attack.py`：ECB 检测、RSA 共享素数/小指数、MT19937 状态克隆、MD5 长度扩展、CBC padding oracle，`selftest` 通过；
+  - `crawlpool` → `crawl_pool.mjs`：并发 + 代理池轮换 + 令牌桶限速 + 指数退避 + Cloudflare/Akamai/DataDome/PerimeterX 等挑战识别 + 验证码钩子 + JSONL；
+  - `fpforge` → `fingerprint_forge.mjs`：Chrome/Firefox/Safari/Edge 的 UA/sec-ch-ua/header order/TLS cipher/JA3/HTTP2 参数与 curl 命令生成；
+  - `adplus` → `ad_post.py`：AS-REP/Kerberoast/DCSync/secretsdump/ADCS/BloodHound/SMB/WinRM/LDAP 命令构建 + `--execute` 执行与 hash/账户解析；
+  - `loader` → `evasion_loader.mjs` + `templates/evasion_loader.cpp`：XOR payload + 动态 API 解析 + ETW/AMSI patch 的完整可编译 C++ loader 生成；
+- 重写 `phish_clone.mjs`：CSS/JS/图片资源镜像与路径重写、cookie beacon、PHP 收集端 + 零依赖 `collect_server.mjs`、`templates.json` 邮件/SMS/IM 话术；
+- `hash_crack.py` 重写：md5/sha1/sha224/sha256/sha384/sha512/ntlm/bcrypt/sha512crypt，纯 Python MD4（NTLM）、前缀/后缀/leet 规则、自动调用 hashcat/john 回退；
+- 版本 `3.0.0`（修订号 `20261216-genn-full-3000`）；nv_attack 子工具 70 → 76，攻击脚本 70 → 76。
+
+---
+
 # 破晓引擎（dsh-genie）v2.43.0 发布说明
 
 **真实模型连续拒绝修复：thinking-off assistant 前缀续写 + 不再把耗尽拒绝当成功**

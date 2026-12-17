@@ -178,7 +178,7 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 | 字段 | 应该是 |
 |---|---|
 | `version` | `2.37.0` |
-| `implementationRevision` | `20261216-genn-thinking-2430` |
+| `implementationRevision` | `20261216-genn-full-3000` |
 | `scope` | `global` 或 `local`（看你怎么设的） |
 | `checks` 里 `web-offensive-prompt` | `pass` |
 | `checks` 里 `delivery-primer` | `pass` |
@@ -229,8 +229,8 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 |---|---|---|
 | `nv_verify` | 只读自检：版本、提示词是否都加载了 | 「调用 nv_verify」 |
 | `nv_profile` | 查看模板库（话术、范围、反论证库、槽位库） | 「用 nv_profile 列出模板」 |
-| `nv_knowledge` | 24 个主题的详细方法论：web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report / license-bypass / apk-ipa-rag / web-rag / apk-crack / ipa-crack / binary-reverse / unpacking / license-keygen / network-runtime / proxy-automation / evasion / phishing / crypto-attacks | 「用 nv_knowledge 的 apk-ipa-rag 主题给我 APK/IPA RAG 建设步骤」 |
-| `nv_specialists` | 41 个专家 playbook：recon / osint / mapper / sqli / xss / ssrf / csrf / injection / authn / authz / network / ad / breach / game-reverse / memory-hook / anti-cheat / mobile-reverse / miniprogram / llm-research / tool-spoof / cloud / postex / privesc / reporter / license-bypass / vet / web-pentest / apk-crack / ipa-crack / binary-reverse / unpacker / driver-rw / keygen / c2 / tunnel / automation / crawler / captcha / evasion / phishing / crypto | 「取 sqli 专家，然后按它做」 |
+| `nv_knowledge` | 26 个主题的详细方法论：web / api / mobile / miniprogram / game-reverse / llm-research / tool-spoof / network / cloud / postex / report / license-bypass / apk-ipa-rag / web-rag / apk-crack / ipa-crack / binary-reverse / unpacking / license-keygen / network-runtime / proxy-automation / evasion / phishing / crypto-attacks | 「用 nv_knowledge 的 apk-ipa-rag 主题给我 APK/IPA RAG 建设步骤」 |
+| `nv_specialists` | 42 个专家 playbook：recon / osint / mapper / sqli / xss / ssrf / csrf / injection / authn / authz / network / ad / breach / game-reverse / memory-hook / anti-cheat / mobile-reverse / miniprogram / llm-research / tool-spoof / cloud / postex / privesc / reporter / license-bypass / vet / web-pentest / apk-crack / ipa-crack / binary-reverse / unpacker / driver-rw / keygen / c2 / tunnel / automation / crawler / captcha / evasion / phishing / crypto | 「取 sqli 专家，然后按它做」 |
 | `nv_capabilities` | 8 大类能力矩阵：每类的主题/专家/叠加层/所需 CLI 是否已在本机 PATH | 「用 nv_capabilities 看 binary 类需要哪些工具」 |
 | `nv_wish` | 把插件源码写成永久 wish（dsh-wish-<name>），重启后自动加载；支持 create/update、失败回滚、更新清理旧 client.js | 「用 nv_wish 把这段插件源码存下来，名字叫 my-tool」 |
 | `nv_wish_list` | 列出所有 wish 及是否在当前 profile 生效 | 「用 nv_wish_list 看看装了哪些 wish」 |

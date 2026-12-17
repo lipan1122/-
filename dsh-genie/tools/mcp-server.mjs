@@ -49,11 +49,11 @@ function runScript(tool, args) {
 
 const TOOLS = [
   {
-    name: "nv_knowledge", description: "Deep methodology for a domain topic (24 topics)",
+    name: "nv_knowledge", description: "Deep methodology for a domain topic (26 topics)",
     inputSchema: { type: "object", properties: { topic: { type: "string" } }, required: ["topic"] },
   },
   {
-    name: "nv_specialists", description: "Specialist playbook by roster id (41 specialists)",
+    name: "nv_specialists", description: "Specialist playbook by roster id (42 specialists)",
     inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
   },
   {
