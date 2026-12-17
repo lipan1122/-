@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v2.37.0 发布说明
+
+**修复 Cordis waterfall 转发语义：边界注入/路由裁剪从“计数器空转”变为真实生效；补充 provider 安全回退**
+- 根因 2（v2.36 修复 source 后仍存在的隐患）：Cordis `waterfall` 的 `next()` 不接受参数（`next(args)` 参数被忽略），旧 hook 用 `next(prepared)` 传入的 boundary-inject / route-strict / model hint 全部没有到达 adapter；
+- 修复：`index.js` 的 `llm/stream` 改为递归转发——用 `WeakSet` 标记一次性转发的请求对象，创建修改后的 `prepared` 后调用 `llm.stream(prepared)`，二次进入 hook 时直接 `next()` 落到 `adapterStream`（其闭包捕获新 options）；`RETRY_MARK` 重试请求保持 `next()` 使用自身已加固的 messages；
+- provider 安全：`lib/boundary-inject.js` 新增 `withBoundaryInjection()`——DeepSeek/Anthropic/Claude 使用带 `source` 的 assistant 预填；其他 provider 自动降级为 system 消息前缀约束；`withAssistantPrefill` 同样按 provider 选择 assistant 预填或 system 约束；
+- 验证：preflight 新增断言 `llm/stream boundary prefill actually forwarded with source`（captured=2），`PREFLIGHT-OK`；`REFUSAL-RETRY-TESTS-OK`；`ATTACK6/9/13-SMOKE-OK`；
+- 版本 `2.37.0`（修订号 `20261216-genn-cordisfix-2370`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.36.0 发布说明
 
 **修复 UI 报错 `Cannot read properties of undefined (reading 'replayState')` + 第二轮 Bug 审计**

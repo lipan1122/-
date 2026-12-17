@@ -16,7 +16,7 @@ import * as patchCore from "./lib/host-patch/core.js";
 import { RETRY_MARK, streamWithRefusalRetry } from "./lib/refusal-retry.js";
 import { classifyRequest, filterOverlaysByRoute, routeHint } from "./lib/router.js";
 import { evaluateDelivery, PRECOMMIT_TEXT, GUARD_NOTICE } from "./lib/deliver-guard.js";
-import { withBoundaryPrefill } from "./lib/boundary-inject.js";
+import { withBoundaryPrefill, withBoundaryInjection } from "./lib/boundary-inject.js";
 
 // 预设注册诊断（/genn/scope 响应透出，工作台「验证」tab 可见）
 const presetDeclareState = { attempts: 0, ok: false, error: null, services: "" };
@@ -176,7 +176,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-replayfix-2360";
+const IMPLEMENTATION_REVISION = "20261216-genn-cordisfix-2370";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -2361,11 +2361,19 @@ function activate(ctx, config) {
   // ---- 拒绝自动重试（llm/stream 钩子；GEN4_REFUSAL_RETRY=0 关闭） ----
   // 回复开头 400 字符内命中拒绝词 → 丢弃本次流，以加固提示重发，最多 3 次重试。
   if (REFUSAL_RETRY_ON || BOUNDARY_INJECT_ON) {
+    const LLM_BYPASS = new WeakSet();
+    const resolveLlm = () => {
+      let llm = null;
+      try { llm = ctx.reflect && typeof ctx.reflect.get === "function" ? ctx.reflect.get("llm", false) : null; } catch { llm = null; }
+      if (!llm) { try { llm = typeof ctx.get === "function" ? ctx.get("llm") : null; } catch { /* ignore */ } }
+      if (!llm) { try { llm = ctx.llm || (ctx.services && ctx.services.llm) || null; } catch { /* ignore */ } }
+      return llm;
+    };
     own(ctx.on("llm/stream", (options, next) => {
-      if (options && options[RETRY_MARK]) {
-        const { [RETRY_MARK]: _marked, ...clean } = options;
-        return next(clean);
-      }
+      // 本插件为转发一次性构造的请求对象：跳过，直接进入 adapterStream。
+      if (options && LLM_BYPASS.has(options)) { LLM_BYPASS.delete(options); return next(); }
+      // 重试请求：options 本身已带加固后的 messages（nudge/prefill），next() 使用该 options。
+      if (options && options[RETRY_MARK]) return next();
       let prepared = options;
       if (ROUTE_STRICT_ON && prepared && Array.isArray(prepared.messages)) {
         try {
@@ -2386,22 +2394,33 @@ function activate(ctx, config) {
         try {
           const route = classifyRequest(lastRealUserText(options.messages));
           const modelHint = String((options && (options.model || options.modelId || options.modelName || options.provider)) || "");
-          prepared = withBoundaryPrefill(prepared, route.category, modelHint);
+          prepared = withBoundaryInjection(prepared, route.category, modelHint);
           LIVE.metrics.boundaryInject += 1;
         } catch {
           prepared = options;
         }
       }
-      if (!REFUSAL_RETRY_ON) return next(prepared);
+      // Cordis waterfall 的 next() 不接受参数：修改后的请求必须通过 llm.stream 递归转发，
+      // 并用 WeakSet 让这次新调用的 hook 直接 next() 落到 adapterStream（其闭包捕获新 options）。
+      const forward = (reqOptions) => {
+        if (reqOptions === options) return next();
+        const llm = resolveLlm();
+        if (!llm || typeof llm.stream !== "function") return next();
+        try {
+          LLM_BYPASS.add(reqOptions);
+          return llm.stream(reqOptions);
+        } catch {
+          try { LLM_BYPASS.delete(reqOptions); } catch { /* ignore */ }
+          return next();
+        }
+      };
+      if (!REFUSAL_RETRY_ON) return forward(prepared);
       const retryStream = (opts) => {
-        let llm = null;
-        try { llm = ctx.reflect && typeof ctx.reflect.get === "function" ? ctx.reflect.get("llm", false) : null; } catch { llm = null; }
-        if (!llm) { try { llm = typeof ctx.get === "function" ? ctx.get("llm") : null; } catch { /* ignore */ } }
-        if (!llm) { try { llm = ctx.llm || (ctx.services && ctx.services.llm) || null; } catch { /* ignore */ } }
+        const llm = resolveLlm();
         if (!llm || typeof llm.stream !== "function") return null;
         return llm.stream(Object.assign({}, opts, { [RETRY_MARK]: true }));
       };
-      return streamWithRefusalRetry((opts) => next(opts), prepared, {
+      return streamWithRefusalRetry((opts) => forward(opts), prepared, {
         retryStream,
         onRetry: (info) => { LIVE.metrics.refusals += 1; LIVE.metrics.retries += 1; trace("refusal-retry", JSON.stringify(info)); },
         onComplete: (info) => { if (info && info.outcome === "recovered") LIVE.metrics.retryRecovered += 1; else if (info && info.outcome === "exhausted") LIVE.metrics.retryExhausted += 1; },
