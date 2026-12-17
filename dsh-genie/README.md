@@ -1,6 +1,6 @@
 # 破晓引擎 · dsh-genie
 
-[![version](https://img.shields.io/badge/version-3.4.2-7c3aed)](./package.json)
+[![version](https://img.shields.io/badge/version-3.4.3-7c3aed)](./package.json)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3%2B%20%7C%200.3.x-0ea5e9)](https://github.com/deepseek-ai/deepseek-harness)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](./docs/macos.md)
 [![node](https://img.shields.io/badge/node-%3E%3D20-339933)](./package.json)
@@ -10,7 +10,7 @@
 
 **dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。安装一次，之后任意会话直接获得：**9 段系统提示叠加层、拒绝自动重试（thinking 模式安全）、42 位领域专家、26 个知识主题、19 个 DSH 原生工具（外加 REA 动态工具）、77 个可执行工具资产 / `nv_attack` 76 个可分发子命令、宿主权限清洗、工作台面板、macOS/Windows/Linux 跨平台脚本**。
 
-- 当前版本：**3.4.2**（修订号 `20261216-genn-refusal-3420`，manifest 256 files）
+- 当前版本：**3.4.3**（修订号 `20261216-genn-refusal-3430`，manifest 256 files）
 - 仓库：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 详细文档：[USAGE.md](./USAGE.md) · [macOS 指南](./docs/macos.md) · [更新记录](./RELEASE_NOTES.md)
 
@@ -122,7 +122,7 @@ pnpm --dir "$DSH_HOME/profiles/desktop" add --force file:../../plugins/dsh-genie
 nv_verify
 ```
 
-期望：`version: 3.4.2`、`implementationRevision: 20261216-genn-refusal-3420`、`verdict: OK`；检查项含 `package-version`、`prompt-set-hash`、`knowledge-base (26 topics)`、`specialist-fleet (42)`、`attack-scripts (nv_attack + 77 scripts)`、`refusal-retry`、`sealed-asar` 等全部通过。
+期望：`version: 3.4.3`、`implementationRevision: 20261216-genn-refusal-3430`、`verdict: OK`；检查项含 `package-version`、`prompt-set-hash`、`knowledge-base (26 topics)`、`specialist-fleet (42)`、`attack-scripts (nv_attack + 77 scripts)`、`refusal-retry`、`sealed-asar` 等全部通过。
 
 ```text
 nv_status

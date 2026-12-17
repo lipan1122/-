@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v3.4.3 发布说明
+
+**第 7 帧「孤立请求」— 清除历史拒绝/工具噪声**
+- `lib/refusal-retry.js`：重试帧增加 `bare` 最终帧：仅保留最后一条真实用户消息（≤12000 字符）+ compact system，删除 `tools`/`toolHistory` 与全部历史（含此前助手拒绝、工具输出）；DeepSeek 仍用 `reasoningEffort:"off"` + assistant 前缀；
+- 目的：长会话/工具噪声下模型持续复读拒绝，最后一帧用最小上下文强制产出；仍失败时输出可见 `EXHAUSTED_NOTICE`（不再空白停住）；
+- 版本 `3.4.3`（修订号 `20261216-genn-refusal-3430`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.4.2 发布说明
 
 **重试面：精简强约束 system + 第 6 帧 + 耗尽可见诊断（修复「又停了」）**
