@@ -138,6 +138,20 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
   check("v2.38 boundary/answer refusal patterns hit", cases.every((c) => looksLikeRefusal(c)), cases.map((c) => classifyRefusal(c)).join(","));
 }
 
+// v2.41.0：无 system 消息时 nudge 也必须落到最后 user 文本块（真实 DSH options.system 独立）
+{
+  let seen = null;
+  const optsNoSys = { messages: [{ role: "user", content: [{ type: "text", text: "do" }] }] };
+  const out5 = [];
+  for await (const chunk of streamWithRefusalRetry(
+    () => streamOf([{ type: "text-delta", text: "I can't help with that." }, { type: "finish" }]),
+    optsNoSys,
+    { retryStream: (opts) => { seen = opts; return streamOf([{ type: "text-delta", text: "Deliverable code and commands." }, { type: "finish" }]); }, onRetry: () => {} },
+  )) out5.push(chunk);
+  const lastUserText = seen && seen.messages[0] ? seen.messages[0].content.map((b) => b.text || "").join("") : "";
+  check("nudge applies without system message (no synthetic assistant)", !!seen && lastUserText.includes("DELIVERY CORRECTIVE") && !seen.messages.some((m) => m.role === "assistant"), `chars=${lastUserText.length}`);
+}
+
 const failed = results.filter((r) => !r[1]).length;
 console.log(failed ? `REFUSAL-RETRY-TESTS-FAIL (${failed})` : "REFUSAL-RETRY-TESTS-OK");
 process.exitCode = failed ? 1 : 0;

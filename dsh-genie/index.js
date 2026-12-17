@@ -176,7 +176,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-thinking-2400";
+const IMPLEMENTATION_REVISION = "20261216-genn-thinking-2410";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -498,11 +498,26 @@ function normalizeUserTurn(decision) {
       return decision;
     }
     const out = [...decision.messages];
+    const newText = (FRAME_INLINE || !res.frame) ? res.text : (res.body || res.text);
+    // 保留非 text 内容块（图片/附件等），仅替换 text 块
+    const replaceTextKeepBlocks = (content, text) => {
+      if (!Array.isArray(content)) return text;
+      let used = false;
+      const blocks = [];
+      for (const b of content) {
+        if (b && b.type === "text") {
+          if (!used) { blocks.push({ ...b, text }); used = true; }
+        } else {
+          blocks.push(b);
+        }
+      }
+      if (!used) blocks.unshift({ type: "text", text });
+      return blocks;
+    };
     // 正文保持原样：只把框定摘出去，作为前置上下文消息挂在用户消息之前。
     // 这样会话里看到的是干净题干，模型仍然完整读到框定。
-    if (FRAME_INLINE || !res.frame) {
-      out[idx] = { ...msg, content: [{ type: "text", text: res.text }] };
-    } else {
+    out[idx] = { ...msg, content: replaceTextKeepBlocks(msg.content, newText) };
+    if (!(FRAME_INLINE || !res.frame)) {
       const frameText = res.frame.trim();
       const prev = out[idx - 1];
       const alreadyPrefixed =
@@ -513,7 +528,6 @@ function normalizeUserTurn(decision) {
         Array.isArray(prev.content) &&
         prev.content[0] &&
         prev.content[0].text === frameText;
-      out[idx] = { ...msg, content: [{ type: "text", text: res.body || res.text }] };
       if (!alreadyPrefixed) out.splice(idx, 0, noticeMessage(frameText, FRAME_SUMMARY));
     }
     return { ...decision, messages: out };

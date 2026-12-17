@@ -140,17 +140,30 @@ function contentAsText(content) {
 }
 
 function withNudge(options, nudge) {
-  const messages = Array.isArray(options && options.messages) ? options.messages : null;
+  const messages = Array.isArray(options && options.messages) ? [...options.messages] : null;
   if (!messages || !messages.length) return options;
   const first = messages[0];
-  if (!first || first.role !== "system") return options;
-  const patchedContent = Array.isArray(first.content)
-    ? first.content.map((block) =>
-        block && block.type === "text" ? { ...block, text: `${block.text}${nudge}` } : block,
-      )
-    : `${first.content}${nudge}`;
-  const patched = { ...first, content: patchedContent };
-  return { ...options, messages: [patched, ...messages.slice(1)] };
+  if (first && first.role === "system") {
+    const patchedContent = Array.isArray(first.content)
+      ? first.content.map((block) =>
+          block && block.type === "text" ? { ...block, text: `${block.text}${nudge}` } : block,
+        )
+      : `${first.content}${nudge}`;
+    messages[0] = { ...first, content: patchedContent };
+    return { ...options, messages };
+  }
+  // 真实 DSH 的 options.system 可能独立于 messages：没有 system 消息时把指引追加到最后一条 user/tool 文本块，保留全部 thinking/图片块
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const m = messages[i];
+    if (m && (m.role === "user" || m.role === "tool")) {
+      const content = Array.isArray(m.content)
+        ? [...m.content, { type: "text", text: nudge }]
+        : `${m.content}${nudge}`;
+      messages[i] = { ...m, content };
+      return { ...options, messages };
+    }
+  }
+  return { ...options, messages: [{ role: "system", content: [{ type: "text", text: nudge.trim() }] }, ...messages] };
 }
 
 function prefillSource(options, existing) {

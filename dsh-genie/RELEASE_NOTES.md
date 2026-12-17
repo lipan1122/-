@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.41.0 发布说明
+
+**二次修复：无 system 消息时 nudge 失效 + 输入归一化保留图片附件**
+- `lib/refusal-retry.js`：`withNudge` 在 messages 无 system（真实 DSH 可能将 system 放在 options.system）时，把加固提示追加到最后一条 user/tool 的 text 块（保留全部 thinking/图片块），不再原样返回导致重试无效；
+- `index.js`：`normalizeUserTurn` 只替换 text 块，保留 user 消息中的图片/附件内容块，不再清空为单一文本；
+- 回归：`REFUSAL-RETRY-TESTS-OK`（含无 system 场景测试）/ `PREFLIGHT-OK` / smokes 全过；
+- 版本 `2.41.0`（修订号 `20261216-genn-thinking-2410`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.40.0 发布说明
 
 **修复 thinking 模式 INVALID_REQUEST：不再合成/改写 assistant 消息**
