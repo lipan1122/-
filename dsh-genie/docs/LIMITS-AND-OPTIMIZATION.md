@@ -35,12 +35,10 @@ node tools/state_store.mjs clear
 node tools/test_preflight_state.mjs   # 期望 PREFLIGHT-STATE-TESTS-OK (10)
 ```
 
-## 范围裁定（用户确认）
-以下条目**不需要**纳入本项目优化/验收范围：**2、4、6、8、10**。
-- 第 2、8 条：`tools/preflight_env.mjs` 的 `--target`、`--tools` 功能已存在，保留可用，但不作为本项目必须优化/验收项；
-- 第 4、6 条：物理操作、哈希/密钥破解原本就不是本插件职责，现有脚本保留，不列为优化目标；
-- 第 10 条：固定模型边界，不是项目功能，永不实现。
-仍需保证的条目：**1、3、5、7、9、11、12**（样本前置校验、不可达资源处理、未运行代码不保证成功、跨会话状态落盘、不伪造官方记录、不承诺全免杀、不替代真实授权/目标）。
+## 范围裁定（最终版）
+- 需要优化/已落地：**1、2、3、5、6、7、8、9、11、12**（2/6/8 见 v3.4.8 专项；1 见 v3.4.7；本轮补齐目标响应流式上限等）。
+- 不需要：**4（物理世界操作）、10（未成年人性内容硬边界，非项目功能且永不实现）**。
+- 历史「2/4/6/8/10 不需要」的裁定已被用户后续「2,6,8 要优化」更新；以本节与下方「范围更新」为准。
 
 ## 范围更新（最新裁定：2、6、8 需要优化）
 - 需要优化并已落地：**2、6、8**（详见下节）；仍不需要：**4、10**；其余 1/3/5/7/9/11/12 继续保证。
@@ -58,3 +56,9 @@ node tools/test_preflight_state.mjs   # 期望 PREFLIGHT-STATE-TESTS-OK (10)
   - `--devices` 检查 adb（`adb devices`）与 frida（`frida-ps -U`）；工具缺失/设备未连接给安装/连接命令，不声称设备存在；
   - 输出 `{ok,platform,checked,found,missing,tools[],devices[]}`，缺失退出码 1。
 - 回归：新增 `tools/test_opt_268.mjs`，**11 项全部通过** `OPT268-TESTS-OK (11)`；`package.json` 增加 `target:probe` / `tool:doctor` / `opt268:check` 并接入 `harness:check`；CI 增加该测试。
+
+## 7. v3.4.9 二审修复（对应优化项 2/6/8 的二次检查）
+- `tools/target_probe.mjs`：原先 `res.arrayBuffer()` 会把任意大小响应完整读入内存（大响应/恶意端点可致内存膨胀）；改为 `readLimited()` 流式读取，最多 `maxBytes`（默认 65536，可配 256..1048576），读满即 `reader.cancel()` 并返回 `truncated:true`；新增 `contentLength`；HEAD 分支 `res.body.cancel()`；回归用 200,000 字节 `/big` 响应验证 `bodyBytes===1024/truncated===true`；
+- `tools/preflight_env.mjs`：目标可达性探测由 GET（未消费 body）改为 **HEAD** 并显式 `res.body.cancel()`，避免占用连接/下载整页；不可达/无效协议分支不变；
+- 回归 `tools/test_opt_268.mjs` 增至 **12 项**，`OPT268-TESTS-OK (12)`；
+- 仍建议的后续优化（未改）：`state_store.mjs` 增加多进程文件锁；`hash_crack.py` 支持 stdin/JSONL 流式输出；`tool_doctor` 增加 `--fix` 自动安装（目前只给命令，避免自动改系统环境）。

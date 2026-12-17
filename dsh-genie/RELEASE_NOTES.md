@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v3.4.9 发布说明
+
+**二审修复：大响应内存上限 + 预检 HEAD 释放连接**
+- `tools/target_probe.mjs`：新增 `readLimited()` 流式读取，响应体最多读 `maxBytes`（默认 65536，范围 256–1048576），读满立即 `reader.cancel()` 并标 `truncated:true`；不再用 `res.arrayBuffer()` 全量读入；新增 `contentLength` 字段；HEAD 分支释放 body；回归 `OPT268-TESTS-OK (12)`（新增 200,000 字节 `/big` 截断用例）；
+- `tools/preflight_env.mjs`：可达性探测改用 HEAD 并 `res.body.cancel()`，避免 GET 未消费 body 占用连接；
+- `docs/LIMITS-AND-OPTIMIZATION.md`：清理历史范围矛盾，最终版明确 4/10 不需要、其余已落地；追加 v3.4.9 二审记录与后续建议；
+- 版本 `3.4.9`（修订号 `20261217-genn-audit2-3490`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.4.8 发布说明
 
 **第 2/6/8 条专项优化**

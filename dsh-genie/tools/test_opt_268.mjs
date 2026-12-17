@@ -14,6 +14,7 @@ const check = (name, ok, detail = "") => rows.push({ name, ok: Boolean(ok), deta
 
 const server = http.createServer((req, res) => {
   if (req.url === "/ok") { res.writeHead(200, { "content-type": "text/html; charset=utf-8", server: "probe-test" }); res.end("<html><title>Probe OK</title><body>hello</body></html>"); }
+  else if (req.url === "/big") { res.writeHead(200, { "content-type": "text/plain", "content-length": String(200000) }); res.end("A".repeat(200000)); }
   else { res.writeHead(404, { "content-type": "text/plain" }); res.end("not found"); }
 });
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -23,6 +24,8 @@ const r1 = await probeTarget(base + "/ok", { timeoutMs: 2000 });
 check("target_probe captures status/headers/title", r1.reachable === true && r1.ok === true && r1.status === 200 && r1.title === "Probe OK" && r1.headers["content-type"].includes("text/html") && r1.headers["set-cookie"] === undefined && r1.bodyBytes > 0, `status=${r1.status} title=${r1.title}`);
 const r404 = await probeTarget(base + "/nope", { timeoutMs: 2000 });
 check("target_probe records 404 as real response", r404.reachable === true && r404.status === 404, `status=${r404.status}`);
+const rBig = await probeTarget(base + "/big", { timeoutMs: 2000, maxBytes: 1024 });
+check("target_probe caps large body (stream + cancel)", rBig.reachable === true && rBig.status === 200 && rBig.bodyBytes === 1024 && rBig.truncated === true && rBig.bodySample.length <= 500, `bytes=${rBig.bodyBytes} trunc=${rBig.truncated}`);
 const many = await probeMany([base + "/ok", base + "/nope"], { timeoutMs: 2000 });
 check("target_probe batch count/reachable", many.ok === true && many.count === 2 && many.reachable === 2);
 const bad = await probeTarget("ftp://example.com/", {});

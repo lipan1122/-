@@ -56,7 +56,8 @@ export async function runPreflight({ sample, target, tools = [], timeoutMs = 500
       try {
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), Math.max(100, Number(timeoutMs) || 5000));
-        const res = await fetch(u, { method: "GET", redirect: "manual", signal: ctrl.signal, headers: { "User-Agent": "dsh-genie-preflight/3.4.7" } });
+        const res = await fetch(u, { method: "HEAD", redirect: "manual", signal: ctrl.signal, headers: { "User-Agent": "dsh-genie-preflight/3.4.8" } });
+        try { await res.body?.cancel(); } catch { /* HEAD no body */ }
         clearTimeout(timer);
         checks.push({ name: "target", status: "pass", detail: `${u.origin} reachable HTTP ${res.status} in ${Date.now() - t0}ms` });
       } catch (e) {

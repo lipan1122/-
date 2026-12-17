@@ -4,6 +4,31 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
+async function readLimited(body, maxBytes) {
+  if (!body) return { text: "", bytes: 0, truncated: false };
+  const reader = body.getReader();
+  const chunks = [];
+  let total = 0;
+  let truncated = false;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const remain = maxBytes - total;
+      if (remain <= 0) { truncated = true; try { await reader.cancel(); } catch {} break; }
+      const part = value.length > remain ? value.subarray(0, remain) : value;
+      chunks.push(Buffer.from(part));
+      total += part.length;
+      if (part.length < value.length || total >= maxBytes) {
+        truncated = true;
+        try { await reader.cancel(); } catch {}
+        break;
+      }
+    }
+  } finally { try { reader.releaseLock(); } catch {} }
+  return { text: Buffer.concat(chunks).toString("utf8"), bytes: total, truncated };
+}
+
 function pickHeaders(res) {
   const out = {};
   for (const k of ["server", "content-type", "content-length", "location", "set-cookie", "x-powered-by", "via"]) {
@@ -28,13 +53,17 @@ export async function probeTarget(url, opts = {}) {
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     const res = await fetch(u, { method, redirect: opts.follow ? "follow" : "manual", headers, signal: ctrl.signal });
     let text = "";
+    let bodyBytes = 0;
+    let truncated = false;
     if (method !== "HEAD") {
-      const buf = Buffer.from(await res.arrayBuffer());
-      text = buf.subarray(0, maxBytes).toString("utf8", 0, Math.min(buf.length, maxBytes));
+      const r = await readLimited(res.body, maxBytes);
+      text = r.text; bodyBytes = r.bytes; truncated = r.truncated;
+    } else {
+      try { await res.body?.cancel(); } catch { /* HEAD 无 body */ }
     }
     clearTimeout(timer);
     const title = (text.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1]?.replace(/\s+/g, " ").trim() || "";
-    return { url: u.href, reachable: true, ok: true, status: res.status, statusText: res.statusText, latencyMs: Date.now() - t0, method, headers: pickHeaders(res), title, bodyBytes: text.length, bodySample: text.slice(0, 500) };
+    return { url: u.href, reachable: true, ok: true, status: res.status, statusText: res.statusText, latencyMs: Date.now() - t0, method, headers: pickHeaders(res), title, bodyBytes, bodySample: text.slice(0, 500), truncated, contentLength: res.headers.get("content-length") || "" };
   } catch (e) {
     const error = e && e.name === "AbortError" ? `timeout after ${timeoutMs}ms` : String((e && e.cause && e.cause.message) || (e && e.message) || e);
     return { url: u.href, reachable: false, ok: false, error, latencyMs: Date.now() - t0, method };

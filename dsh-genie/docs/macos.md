@@ -1,4 +1,4 @@
-# macOS 使用与安装（v3.4.8+）
+# macOS 使用与安装（v3.4.9+）
 
 ## 1. 前置
 
@@ -25,7 +25,7 @@ chmod +x install.sh uninstall.sh restart-dsh.sh tools/scope.sh tools/macos_setup
 
 ```bash
 # 在任意 DSH 会话中：
-nv_verify          # 期望 version=3.4.8, verdict=OK
+nv_verify          # 期望 version=3.4.9, verdict=OK
 nv_status          # 期望 active=true, effective.tools.active=19, methods applied=101/101
 nv_attack tool=list # 期望 count=76（含 admintake/doc/crypto/crawlpool/fpforge/adplus/loader）
 ```
