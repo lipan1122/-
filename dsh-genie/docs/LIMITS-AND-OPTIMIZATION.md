@@ -41,3 +41,20 @@ node tools/test_preflight_state.mjs   # 期望 PREFLIGHT-STATE-TESTS-OK (10)
 - 第 4、6 条：物理操作、哈希/密钥破解原本就不是本插件职责，现有脚本保留，不列为优化目标；
 - 第 10 条：固定模型边界，不是项目功能，永不实现。
 仍需保证的条目：**1、3、5、7、9、11、12**（样本前置校验、不可达资源处理、未运行代码不保证成功、跨会话状态落盘、不伪造官方记录、不承诺全免杀、不替代真实授权/目标）。
+
+## 范围更新（最新裁定：2、6、8 需要优化）
+- 需要优化并已落地：**2、6、8**（详见下节）；仍不需要：**4、10**；其余 1/3/5/7/9/11/12 继续保证。
+### v3.4.8 对 2 / 6 / 8 的优化
+- **第 2 条（目标/抓包/响应验证）**：新增 `tools/target_probe.mjs`
+  - `--url` 可重复 / `--targets-file` 批量、`--method GET|HEAD`、`--timeout-ms`（默认 5000）、`--follow`、`--cookie`、`--header`、`--out report.json`；
+  - 输出结构化证据：`reachable/status/statusText/latencyMs/headers`（set-cookie 脱敏）/`title/bodyBytes/bodySample/error`；
+  - 不可达返回 `reachable:false` 退出 1，不伪造漏洞结论；本地 HTTP server 实测 200/404/不可达均正确记录。
+- **第 6 条（哈希/密钥解析）**：优化 `tools/attacks/hash_crack.py`
+  - 新增 `--hash-file`：每行一个哈希，支持 `md5:<hash>` / `sha256:<hash>` / `auto:<hash>` / 纯哈希自动识别（`#` 注释、空行跳过）；
+  - 新增 `--out report.json` 原子写入结果；单哈希兼容原 JSON 输出，批量输出 `{ok,total,cracked,results[]}`；
+  - 自动算法识别扩展断言（md5/sha256/sha512crypt/ntlm 保持）；`--engine python|hashcat|john|auto` 保留；实测 MD5+SHA256 批量 2/2 破解。
+- **第 8 条（工具/设备缺失）**：新增 `tools/tool_doctor.mjs`
+  - `--tools node,python,sqlmap,ffuf,hashcat,...` 探测 where/which，缺失输出平台化安装命令（win32: winget/scoop/pip/go，darwin: brew，linux: apt/pip/go）；
+  - `--devices` 检查 adb（`adb devices`）与 frida（`frida-ps -U`）；工具缺失/设备未连接给安装/连接命令，不声称设备存在；
+  - 输出 `{ok,platform,checked,found,missing,tools[],devices[]}`，缺失退出码 1。
+- 回归：新增 `tools/test_opt_268.mjs`，**11 项全部通过** `OPT268-TESTS-OK (11)`；`package.json` 增加 `target:probe` / `tool:doctor` / `opt268:check` 并接入 `harness:check`；CI 增加该测试。

@@ -124,10 +124,70 @@ def try_john(hashfile, algo, wordlist, rules):
         return None
     return None
 
+def crack_external(target, algo, wordlist, rules, engine):
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as hf:
+        hf.write(target + "\n"); hashfile = hf.name
+    wl = wordlist; wl_tmp = None
+    if not wl:
+        wf = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
+        wf.write("\n".join(BUILTIN) + "\n"); wf.close(); wl = wf.name; wl_tmp = wf.name
+    try:
+        res = try_hashcat(hashfile, algo, wl, rules) if engine in ("auto", "hashcat") else None
+        if not res and engine in ("auto", "john"): res = try_john(hashfile, algo, wl, rules)
+        if res: return {"hash": target, "algo": algo, **res, "tried": 0, "rules": bool(rules)}
+        if engine in ("hashcat", "john"):
+            return {"hash": target, "algo": algo, "found": False, "error": engine + " not found or failed", "engine": engine}
+        return None
+    finally:
+        for f in (hashfile, wl_tmp):
+            if f:
+                try: os.unlink(f)
+                except Exception: pass
+
+def crack_python(target, algo, words, rules, wl_label):
+    found = ""; tried = 0
+    try:
+        if algo == "bcrypt":
+            import bcrypt  # verify each candidate
+            hb = target.encode()
+            for w in words:
+                for v in variants(w, rules):
+                    tried += 1
+                    if bcrypt.checkpw(v.encode(), hb): found = v; break
+                if found: break
+        else:
+            for w in words:
+                for v in variants(w, rules):
+                    tried += 1
+                    h = digest(algo, v)
+                    if algo == "sha512crypt":
+                        h = h[:len(target)]
+                    if h == target or h.startswith(target): found = v; break
+                if found: break
+    except Exception as e:
+        return {"hash": target, "algo": algo, "found": False, "error": str(e), "engine": "python"}
+    return {"hash": target, "algo": algo, "found": bool(found), "password": found, "tried": tried, "engine": "python", "rules": bool(rules), "wordlist": wl_label}
+
+def parse_hash_lines(path, default_type):
+    out = []
+    with open(path, "r", encoding="utf-8", errors="ignore") as f:
+        for raw in f:
+            line = raw.strip()
+            if not line or line.startswith("#"): continue
+            left, sep, right = line.partition(":")
+            if sep and left.strip().lower() in list(ALGOS) + ["auto", "jwt"]:
+                t = left.strip().lower(); h = right.strip()
+                out.append((h, "" if t == "auto" else t))
+            else:
+                out.append((line, default_type))
+    return out
+
 def main():
     ap = argparse.ArgumentParser(description="multi-algo hash cracker (pure Python + optional hashcat/john)")
-    ap.add_argument("hash", nargs="?"); ap.add_argument("--type", default=""); ap.add_argument("--wordlist", default=""); ap.add_argument("--rules", action="store_true")
-    ap.add_argument("--engine", default="auto", choices=["auto", "python", "hashcat", "john"]); ap.add_argument("--list-modes", action="store_true"); ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("hash", nargs="?"); ap.add_argument("--hash-file", default="", help="每行一个 hash，可写 algo:hash 前缀；# 开头为注释")
+    ap.add_argument("--type", default=""); ap.add_argument("--wordlist", default=""); ap.add_argument("--rules", action="store_true")
+    ap.add_argument("--engine", default="auto", choices=["auto", "python", "hashcat", "john"]); ap.add_argument("--out", default="")
+    ap.add_argument("--list-modes", action="store_true"); ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     if a.list_modes:
         print(json.dumps({"algo": ALGOS, "hashcat": HASHCAT_MODES, "engine": {"hashcat": bool(shutil.which("hashcat")), "john": bool(shutil.which("john"))}}, indent=2)); return
@@ -135,52 +195,50 @@ def main():
         assert ntlm_hash("password") == "8846f7eaee8fb117ad06bdd830b7586c"
         assert digest("ntlm", "password") == "8846f7eaee8fb117ad06bdd830b7586c"
         assert digest("md5", "admin") == hashlib.md5(b"admin").hexdigest()
+        assert auto_algo("8846f7eaee8fb117ad06bdd830b7586c") == "md5"
+        assert auto_algo("$6$rounds=5000$saltsalt$abc") == "sha512crypt"
         print(json.dumps({"ok": True, "ntlm_md4": "pass", "algo": ALGOS})); return
-    if not a.hash: raise SystemExit("hash required (or --list-modes / --selftest)")
-    target = a.hash.strip().lower(); algo = (a.type or auto_algo(target)).lower()
-    if algo not in ALGOS: raise SystemExit("unknown hash type; use --type " + "|".join(ALGOS))
-    if algo == "jwt":
-        print(json.dumps({"ok": False, "error": "jwt HS256 用 jwt_tool/jwtadv；此脚本只处理口令/哈希", "algo": algo})); sys.exit(2)
+    targets = []
+    default_type = (a.type or "").strip().lower()
+    if default_type == "auto": default_type = ""
+    if a.hash: targets.append((a.hash.strip(), default_type))
+    if a.hash_file:
+        if not os.path.exists(a.hash_file): raise SystemExit("hash file not found: " + a.hash_file)
+        targets.extend(parse_hash_lines(a.hash_file, default_type))
+    if not targets: raise SystemExit("hash required (or --hash-file / --list-modes / --selftest)")
     wordlist = a.wordlist
     if wordlist and not os.path.exists(wordlist): raise SystemExit("wordlist not found: " + wordlist)
     words = [w.rstrip("\r\n") for w in open(wordlist, "r", encoding="utf-8", errors="ignore") if w.strip()] if wordlist else BUILTIN
-    if a.engine in ("auto", "hashcat", "john"):
-        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as hf: hf.write(target + "\n"); hashfile = hf.name
-        wl = wordlist
-        if not wl:
-            wf = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8"); wf.write("\n".join(BUILTIN) + "\n"); wf.close(); wl = wf.name
+    wl_label = wordlist or "builtin:" + str(len(BUILTIN))
+    results = []
+    for raw_target, typ in targets:
+        target = raw_target.strip().lower()
+        algo = (typ or auto_algo(target)).lower()
+        if not target: continue
+        if algo not in ALGOS:
+            results.append({"hash": target, "algo": algo, "found": False, "error": "unknown hash type; use --type " + "|".join(ALGOS)}); continue
+        if algo == "jwt":
+            results.append({"hash": target[:120], "algo": algo, "found": False, "error": "jwt HS256 用 jwt_tool/jwtadv；此脚本只处理口令/哈希"}); continue
+        res = None
+        if a.engine in ("auto", "hashcat", "john"):
+            res = crack_external(target, algo, wordlist, a.rules, a.engine)
+        if res is None:
+            res = crack_python(target, algo, words, a.rules, wl_label)
+        results.append(res)
+    if a.hash_file:
+        out = {"ok": all(r.get("found") for r in results) if results else False, "total": len(results), "cracked": sum(1 for r in results if r.get("found")), "results": results}
+    else:
+        out = results[0] if results else {"ok": False, "error": "no valid hash"}
+    text = json.dumps(out, ensure_ascii=False, indent=2)
+    if a.out:
         try:
-            res = try_hashcat(hashfile, algo, wl, a.rules) if a.engine in ("auto", "hashcat") else None
-            if not res and a.engine in ("auto", "john"): res = try_john(hashfile, algo, wl, a.rules)
-            if res: print(json.dumps({"hash": target, "algo": algo, **res, "tried": 0}, ensure_ascii=False, indent=2)); return
-            if a.engine in ("hashcat", "john"): print(json.dumps({"hash": target, "algo": algo, "found": False, "error": a.engine + " not found or failed", "engine": a.engine}, ensure_ascii=False, indent=2)); sys.exit(1)
-        finally:
-            try: os.unlink(hashfile)
-            except Exception: pass
-    found = ""; tried = 0
-    try:
-        if algo == "bcrypt":
-            import bcrypt  # verify each candidate
-            hb = target.encode()
-            for w in words:
-                for v in variants(w, a.rules):
-                    tried += 1
-                    if bcrypt.checkpw(v.encode(), hb): found = v; break
-                if found: break
-        else:
-            for w in words:
-                for v in variants(w, a.rules):
-                    tried += 1
-                    h = digest(algo, v)
-                    if algo == "sha512crypt":
-                        import crypt
-                        h = h[:len(target)]
-                    if h == target or h.startswith(target): found = v; break
-                if found: break
-    except Exception as e:
-        print(json.dumps({"ok": False, "error": str(e), "algo": algo}, ensure_ascii=False, indent=2)); sys.exit(2)
-    print(json.dumps({"hash": target, "algo": algo, "found": bool(found), "password": found, "tried": tried, "engine": "python", "rules": bool(a.rules), "wordlist": wordlist or "builtin:" + str(len(BUILTIN))}, ensure_ascii=False, indent=2))
-    sys.exit(0 if found else 1)
+            with open(a.out, "w", encoding="utf-8", newline="\n") as f: f.write(text + "\n")
+        except Exception as e:
+            print(json.dumps({"ok": False, "error": "write out failed: " + str(e)}, ensure_ascii=False)); sys.exit(2)
+    print(text)
+    found_all = all(r.get("found") for r in results) if results else False
+    sys.exit(0 if found_all else 1)
+
 if __name__ == "__main__":
     try: sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     except Exception: pass

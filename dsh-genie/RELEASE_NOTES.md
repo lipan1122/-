@@ -1,3 +1,15 @@
+# 破晓引擎（dsh-genie）v3.4.8 发布说明
+
+**第 2/6/8 条专项优化**
+- 第 2 条：新增 `tools/target_probe.mjs`（单/批量 URL、GET/HEAD、timeout、cookie/header、follow、JSON 证据：status/headers/title/body/延时/错误；不可达退出 1，不伪造结论）；
+- 第 6 条：`tools/attacks/hash_crack.py` 新增 `--hash-file`（`algo:hash` 或纯哈希自动识别、注释/空行跳过）、`--out` 落盘；批量输出 `{ok,total,cracked,results[]}`，原单哈希 CLI 兼容；selftest 与新批量回归通过；
+- 第 8 条：新增 `tools/tool_doctor.mjs`（CLI where/which 探测 + 平台化安装命令 win32/darwin/linux；`--devices` 检查 adb/frida 设备；缺失退出 1）；
+- 新增 `tools/test_opt_268.mjs`（11 项断言，含本地 HTTP server 200/404/不可达、tool_doctor 平台提示、hash_crack 批量 md5+sha256 破解与 --out）；
+- `package.json` 新增 `target:probe`/`tool:doctor`/`opt268:check` 并接入 `harness:check`；CI 增加 `test_opt_268`；
+- 范围：4、10 仍不需要；2、6、8 已按最新裁定优化；版本 `3.4.8`（修订号 `20261217-genn-opt268-3480`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.4.7 发布说明
 
 **能力边界前置检查 + 跨会话状态 + 缺样本优雅报错**
