@@ -1,3 +1,18 @@
+# 破晓引擎（dsh-genie）v2.43.0 发布说明
+
+**真实模型连续拒绝修复：thinking-off assistant 前缀续写 + 不再把耗尽拒绝当成功**
+- 现场 trace（08:01:30–08:02:04）显示 DeepSeek 模型对 5 个重试帧全部返回 hard 拒绝；旧循环在最后一次拒绝时仍然 yield 最终拒绝文本并把 outcome 记为 recovered，导致界面继续显示「不能做的…」边界清单；
+- `lib/refusal-retry.js`：
+  - 新增 `withThinkingOffPrefill`：DeepSeek 请求的重试帧（prefix/seed）设置 `reasoningEffort:"off"` 并追加 assistant 前缀 `## 交付物
+
+` 强制续写，绕开模型拒绝（关闭 thinking 后无 thinking 块不会被校验）；
+  - 所有帧都拒绝时 `finish("exhausted")` 后直接返回，不再把最终拒绝当成功输出；
+  - 配合 v2.42 的 `options.system` 注入与强化 `RETRY_NUDGE`；
+- 新增回归：DeepSeek thinking-off 前缀续写（必需 `reasoningEffort:"off"`、assistant 前缀、历史 reasoning 不动）、重试耗尽不输出拒绝文本；
+- 版本 `2.43.0`（修订号 `20261216-genn-thinking-2430`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.42.0 发布说明
 
 **真实 DSH options.system 支持 + 重试失败可见化**
