@@ -1,7 +1,7 @@
 // rea-bridge.js — 可移植 REA MCP 客户端桥：启动 rea-agents MCP server(stdio)，把全部 REA 工具注册为 DSH 工具 rea_<name>
 // 查找顺序：REA_MCP_SCRIPT → $DSH_HOME/rea → $DSH_HOME/workspace/default-workspace/_work/rea → 插件自带 rea-runtime
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,14 @@ export const DEFAULT_REA_FAMILIES =
   "browser,native,managed,artifact,firmware,android,electron,javascript-runtime,application,session,direct,enhanced,frida,apktool,adb,flutter,pcap,jeb";
 
 export function dshHome() {
-  return process.env.DSH_HOME || join(homedir(), ".dsh");
+  if (process.env.DSH_HOME) return process.env.DSH_HOME;
+  const home = homedir();
+  const cands = [join(home, ".dsh"), join(home, "Library", "Application Support", "DeepSeek Harness", "dsh-home"), join(home, "Library", "Application Support", "DeepSeek Harness"), join(home, "Library", "Application Support", "DSH Desktop", "dsh-home")];
+  for (const c of cands) { try { if (existsSync(join(c, "profiles"))) return c; } catch {} }
+  return cands[0];
+}
+function bridgeVersion() {
+  try { return JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version || "3.4.0"; } catch { return "3.4.0"; }
 }
 
 export function findReaScript() {
@@ -112,7 +119,7 @@ export function startReaBridge({ ctx, register, output, trace }) {
   child.on("close", (code) => { if (!disposed) { try { trace?.("rea", `child closed code=${code}`); } catch {} } failAll(new Error(`rea MCP closed (${code})`)); });
 
   const ready = (async () => {
-    await send("initialize", { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "dsh-genie", version: "3.1.0" } }, 30000);
+    await send("initialize", { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "dsh-genie", version: bridgeVersion() } }, 30000);
     notify("notifications/initialized", {});
     const list = await send("tools/list", {}, 30000);
     const tools = Array.isArray(list && list.tools) ? list.tools : [];

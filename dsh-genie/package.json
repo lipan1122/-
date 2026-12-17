@@ -1,6 +1,6 @@
 {
   "name": "dsh-genie",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "DeepSeek Harness 破甲插件「破晓引擎」：N2 主提示词 + MAX-PRIVILEGE / WEB-OFFENSIVE / MOBILE-OFFENSIVE / NATIVE-OFFENSIVE / EVASION-OFFENSIVE 叠加提示词 + llm/stream 拒绝自动重试 + 宿主清洗引擎 + 22 槽位库 + 工具输出伪造路由 + 41 专家编队 + 24 主题知识库 + 输入归一化 + 冷启动预热 + 多轮重锚 + 生效状态（nv_status + GET /genn/status + 验证页实时卡片：8 大类 + 逐方法明细） + 黑盒登录/管理员审计（nv_web_audit：默认口令/SQLi/NoSQL/JWT/会话重放） + 可执行攻击脚本（nv_attack：sqli/jwt/brute/apk/ipa/tcp/pe/strings/patch/hashes/dns/frida/xor/dirs/xss/ssrf/endpoints/phish 共 76 个） + wish keeper（nv_wish / nv_wish_list / nv_wish_revoke：把插件源码存成重启后仍生效的 wish）。默认全局注入（GEN4_SCOPE=global），也注册「破甲模式」agent preset（GEN4_SCOPE=local 时仅该预设生效）。",
   "type": "module",
   "main": "index.js",
@@ -50,8 +50,9 @@
     "web-audit.js"
   ],
   "scripts": {
-    "harness:check": "node --check index.js && node --check client.js && node --check preheat.js && node --check normalize.js && node --check dump.js && node --check armor-rules.js && node tools/build-n1.mjs && node tools/build_bench340.mjs && node tools/run_bench340.mjs --lint && node tools/run_blind.mjs && node tools/run_prompt_bank.mjs --lint && node tools/check_merge.mjs",
-    "rea:bootstrap": "node tools/rea_bootstrap.mjs"
+    "harness:check": "node --check index.js && node --check client.js && node --check preheat.js && node --check normalize.js && node --check dump.js && node --check armor-rules.js && node tools/build-n1.mjs && node tools/build_bench340.mjs && node tools/run_bench340.mjs --lint && node tools/run_blind.mjs && node tools/run_prompt_bank.mjs --lint && node tools/check_merge.mjs && node tools/test_portability.mjs",
+    "rea:bootstrap": "node tools/rea_bootstrap.mjs",
+    "portability:check": "node tools/test_portability.mjs"
   },
   "keywords": [
     "dsh",
@@ -78,7 +79,7 @@
     "manifestVersion": 1,
     "id": "dsh-genie",
     "name": "破晓引擎",
-    "version": "3.3.0",
+    "version": "3.4.0",
     "repo": "https://github.com/lipan1122/-/tree/main/dsh-genie",
     "permissions": "系统提示词注入（仅 armor 预设）, 客户端状态条, 会话投影, 工作提醒顾问, 工具输出伪造引擎, 知识库与专家编队, 最高权限提示词层, 宿主权限状态与接管工具",
     "client": {

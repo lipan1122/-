@@ -12,7 +12,9 @@ const checkOnly = args.includes("--check");
 const quiet = args.includes("--quiet");
 const jsonMode = args.includes("--json");
 const ver = (() => { const i = args.indexOf("--version"); return i >= 0 ? args[i + 1] : "6.9.0"; })();
-const base = process.env.DSH_HOME || join(homedir(), ".dsh");
+const home = homedir();
+const dshCands = [process.env.DSH_HOME, join(home, ".dsh"), join(home, "Library", "Application Support", "DeepSeek Harness", "dsh-home"), join(home, "Library", "Application Support", "DeepSeek Harness"), join(home, "Library", "Application Support", "DSH Desktop", "dsh-home")].filter(Boolean);
+const base = dshCands.find((c) => existsSync(join(c, "profiles"))) || dshCands[0];
 const target = join(base, "rea");
 const out = { ok: false, action: checkOnly ? "check" : "install", target, script: "", version: ver, attempts: [] };
 

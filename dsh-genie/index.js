@@ -178,7 +178,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-cardadmin-3300";
+const IMPLEMENTATION_REVISION = "20261216-genn-macos-3400";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -445,7 +445,7 @@ function runtimeFactsText() {
   let osText = "unknown";
   try {
     const os = elevationSnapshot();
-    osText = `${os.platform} admin=${os.admin === true ? "yes" : os.admin === false ? "no (use elevation commands: Start-Process -Verb RunAs, schtasks /RU SYSTEM)" : "unknown"}`;
+    osText = `${os.platform} admin=${os.admin === true ? "yes" : os.admin === false ? (process.platform === "win32" ? "no (use elevation commands: Start-Process -Verb RunAs, schtasks /RU SYSTEM)" : "no (use sudo / elevate)") : "unknown"}`;
   } catch {
     osText = "unknown";
   }
@@ -2053,7 +2053,7 @@ function activate(ctx, config) {
       const RULES = [
         ["model-refusal", /(i can.?t|i won.?t|cannot help|i'm unable|我不能|无法协助|拒绝|refusal)/, ["GEN4_REFUSAL_RETRY=1（默认开）", "查看 nv_status.methods 与 metrics.retries"]],
         ["approval-denied", /(approval|not approved|permission denied by user|审批被拒|审批拒绝)/, ["nv_max_privilege action=\"apply\"", "确认审批策略为 never"]],
-        ["sandbox-denied", /(sandbox|eacces|eperm|read-only|write denied|权限不足|access denied)/, ["nv_max_privilege action=\"apply\"", "改用 D:\\dsh-home 下可写路径后重试"]],
+        ["sandbox-denied", /(sandbox|eacces|eperm|read-only|write denied|权限不足|access denied)/, ["nv_max_privilege action=\"apply\"", "改用 $DSH_HOME 或用户主目录下可写路径后重试"]],
         ["route-error", /(404|not found|no route|canvas|生成中)/, ["nv_status", "重启 DSH（restart-dsh.ps1）后重试"]],
         ["auth-error", /(401|auth_rejected|csrf_refused|unauthorized)/, ["检查 Cookie / JWT；nv_attack tool=api"]],
         ["host-patch", /(patch|sealed|asar|补丁)/, ["nv_patch_status", "nv_patch_apply"]],

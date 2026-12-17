@@ -28,8 +28,13 @@ while getopts ":p:nP" opt; do
   esac
 done
 
+if [ -z "${DSH_HOME:-}" ]; then
+  for _cand in "$HOME/.dsh" "$HOME/Library/Application Support/DeepSeek Harness/dsh-home" "$HOME/Library/Application Support/DeepSeek Harness" "$HOME/Library/Application Support/DSH Desktop/dsh-home" "$HOME/Library/Application Support/DSH Desktop"; do
+    if [ -d "$_cand/profiles" ]; then DSH_HOME="$_cand"; break; fi
+  done
+fi
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
-[ -d "$DSH_HOME" ] || { printf '[X] DSH_HOME 不存在：%s\n' "$DSH_HOME" >&2; exit 3; }
+[ -d "$DSH_HOME" ] || { printf '[X] DSH_HOME 不存在：%s（macOS 可用 DSH_HOME="$HOME/Library/Application Support/DeepSeek Harness/dsh-home"）\n' "$DSH_HOME" >&2; exit 3; }
 DSH_HOME="$(cd "$DSH_HOME" && pwd)"
 say "DSH_HOME = $DSH_HOME"
 

@@ -1,3 +1,17 @@
+# 破晓引擎（dsh-genie）v3.4.0 发布说明
+
+**重启稳定性 + macOS 跨平台修复**
+- `install.sh`：修复 macOS BSD `find -maxdepth` 不兼容；自动探测 macOS DSH_HOME（`~/Library/Application Support/DeepSeek Harness/dsh-home`、`~/Library/Application Support/DSH Desktop/dsh-home`、`~/.dsh`）；DSH 内置 runtime 改为 `dsh-runtimes/*/dependencies` glob 查找 node/pnpm，补 `corepack pnpm` 回退；保留 LF 行尾与 755 权限；
+- `uninstall.sh` / `tools/scope.sh`：同步 macOS DSH_HOME 自动探测；
+- `restart-dsh.sh`：重写为 macOS/Linux 通用：自动探测 DSH_HOME、osascript 退出 + pkill 兜底、`open -a` 多应用名候选 + `/Applications` 路径 + `mdfind` 回退、重启后读取 trace；
+- `doc_weaponize.mjs`：`.lnk` 改为**纯 JS 二进制生成**（ShellLinkHeader + LinkTargetIDList（My Computer/卷/文件条目）+ LinkInfo + CommandLineArguments + TerminalBlock），不再依赖 `powershell.exe`，macOS 可直接生成；Windows 端 `WScript.Shell` 回读 TargetPath/Arguments 与实际启动均验证通过；
+- `lib/rea-bridge.js`：REA MCP clientInfo 版本动态读取 package.json（不再写死 3.1.0）；`dshHome()` 与 `tools/rea_bootstrap.mjs` 支持 macOS DSH_HOME 候选；
+- `index.js`：`nv_diagnose` 移除硬编码 `D:\dsh-home`；`tools/test_portability.mjs` 新增 24 项跨平台回归（macOS 路径、BSD find、LF、bash -n、纯 JS LNK、`.app/Contents/MacOS` 发现）；
+- 新增 `docs/macos.md`、`tools/macos_setup.sh`（Homebrew 可选 CLI 检查/安装）；`package.json` 新增 `portability:check` 并接入 `harness:check`；
+- 版本 `3.4.0`（修订号 `20261216-genn-macos-3400`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.3.0 发布说明
 
 **无账号密码卡密登录绕过拿管理员（card bypass → admin takeover）**

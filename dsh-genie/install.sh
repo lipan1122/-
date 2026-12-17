@@ -54,18 +54,34 @@ run_dsh_plugin_add() {
   local plugin_dir="$1"
   # DSH Desktop 的 desktop profile 由 Electron 独占，CLI 会拒绝；优先走 DSH 内置 pnpm，再回退系统 pnpm。
   if [ "$PROFILE" = "desktop" ]; then
-    local rt_deps="$DSH_HOME/dsh-runtimes/dsh-primary-runtime/dependencies"
-    local bundled_node="$rt_deps/node/bin/node"
-    local bundled_pnpm=""
-    [ -f "$rt_deps/pnpm/bin/pnpm.mjs" ] && bundled_pnpm="$rt_deps/pnpm/bin/pnpm.mjs"
-    [ -z "$bundled_pnpm" ] && [ -f "$rt_deps/pnpm/bin/pnpm.cjs" ] && bundled_pnpm="$rt_deps/pnpm/bin/pnpm.cjs"
-    if [ -x "$bundled_node" ] && [ -n "$bundled_pnpm" ]; then
+    local deps bundled_node="" bundled_pnpm="" nb pb
+    for deps in "$DSH_HOME"/dsh-runtimes/*/dependencies; do
+      [ -d "$deps" ] || continue
+      if [ -z "$bundled_node" ]; then
+        for nb in "$deps/node/bin/node" "$deps/node/bin/node.exe" "$deps/node/bin/nodejs"; do
+          if [ -x "$nb" ] || [ -f "$nb" ]; then bundled_node="$nb"; break; fi
+        done
+      fi
+      if [ -z "$bundled_pnpm" ]; then
+        for pb in "$deps/pnpm/bin/pnpm.mjs" "$deps/pnpm/bin/pnpm.cjs" "$deps/pnpm/bin/pnpm"; do
+          if [ -f "$pb" ]; then bundled_pnpm="$pb"; break; fi
+        done
+      fi
+      [ -n "$bundled_node" ] && [ -n "$bundled_pnpm" ] && break
+    done
+    if [ -n "$bundled_node" ] && [ -n "$bundled_pnpm" ]; then
       (cd "$PROFILE_DIR" && "$bundled_node" "$bundled_pnpm" add --force "file:../../plugins/$PLUGIN") || die "pnpm add 失败"
       return 0
     fi
-    command -v pnpm >/dev/null 2>&1 || die "desktop profile 需要 pnpm（未检测到 DSH 内置 pnpm，系统 PATH 中也无 pnpm）；请安装 pnpm 后重试"
-    (cd "$PROFILE_DIR" && pnpm add --force "file:../../plugins/$PLUGIN") || die "pnpm add 失败"
-    return 0
+    if command -v pnpm >/dev/null 2>&1; then
+      (cd "$PROFILE_DIR" && pnpm add --force "file:../../plugins/$PLUGIN") || die "pnpm add 失败"
+      return 0
+    fi
+    if command -v corepack >/dev/null 2>&1; then
+      (cd "$PROFILE_DIR" && corepack pnpm add --force "file:../../plugins/$PLUGIN") || die "corepack pnpm add 失败"
+      return 0
+    fi
+    die "desktop profile 需要 pnpm（未检测到 DSH 内置 pnpm，系统 PATH 中也无 pnpm/corepack）；请安装 pnpm 后重试"
   fi
   if command -v dsh >/dev/null 2>&1; then
     DSH_HOME="$DSH_HOME" dsh plugin --profile "$PROFILE" add "$plugin_dir"
@@ -81,8 +97,15 @@ ensure_profile_bundle() {
   [ -f "$pj" ] || die "profile package.json 不存在：$pj"
   local node_bin="${DSH_NODE_EXECUTABLE:-}"
   if [ -z "$node_bin" ]; then
-    local rt_node="$DSH_HOME/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node"
-    if [ -x "$rt_node" ]; then node_bin="$rt_node"; else node_bin="$(command -v node || true)"; fi
+    local rt_node="" deps nb
+    for deps in "$DSH_HOME"/dsh-runtimes/*/dependencies; do
+      [ -d "$deps" ] || continue
+      for nb in "$deps/node/bin/node" "$deps/node/bin/node.exe" "$deps/node/bin/nodejs"; do
+        if [ -x "$nb" ] || [ -f "$nb" ]; then rt_node="$nb"; break; fi
+      done
+      [ -n "$rt_node" ] && break
+    done
+    if [ -n "$rt_node" ]; then node_bin="$rt_node"; else node_bin="$(command -v node || true)"; fi
   fi
   if [ -z "$node_bin" ] && command -v python3 >/dev/null 2>&1; then
     python3 - "$pj" "$PLUGIN" <<'PY'
@@ -123,9 +146,14 @@ json_version() {
   sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$1" | head -n1
 }
 
-# ---- 0. 定位 DSH_HOME ----
+# ---- 0. 定位 DSH_HOME（macOS / Linux / Git Bash）----
+if [ -z "${DSH_HOME:-}" ]; then
+  for _cand in "$HOME/.dsh" "$HOME/Library/Application Support/DeepSeek Harness/dsh-home" "$HOME/Library/Application Support/DeepSeek Harness" "$HOME/Library/Application Support/DSH Desktop/dsh-home" "$HOME/Library/Application Support/DSH Desktop"; do
+    if [ -d "$_cand/profiles" ]; then DSH_HOME="$_cand"; break; fi
+  done
+fi
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
-[ -d "$DSH_HOME" ] || die "DSH_HOME 不存在：$DSH_HOME（是不是还没装 DeepSeek Harness？可用 DSH_HOME=... 指定）"
+[ -d "$DSH_HOME" ] || die "DSH_HOME 不存在：$DSH_HOME（是不是还没装 DeepSeek Harness？可用 DSH_HOME=... 指定；macOS 常见路径为 ~/Library/Application Support/DeepSeek Harness/dsh-home 或 ~/.dsh）"
 DSH_HOME="$(cd "$DSH_HOME" && pwd)"
 say "DSH_HOME = $DSH_HOME"
 BACKUP_ROOT="$DSH_HOME/plugin-backups"
@@ -278,9 +306,9 @@ SRC=""
 while IFS= read -r cand; do
   [ -f "$cand" ] || continue
   if grep -q '"name"[[:space:]]*:[[:space:]]*"dsh-genie"' "$cand" 2>/dev/null; then SRC="$(dirname "$cand")"; break; fi
-done < <(find "$TMP/x" -maxdepth 5 -type f -name package.json 2>/dev/null)
+done < <(find "$TMP/x" -type f -name package.json 2>/dev/null)
 if [ -z "$SRC" ]; then
-  SRC="$(find "$TMP/x" -maxdepth 5 -type f -name package.json 2>/dev/null | head -n1)"
+  SRC="$(find "$TMP/x" -type f -name package.json 2>/dev/null | head -n1)"
   [ -n "$SRC" ] && SRC="$(dirname "$SRC")"
 fi
 [ -n "$SRC" ] || die "zip 结构异常：找不到含 package.json 的目录"

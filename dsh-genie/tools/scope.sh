@@ -5,6 +5,11 @@
 # 用法: ./tools/scope.sh [show|local|global]
 set -euo pipefail
 
+if [ -z "${DSH_HOME:-}" ]; then
+  for _cand in "$HOME/.dsh" "$HOME/Library/Application Support/DeepSeek Harness/dsh-home" "$HOME/Library/Application Support/DeepSeek Harness" "$HOME/Library/Application Support/DSH Desktop/dsh-home"; do
+    if [ -d "$_cand/profiles" ]; then DSH_HOME="$_cand"; break; fi
+  done
+fi
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
 SCOPE="${1:-show}"
 FILE="$DSH_HOME/.dsh-genie.json"
