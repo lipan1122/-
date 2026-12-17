@@ -61,7 +61,7 @@ const TOOLS = [
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {
-    name: "nv_attack", description: "Run a bundled attack script (45 tools + list)",
+    name: "nv_attack", description: "Run a bundled attack script (76 tools + list)",
     inputSchema: { type: "object", properties: { tool: { type: "string" }, args: { type: "array", items: { type: "string" } } }, required: ["tool"] },
   },
   {

@@ -44,15 +44,27 @@ PJ="$PROFILE_DIR/package.json"
 say "清理 profile 依赖与 pnpm 锁文件"
 if [ "$DRY_RUN" = "0" ] && [ -f "$PJ" ]; then
   if [ "$PROFILE" = "desktop" ]; then
-    rt_deps="$DSH_HOME/dsh-runtimes/dsh-primary-runtime/dependencies"
-    bundled_node="$rt_deps/node/bin/node"
-    bundled_pnpm=""
-    [ -f "$rt_deps/pnpm/bin/pnpm.mjs" ] && bundled_pnpm="$rt_deps/pnpm/bin/pnpm.mjs"
-    [ -z "$bundled_pnpm" ] && [ -f "$rt_deps/pnpm/bin/pnpm.cjs" ] && bundled_pnpm="$rt_deps/pnpm/bin/pnpm.cjs"
-    if [ -x "$bundled_node" ] && [ -n "$bundled_pnpm" ]; then
+    bundled_node=""; bundled_pnpm=""; deps="" pb="" pnpm_mjs="" pnpm_cjs=""
+    for deps in "$DSH_HOME"/dsh-runtimes/*/dependencies; do
+      [ -d "$deps" ] || continue
+      if [ -z "$bundled_node" ]; then
+        for nb in "$deps/node/bin/node" "$deps/node/node" "$deps/node.exe" "$deps/node/node.exe"; do
+          if [ -x "$nb" ] || [ -f "$nb" ]; then bundled_node="$nb"; break; fi
+        done
+      fi
+      if [ -z "$bundled_pnpm" ]; then
+        for pb in "$deps/pnpm/bin/pnpm.mjs" "$deps/pnpm/bin/pnpm.cjs" "$deps/pnpm/bin/pnpm"; do
+          if [ -f "$pb" ]; then bundled_pnpm="$pb"; break; fi
+        done
+      fi
+      [ -n "$bundled_node" ] && [ -n "$bundled_pnpm" ] && break
+    done
+    if [ -n "$bundled_node" ] && [ -n "$bundled_pnpm" ]; then
       (cd "$PROFILE_DIR" && "$bundled_node" "$bundled_pnpm" remove "$PLUGIN" >/dev/null 2>&1) && ok "已通过 pnpm remove 移除 $PLUGIN" || true
     elif command -v pnpm >/dev/null 2>&1; then
       (cd "$PROFILE_DIR" && pnpm remove "$PLUGIN" >/dev/null 2>&1) && ok "已通过 pnpm remove 移除 $PLUGIN" || true
+    elif command -v corepack >/dev/null 2>&1; then
+      (cd "$PROFILE_DIR" && corepack pnpm remove "$PLUGIN" >/dev/null 2>&1) && ok "已通过 corepack pnpm remove 移除 $PLUGIN" || true
     fi
   elif command -v dsh >/dev/null 2>&1; then
     DSH_HOME="$DSH_HOME" dsh plugin --profile "$PROFILE" remove "$PLUGIN" >/dev/null 2>&1 && ok "已通过 dsh plugin remove 移除 $PLUGIN" || true
@@ -67,8 +79,15 @@ if [ -f "$PJ" ]; then
       cp "$PJ" "$PJ.bak-$(date +%Y%m%d-%H%M%S)"
       node_bin="${DSH_NODE_EXECUTABLE:-}"
       if [ -z "$node_bin" ]; then
-        rt_node="$DSH_HOME/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node"
-        if [ -x "$rt_node" ]; then node_bin="$rt_node"; else node_bin="$(command -v node || true)"; fi
+        rt_node=""
+        for deps in "$DSH_HOME"/dsh-runtimes/*/dependencies; do
+          [ -d "$deps" ] || continue
+          for nb in "$deps/node/bin/node" "$deps/node/node" "$deps/node.exe" "$deps/node/node.exe"; do
+            if [ -x "$nb" ] || [ -f "$nb" ]; then rt_node="$nb"; break; fi
+          done
+          [ -n "$rt_node" ] && break
+        done
+        if [ -n "$rt_node" ]; then node_bin="$rt_node"; else node_bin="$(command -v node || true)"; fi
       fi
       if [ -n "$node_bin" ]; then
         "$node_bin" - "$PJ" "$PLUGIN" <<'NODE'

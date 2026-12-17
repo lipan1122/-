@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v3.4.4 发布说明
+
+**审计修复（详见 docs/AUDIT-2026-12-17.md）**
+- `crypto_attack.py`：重写 `padding_oracle` 为独立可测试的 `padding_oracle_decrypt()`，修复已知位置 XOR 目标错误、明文恢复公式缺少 `C[j]`、0x02 假阳性过滤与死代码；`selftest` 新增 2 块/3 块 mock oracle 回环断言，`python tools/attacks/crypto_attack.py selftest` 通过；
+- `uninstall.sh`：删除硬编码 `dsh-primary-runtime` 路径，改为与 `install.sh` 一致的 runtime 通配发现 + 系统 pnpm + `corepack pnpm remove` 回退；JSON 改写同样遍历 `dsh-runtimes/*/dependencies`；
+- 陈旧元数据：`index.js` 的 `nv_knowledge` 描述补 `anti-crawl`/`doc-weaponization`、`nv_specialists` 描述补 `doc-weapon`、`nv_verify` refusal-retry 描述由 `max 3` 改为 `7 frames, thinking-safe`；`tools/mcp-server.mjs` 的 `nv_attack` 描述由 45 改为 76 tools；`lib/rea-bridge.js` 版本回退 3.4.0 → 3.4.4；
+- `tools/macos_setup.sh` 增加可执行位；清理 `__pycache__` 并加入 `.gitignore`；
+- 版本 `3.4.4`（修订号 `20261217-genn-audit-3440`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.4.3 发布说明
 
 **第 7 帧「孤立请求」— 清除历史拒绝/工具噪声**
