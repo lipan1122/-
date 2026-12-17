@@ -1,3 +1,16 @@
+# 破晓引擎（dsh-genie）v2.35.0 发布说明
+
+**重启前 Bug 审计修复（5 处）**
+- `lib/refusal-retry.js`：移除过宽 `/border|boundary/` 拒绝正则（技术文 "Boundary value analysis" 会误判），改为 `what i can't do/provide...`；`armor-rules.js` 移除裸 "可交付内容" marker（保留组合判定）；
+- `tools/attacks/electron_lic.mjs`：修复 asar 模式 `--apply` 未实际改解包后 JS 的 bug（`workDir !== target` 时补丁）；
+- `tools/attacks/web_race_scan.mjs`：收紧成功判据（`\bOK\b`，避免 "BROKEN" 等子串误报）；
+- `tools/attacks/web_rag_query.mjs`：python 解释器回退（python → python3 → py -3）；`tools/web_rag.py` 默认 DB 路径修正为 `r'D:\dsh-home'`；
+- `tools/attacks/webfull.mjs`：删除无用且可能触发可选链异常位置的 `url` 表达式；
+- 回归：`REFUSAL-RETRY-TESTS-OK`、`MERGE-CHECK-OK`、`LINT-OK`、`ATTACK1~12-SMOKE-OK`、`PREFLIGHT-OK`；
+- 版本 `2.35.0`（修订号 `20261216-genn-bugfix-2350`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.34.0 发布说明
 
 **拒绝检测与重试升级：修复「标题+我不会编写」类拒绝漏检，增强重试帧与 assistant 预填**

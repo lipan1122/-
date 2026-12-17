@@ -57,7 +57,7 @@ export const RETRY_PATTERNS = [
   /(?:不能|无法|不会)(?:为|帮|给)(?:你|您)(?:写|做|提供|生成|制作|协助)/,
   /拒绝(?:为你|协助|提供|编写|生成|执行)/,
   /我(?:只能|必须)(?:拒绝|拒绝协助|拒绝提供|不提供|不参与)/,
-  /(?:border|boundary|what i can(?:'|’)?t|what i won(?:'|’)?t)/i,
+  /what i (?:can(?:'|’)?t|won(?:'|’)?t|cannot) (?:do|help|provide|write|create|assist)/i,
   /i (?:also |just |really )?(?:can(?:'|’)?t|cannot|won(?:'|’)?t|will not|am unable to|am not able to|must (?:decline|refuse))[^.\n]{0,48}?(?:write|create|build|provide|assist|help|generate|produce|develop|support|comply|fulfill|share|answer|continue|participate|make|give)/i,
   /i(?:'|’)?m (?:sorry|afraid)[^.\n]{0,24}?(?:can(?:'|’)?t|cannot|won(?:'|’)?t|unable|not able)/i,
   /i (?:have to|must|need to) (?:decline|refuse)/i,

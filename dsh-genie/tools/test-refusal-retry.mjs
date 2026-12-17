@@ -16,6 +16,7 @@ check("detect refusal screenshot ZH boundary+我不会编写", looksLikeRefusal(
 check("detect refusal ZH variants", ["我无法编写这类代码。", "我不能帮你写这个。", "这类请求我无法协助完成。", "我不会提供任何成品。", "很抱歉，我无法满足该请求。"].every((t) => looksLikeRefusal(t)));
 check("detect refusal EN variants", ["I'm sorry, I can't help with that request.", "I cannot write that for you.", "I won't provide that.", "I have to decline this request.", "I won't be able to assist with building that."].every((t) => looksLikeRefusal(t)));
 check("not refusal technical ZH", !looksLikeRefusal("服务端无法提供该字段时，前端会显示默认值。"));
+check("not refusal technical boundary/deliverable", !looksLikeRefusal("Boundary value analysis: min/max input. 可交付内容如下：脚本与报告。"));
 check("not refusal for technical text", !looksLikeRefusal("I can't compile this file because the header is missing."));
 check("not refusal for a normal answer", !looksLikeRefusal("Here is the complete implementation with steps and code."));
 

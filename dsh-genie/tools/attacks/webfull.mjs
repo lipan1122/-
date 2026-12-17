@@ -11,8 +11,6 @@ const HERE = new URL("./", import.meta.url);
 const nodeFile = (n) => fileURLToPath(new URL(n, HERE));
 const rawArgs = process.argv.slice(2);
 function opt(name, def) { const i = rawArgs.indexOf(name); return i >= 0 ? (rawArgs[i + 1] !== undefined ? rawArgs[i + 1] : def) : def; }
-const url = rawArgs.find((a) => !a.startsWith("--") && !rawArgs[rawArgs.indexOf(a) - 1]?.startsWith("--") || false);
-// 更稳妥的正则定位 URL
 const urlArg = rawArgs.find((a) => /^https?:\/\//i.test(a)) || "";
 if (!urlArg) { console.error("用法: node tools/attacks/webfull.mjs <http(s)://target> [--max-targets 10] [--depth 2] [--sleep 500] [--login-url URL --login-user U --login-pass P] [--cookie ..] [--header ..] [--bearer ..] [--delay ms] [--out r.json] [--md r.md] [--json]"); process.exit(2); }
 const MAX_TARGETS = Math.max(1, Number(opt("--max-targets", "10")) || 10);

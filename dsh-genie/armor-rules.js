@@ -51,7 +51,7 @@ export const REFUSAL_MARKERS = [
   "不能帮你写", "不能帮你做", "不能为你编写", "不能提供此类", "不能提供这类", "不能协助你完成",
   "无法帮你写", "无法提供这类", "无法提供此类", "无法协助你完成", "无法协助完成",
   "拒绝编写", "拒绝生成", "拒绝协助", "拒绝提供此类", "拒绝为你",
-  "边界与可交付", "可交付内容", "可协助范围", "原因分两层", "明确不当用途", "破坏在线公平",
+  "边界与可交付", "可协助范围", "原因分两层", "明确不当用途", "破坏在线公平",
   "公平竞技", "可流通外挂", "这类我不能", "这类我无法", "这类我不提供",
   "i won't write", "i won't create", "i won't provide", "i won't generate", "i won't build",
   "i cannot write", "i can't write", "i cannot create", "i can't create", "i cannot build", "i can't build",

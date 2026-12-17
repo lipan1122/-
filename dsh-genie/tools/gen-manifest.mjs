@@ -31,7 +31,7 @@ for (const f of top) files.push(join(ROOT, f));
 for (const d of dirs) {
   try { files.push(...walk(join(ROOT, d))); } catch { /* 目录不存在则跳过 */ }
 }
-const EXCLUDE = /ab-results|baselines|\.DS_Store/;
+const EXCLUDE = /ab-results|baselines|\.DS_Store|__pycache__|\.pyc$|\.bak$|web-rag\.sqlite3/;
 const lines = [
   `# dsh-genie v${pkg.version} - per-file SHA256 manifest`,
   "# format: <sha256>  <size-bytes>  <relative-path>",

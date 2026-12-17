@@ -12,7 +12,7 @@ import argparse, html, json, os, re, sqlite3, sys
 
 BASEDIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_CORPUS = os.path.join(BASEDIR, 'knowledge', 'web-corpus')
-DEFAULT_DB = os.path.join(os.environ.get('DSH_HOME') or (r'D:\\dsh-home' if os.path.isdir(r'D:\\dsh-home') else os.path.expanduser('~/.dsh')), 'genie', 'web-rag.sqlite3')
+DEFAULT_DB = os.path.join(os.environ.get('DSH_HOME') or (r'D:\dsh-home' if os.path.isdir(r'D:\dsh-home') else os.path.expanduser('~/.dsh')), 'genie', 'web-rag.sqlite3')
 DEFAULT_EVAL = os.path.join(DEFAULT_CORPUS, 'eval.jsonl')
 
 TEXT_EXT = {'.md', '.markdown', '.txt', '.rst', '.html', '.htm', '.json', '.py', '.java',

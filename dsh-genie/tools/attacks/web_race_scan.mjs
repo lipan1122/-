@@ -21,7 +21,7 @@ function isSuccess(status, text, baselineLen) {
     if (j.code === 0 || j.code === "0" || j.code === "OK" || j.code === "SUCCESS") return true;
     if (j.success === false) return false;
   }
-  return /("success"\s*:\s*true|成功|兑换成功|领取成功|OK)/i.test(text);
+  return /("success"\s*:\s*true|成功|兑换成功|领取成功|\bOK\b)/.test(text) || /\bok\b/i.test(text) && !/\bnot\s+ok\b/i.test(text);
 }
 async function req() {
   const init = { method: METHOD, headers: { "user-agent": "Mozilla/5.0" } };

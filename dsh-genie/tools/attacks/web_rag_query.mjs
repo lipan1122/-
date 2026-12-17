@@ -9,12 +9,16 @@ const q = opt("--q", "");
 const k = String(Math.max(1, Number(opt("--k", "5")) || 5));
 if (!q) { console.error('用法: node tools/attacks/web_rag_query.mjs --q "SSRF 元数据" [--k 5] [--json]'); process.exit(2); }
 const rag = fileURLToPath(new URL("../web_rag.py", import.meta.url));
-const py = process.env.PYTHON || "python";
-const r = spawnSync(py, [rag, "query", "--q", q, "--k", k, "--json"], { encoding: "utf8", timeout: 60000, maxBuffer: 10 * 1024 * 1024 });
-let parsed = null;
-try { parsed = JSON.parse(r.stdout); } catch {}
+const candidates = process.env.PYTHON ? [[process.env.PYTHON, []]] : [["python", []], ["python3", []], ["py", ["-3"]]];
+let parsed = null, lastErr = "";
+for (const [cmd, prefix] of candidates) {
+  const r = spawnSync(cmd, [...prefix, rag, "query", "--q", q, "--k", k, "--json"], { encoding: "utf8", timeout: 60000, maxBuffer: 10 * 1024 * 1024 });
+  try { parsed = JSON.parse(r.stdout); } catch {}
+  if (parsed) break;
+  lastErr = String(r.stderr || r.stdout || r.error || "").slice(0, 300);
+}
 if (!parsed) {
-  console.log(JSON.stringify({ ok: false, q, k: Number(k), error: String(r.stderr || r.stdout || r.error || "").slice(0, 300), hits: [] }));
+  console.log(JSON.stringify({ ok: false, q, k: Number(k), error: lastErr, hits: [] }));
   process.exit(1);
 }
 console.log(JSON.stringify(parsed));
