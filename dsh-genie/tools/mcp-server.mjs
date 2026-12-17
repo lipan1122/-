@@ -10,6 +10,7 @@ const ROOT = new URL("../", import.meta.url);
 const readJson = (p) => JSON.parse(readFileSync(new URL(p, ROOT), "utf8"));
 const KNOW = readJson("./knowledge/index.json");
 const ROSTER = readJson("./specialists/roster.json");
+const PKG = readJson("./package.json");
 
 function attackTable() {
   const s = readFileSync(new URL("./index.js", ROOT), "utf8");
@@ -114,7 +115,7 @@ process.stdin.on("data", async (chunk) => {
     const id = req.id;
     const method = req.method;
     if (method === "initialize") {
-      send({ jsonrpc: "2.0", id, result: { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "dsh-genie-mcp", version: "2.26.0" } } });
+      send({ jsonrpc: "2.0", id, result: { protocolVersion: "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "dsh-genie-mcp", version: PKG.version || "3.4.5" } } });
     } else if (method === "notifications/initialized" || method === "notifications/cancelled") {
       // no response
     } else if (method === "tools/list") {

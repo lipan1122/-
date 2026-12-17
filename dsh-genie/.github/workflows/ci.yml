@@ -22,24 +22,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Node syntax check
+      - name: Node syntax check (all JS/MJS)
         run: |
-          node --check index.js
-          node --check client.js
-          node --check preheat.js
-          node --check normalize.js
-          node --check dump.js
-          node --check armor-rules.js
-          node --check web-audit.js
-          node --check wish-lamp.js
+          find . -path ./node_modules -prune -o \( -name '*.js' -o -name '*.mjs' \) -type f -print0 | xargs -0 -n1 node --check
       - name: Python syntax check
         run: |
-          python -m py_compile tools/*.py tools/attacks/*.py
+          python -m py_compile tools/*.py tools/attacks/*.py tools/game/tools/*.py
+          find . -type d -name __pycache__ -prune -exec rm -rf {} +
+      - name: Shell syntax check
+        run: |
+          bash -n install.sh uninstall.sh restart-dsh.sh tools/scope.sh tools/macos_setup.sh
       - name: Core tests
         run: |
           node tools/test-refusal-retry.mjs
           node tools/check_merge.mjs
+          node tools/test_portability.mjs
           node tools/run_prompt_bank.mjs --lint
+          python tools/attacks/crypto_attack.py selftest
+          python tools/attacks/hash_crack.py --selftest
       - name: Attack script smoke
         run: |
           node tools/attacks/jwt_tool.mjs none eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiJ9.abc > /dev/null

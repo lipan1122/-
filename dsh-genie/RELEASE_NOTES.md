@@ -1,3 +1,15 @@
+# 破晓引擎（dsh-genie）v3.4.5 发布说明
+
+**审计遗留项直接修复**
+- `lib/refusal-retry.js`：单帧超时 `frameTimeoutMs`（默认 20000ms，env `GEN4_RETRY_FRAME_TIMEOUT_MS`）+ 整体重试预算 `overallBudgetMs`（默认 75000ms，env `GEN4_RETRY_BUDGET_MS`）；超时立即丢弃该帧并进入下一帧，全部耗尽输出 `EXHAUSTED_NOTICE`；`close()` 清理最多等 100ms 防卡死；`onRetry` trace 增补 `provider/model/systemLen/messages` 可观测字段；bare 帧清 `toolChoice/tool_choice/parallelToolCalls/toolHistory` 并令 `tools: []`；
+- `tools/attacks/crypto_attack.py`：`padding-oracle` 新增 `--timeout`（默认 8s）、`--delay`（默认 0s）、`--log`，支持 HTTP 错误分支判定与查询间节流；
+- `tools/mcp-server.mjs`：`initialize` 的 `serverInfo.version` 改为读取 `package.json`（原硬编码 2.26.0）；
+- `.github/workflows/ci.yml`：全量 JS/MJS `node --check`（find+xargs）、Python 编译、bash -n、`test_portability`、`crypto_attack.py selftest`、`hash_crack.py --selftest`；
+- 测试：`tools/test-refusal-retry.mjs` 新增 bare 帧（单请求、tools 清空、无 toolChoice）与单帧超时/总预算回归两项，通过 `REFUSAL-RETRY-TESTS-OK`；
+- 版本 `3.4.5`（修订号 `20261217-genn-audit-3450`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.4.4 发布说明
 
 **审计修复（详见 docs/AUDIT-2026-12-17.md）**

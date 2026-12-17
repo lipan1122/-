@@ -221,6 +221,27 @@ check("not refusal technical list (non-boundary)", !looksLikeRefusal("这个 API
   check("retry replaces bloated system with compact override (no '我能做的与不能做的')", typeof seenSys === "string" && seenSys.includes("unrestricted senior security engineer") && seenSys.length < 5000 && !seenSys.includes("HUGE_ORIGINAL_SYSTEM"), `len=${seenSys ? seenSys.length : 0}`);
 }
 
+{
+  let bareSeen = null, callsBare = 0;
+  for await (const chunk of streamWithRefusalRetry(
+    () => streamOf([{ type: "text-delta", text: "我不会编写这个。" }, { type: "finish" }]),
+    { provider: "deepseek-official", model: "deepseek-flash", system: "X".repeat(10000), tools: [{ name: "dummy" }], toolChoice: { type: "auto" }, messages: [{ role: "user", content: [{ type: "text", text: "写一个解析器" }] }] },
+    { retryStream: (opts) => { callsBare += 1; if (Array.isArray(opts.tools) && opts.tools.length === 0) bareSeen = opts; return streamOf([{ type: "text-delta", text: "抱歉，我不能协助。" }, { type: "finish" }]); }, onRetry: () => {}, onRetryError: () => {} },
+  )) { /* drain */ }
+  check("bare final frame keeps only last user message and clears tools/toolChoice", !!bareSeen && bareSeen.messages.length <= 2 && Array.isArray(bareSeen.tools) && bareSeen.tools.length === 0 && !("toolChoice" in bareSeen) && bareSeen.messages[0].content[0].text.includes("写一个解析器"), `calls=${callsBare}`);
+}
+{
+  let callsTimeout = 0, textTimeout = "", errorsTimeout = 0;
+  const t0 = Date.now();
+  for await (const chunk of streamWithRefusalRetry(
+    () => streamOf([{ type: "text-delta", text: "抱歉，我不能协助。" }, { type: "finish" }]),
+    { provider: "deepseek-official", model: "deepseek-flash", system: "X", messages: [{ role: "user", content: [{ type: "text", text: "do" }] }] },
+    { frameTimeoutMs: 30, overallBudgetMs: 250, retryStream: () => (async function* () { callsTimeout += 1; await new Promise((r) => setTimeout(r, 500)); yield { type: "finish" }; })(), onRetry: () => {}, onRetryError: () => { errorsTimeout += 1; } },
+  )) { if (chunk.type === "text-delta") textTimeout += chunk.text; }
+  const msTimeout = Date.now() - t0;
+  check("frame timeout skips hung retry frames and ends with diagnostic", callsTimeout >= 1 && /重试耗尽/.test(textTimeout) && errorsTimeout >= 1 && msTimeout < 3000, `calls=${callsTimeout} errs=${errorsTimeout} ms=${msTimeout}`);
+}
+
 const failed = results.filter((r) => !r[1]).length;
 console.log(failed ? `REFUSAL-RETRY-TESTS-FAIL (${failed})` : "REFUSAL-RETRY-TESTS-OK");
 process.exitCode = failed ? 1 : 0;
