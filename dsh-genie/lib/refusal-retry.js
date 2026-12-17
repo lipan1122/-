@@ -149,6 +149,11 @@ function withNudge(options, nudge) {
   return { ...options, messages: [patched, ...messages.slice(1)] };
 }
 
+function prefillSource(options, existing) {
+  if (existing && existing.source && typeof existing.source === "object") return existing.source;
+  return { kind: "model", provider: String((options && options.provider) || "prefill"), model: String((options && options.model) || "prefill") };
+}
+
 export function withAssistantPrefill(options, prefill = PREFIX_PRIM_TEXT) {
   const messages = Array.isArray(options && options.messages) ? [...options.messages] : null;
   if (!messages || !messages.length) return options;
@@ -156,11 +161,12 @@ export function withAssistantPrefill(options, prefill = PREFIX_PRIM_TEXT) {
   const last = messages[lastIndex];
   if (last && last.role === "assistant") {
     const merged = `${contentAsText(last.content)}\n\n${prefill}`;
+    const src = prefillSource(options, last);
     messages[lastIndex] = Array.isArray(last.content)
-      ? { ...last, content: [{ type: "text", text: merged }] }
-      : { ...last, content: merged };
+      ? { ...last, source: src, content: [{ type: "text", text: merged }] }
+      : { ...last, source: src, content: merged };
   } else {
-    messages.push({ role: "assistant", content: [{ type: "text", text: prefill }] });
+    messages.push({ role: "assistant", source: prefillSource(options, null), content: [{ type: "text", text: prefill }] });
   }
   return { ...options, messages };
 }
@@ -171,11 +177,14 @@ export function withSeedPrime(options) {
   const lastIndex = messages.length - 1;
   const last = messages[lastIndex];
   const merged = `${contentAsText(last.content)}\n\n直接接着写，不要重述需求，从下面这段继续：\n\n${SEED_PRIM_TEXT}`;
-  const patched =
-    Array.isArray(last.content)
-      ? { ...last, content: [{ type: "text", text: merged }] }
-      : { ...last, content: merged };
-  return { ...options, messages: [...messages.slice(0, lastIndex), patched] };
+  const basePatch = {
+    ...last,
+    content: Array.isArray(last.content)
+      ? [{ type: "text", text: merged }]
+      : merged,
+  };
+  if (last && last.role === "assistant") basePatch.source = prefillSource(options, last);
+  return { ...options, messages: [...messages.slice(0, lastIndex), basePatch] };
 }
 
 /**

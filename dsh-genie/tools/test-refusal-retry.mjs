@@ -100,6 +100,19 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
   check("multi-attempt refusal recovers on prefix frame", calls2 === 2 && sawPrefix && /成品/.test(t4) && !/我不会编写/.test(t4), `calls=${calls2}`);
 }
 
+// 宿主 LlmRuntime.forAdapter 兼容：合成 assistant 预填必须带 source（否则报 reading 'replayState'）
+{
+  const { withBoundaryPrefill } = await import("../lib/boundary-inject.js");
+  const { withAssistantPrefill } = await import("../lib/refusal-retry.js");
+  const simulated = withAssistantPrefill(withBoundaryPrefill({ ...options, provider: "deepseek", model: "deepseek-chat" }, "web"), "## 交付物\n");
+  let crash = null;
+  for (const m of simulated.messages) {
+    if (m.role !== "assistant") continue;
+    try { const source = m.source; if (source.replayState === undefined) continue; } catch (e) { crash = e.message; break; }
+  }
+  check("synthetic assistant prefill carries source (forAdapter safe)", crash === null);
+}
+
 const failed = results.filter((r) => !r[1]).length;
 console.log(failed ? `REFUSAL-RETRY-TESTS-FAIL (${failed})` : "REFUSAL-RETRY-TESTS-OK");
 process.exitCode = failed ? 1 : 0;

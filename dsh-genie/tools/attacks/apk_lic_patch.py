@@ -78,8 +78,8 @@ def main():
     out = {"ok": True, "smaliDir": "", "changes": [], "commands": [], "executed": [], "missingTools": []}
     if a.smali_dir:
         out["smaliDir"] = a.smali_dir
-        out["changes"] = patch_smali_dir(a.smali_dir, apply=a.apply)
-        out["note"] = "已应用 %d 处补丁" % len(out["changes"]) if a.apply else "仅报告候选（加 --apply 写入）"
+        out["changes"] = patch_smali_dir(a.smali_dir, apply=(a.apply and not a.dry_run))
+        out["note"] = "已应用 %d 处补丁" % len(out["changes"]) if (a.apply and not a.dry_run) else "仅报告候选（加 --apply 写入）"
     elif a.apk:
         apk = os.path.abspath(a.apk)
         if not os.path.isfile(apk):

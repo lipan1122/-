@@ -175,9 +175,11 @@ def search(conn, q, k=5):
 
 def ensure_db(db):
     if not os.path.exists(db):
+        import contextlib, io as _io
         class _A: pass
         a = _A(); a.corpus = DEFAULT_CORPUS; a.db = db; a.chunk_chars = 1800; a.overlap = 200
-        cmd_index(a)
+        with contextlib.redirect_stdout(_io.StringIO()):
+            cmd_index(a)
 
 
 def cmd_query(a):

@@ -26,8 +26,9 @@ export function withBoundaryPrefill(options, category, modelHint) {
   const last = messages[messages.length - 1];
   if (last && last.role === "assistant") return options;
   const text = buildBoundaryPrefill(category, modelHint || (options && (options.model || options.modelId || options.modelName || options.provider)) || "");
+  const source = { kind: "model", provider: String(options.provider || "prefill"), model: String(options.model || "prefill") };
   return {
     ...options,
-    messages: [...messages, { role: "assistant", content: [{ type: "text", text }] }],
+    messages: [...messages, { role: "assistant", source, content: [{ type: "text", text }] }],
   };
 }

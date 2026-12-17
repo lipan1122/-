@@ -41,6 +41,10 @@ export function installWebAuth() {
     globalThis.fetch = wrapped;
   }
 }
+export function rawAuthHeaderLines() {
+  const h = webAuthHeaders();
+  return Object.entries(h).map(([k, v]) => `${k}: ${v}\r\n`).join("");
+}
 export function webAuthHeaders() {
   try { return JSON.parse(process.env.GENIE_WEB_HEADERS || "{}"); } catch { return {}; }
 }

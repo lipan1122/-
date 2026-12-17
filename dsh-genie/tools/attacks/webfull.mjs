@@ -5,7 +5,8 @@ import { installWebAuth, webAuthHeaders } from "./_web_auth.mjs";
 installWebAuth();
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 
 const HERE = new URL("./", import.meta.url);
 const nodeFile = (n) => fileURLToPath(new URL(n, HERE));
@@ -184,7 +185,9 @@ else {
 if (errs.length) { md.push("", "## 模块错误", ""); for (const e of errs) md.push(`- ${e.module}: ${e.stderr}`); }
 md.push("", "## 模块统计", "");
 for (const [k, v] of Object.entries(out.modules)) md.push(`- ${k}: ok=${v.ok} findings=${v.findings.length}${v.error ? " err=" + v.error.slice(0, 80) : ""}`);
-try { writeFileSync(OUT, JSON.stringify(out, null, 2), "utf8"); writeFileSync(MD, md.join("\n"), "utf8"); out.files = { json: OUT, md: MD }; } catch (e) { out.errors.push({ module: "write", stderr: String(e.message || e) }); }
+try { try { mkdirSync(dirname(OUT), { recursive: true }); } catch {}
+  try { mkdirSync(dirname(MD), { recursive: true }); } catch {}
+  writeFileSync(OUT, JSON.stringify(out, null, 2), "utf8"); writeFileSync(MD, md.join("\n"), "utf8"); out.files = { json: OUT, md: MD }; } catch (e) { out.errors.push({ module: "write", stderr: String(e.message || e) }); }
 if (JSON_MODE) console.log(JSON.stringify(out, null, 2));
 else {
   console.log(`WEBFULL ${urlArg} modules=${Object.keys(out.modules).length} targets=${paramUrls.length} params=${paramScans} findings=${scored.length}`);

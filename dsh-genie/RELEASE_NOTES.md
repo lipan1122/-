@@ -1,3 +1,21 @@
+# 破晓引擎（dsh-genie）v2.36.0 发布说明
+
+**修复 UI 报错 `Cannot read properties of undefined (reading 'replayState')` + 第二轮 Bug 审计**
+- 根因：插件注入的合成 `assistant` 预填消息（boundary prefill / refusal retry prefix frame）缺少 `source` 字段；宿主 `LlmRuntime.forAdapter()` 对所有 assistant 消息读取 `message.source.replayState` → TypeError，adapterStream 捕获后回传 error finish → 前端显示「本轮运行失败」；
+- 修复：`lib/boundary-inject.js` 与 `lib/refusal-retry.js`（`withAssistantPrefill` / `withSeedPrime`）给合成 assistant 消息补齐 `source: {kind:"model", provider: options.provider||"prefill", model: options.model||"prefill"}`，或保留已有 source；新增 forAdapter 兼容回归测试；
+- 其他审计修复：
+  - `web_smuggle_scan.mjs` / `websocket_scan.mjs`（raw net/tls）补注入 `cookie/authorization` 原始请求头（`rawAuthHeaderLines`）；
+  - `web_rag.py`：`ensure_db()` 首次建库静默（不再把 `[+] files=...` 混入 `query --json` 输出）；
+  - `electron_lic.mjs`：`--dry-run` 时 `--apply` 不再改写文件；
+  - `apk_lic_patch.py`：`--dry-run` 时 `--apply` 不再改写 smali；
+  - `webfull.mjs`：自动创建 `--out/--md` 父目录；删除无用 `url` 表达式；
+  - `web_rag_query.mjs`：python → python3 → py -3 解释器回退；
+  - `gen-manifest.mjs` 排除 `__pycache__/.pyc/.bak/web-rag.sqlite3`；
+- 测试：`REFUSAL-RETRY-TESTS-OK`（含 forAdapter 安全检查）、`ATTACK1~13-SMOKE-OK`、`MERGE-CHECK-OK`、`LINT-OK`、`PREFLIGHT-OK`；
+- 版本 `2.36.0`（修订号 `20261216-genn-replayfix-2360`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.35.0 发布说明
 
 **重启前 Bug 审计修复（5 处）**

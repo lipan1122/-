@@ -71,7 +71,7 @@ if (out.mode === "asar") {
 if (dryRun) out.note = "dry-run：仅示意解包/扫描步骤";
 if (!dryRun || out.mode === "dir") {
   out.candidates = scanDir(workDir);
-  if (apply && (out.mode === "dir" || (out.mode === "asar" && workDir !== target))) {
+  if (apply && !dryRun && (out.mode === "dir" || (out.mode === "asar" && workDir !== target))) {
     for (const c of out.candidates) {
       try {
         let txt = readFileSync(c.file, "utf8");
