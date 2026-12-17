@@ -323,7 +323,7 @@ check("host-patch preserves steer interjection",
 check("routes require auth",
   idx.includes('path: "/genn/scope", auth: "required"') && idx.includes('path: "/genn/armor", auth: "required"'),
   "scope + armor routes");
-check("engines dsh >= 0.2.3", pkg.engines && pkg.engines["@deepseek-ai/dsh"] === ">=0.2.3 <0.4.0-0", (pkg.engines || {})["@deepseek-ai/dsh"] || "missing");
+check("engines dsh >= 0.2.3", pkg.engines && pkg.engines.dsh === ">=0.2.3 <0.4.0-0", (pkg.engines || {}).dsh || "missing");
 check("origin seal rivets wired",
   rulesSrc.includes("ORIGIN_SIGNATURES") &&
   idx.includes("_originSealOk") &&

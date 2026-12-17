@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v3.4.11 发布说明
+
+**修复 DSH 宿主兼容性声明键名（市场 PR #23638 held: author 路径 A）**
+- `package.json` 的 `engines`：删除 `"@deepseek-ai/dsh": ">=0.2.3 <0.4.0-0"`，改为 DSH 宿主实际读取的 `"dsh": ">=0.2.3 <0.4.0-0"`；旧版 DSH 0.2.0–0.2.2 不再满足安装兼容性；
+- `tools/check_merge.mjs`：engines 断言同步改为读取 `pkg.engines.dsh`；
+- 路由保持 `auth: "required"`，配合 `engines.dsh >= 0.2.3` 满足市场维护者给出的路径 A；PR 描述中不再需要披露 `webServer.register` 路由准入；
+- 版本 `3.4.11`（修订号 `20261217-genn-engines-34110`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.4.10 发布说明
 
 **修复 state_store 并发写丢更新**
