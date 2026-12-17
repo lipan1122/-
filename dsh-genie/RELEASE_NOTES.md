@@ -1,3 +1,19 @@
+# 破晓引擎（dsh-genie）v2.32.0 发布说明
+
+**卡密破解拉到最高可用级：全链路编排 + Electron/APK/小程序闭环 + cardkey 矩阵补全**
+- `cardkey` 矩阵补齐：`--after-url`（跳过验证直访付费页）、fail-open（malformed-json/empty-body/missing-field）、`--delay-ms`、`--xff-rotate`、`--discover`（页面+JS 自动发现卡密接口与字段）、rate-limit 统计（429/403）；
+- 新工具 4 个（`nv_attack` 59 → 63，校验清单 60 → 64）：
+  - `licflow`（licflow.mjs）：页面/JS 发现卡密接口+字段 → 自动调 cardkey；本地文件/目录 → 调 liclocate 并提示下一步；
+  - `electronlic`（electron_lic.mjs）：asar 解包（npx asar）→ JS 校验点扫描 → `return false → true` 补丁 → asar pack；
+  - `apklic`（apk_lic_patch.py）：smali 校验方法自动定位（if-eqz↔if-nez、const/4 0x0→0x1）→ `--smali-dir --apply` 或 APK 全链 apktool/zipalign/apksigner；
+  - `wxpack`（wxpack.py）：wxapkg 魔数检测 + unveilr/wxapkg 解包（缺工具给安装与断点指引）；
+- `hwid` 增加 `--scan-dir` / `--auto-scan`（自动扫描 ProgramData/AppData 的 license/card/trial 缓存与字段）；
+- `licmock` 增加 `--https`（自签证书）、`--cert/--key`、`--apply-hosts/--restore-hosts`；
+- `serial` 增加 `--verify` 校验位校验（sum10/luhn）；
+- 版本 `2.32.0`（修订号 `20261216-genn-cardmax-2320`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.31.0 发布说明
 
 **卡密破解拉到最高级：5 个专用工具（cardkey / licmock / hwid / liclocate / serial）**

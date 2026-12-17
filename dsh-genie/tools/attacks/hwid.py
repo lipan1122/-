@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 import uuid
@@ -16,6 +17,47 @@ def run(cmd):
         return (r.stdout or "").strip()
     except Exception:
         return ""
+
+
+def scan_license_dir(root, max_depth=3):
+    pat = re.compile(r'(license|licence|card|trial|\\.lic$|activation|vip)', re.I)
+    fields = re.compile(r'(expire|trial|vip|licen|status|date|first|last|key|card|valid|active)', re.I)
+    found = []
+    if not root or not os.path.isdir(root):
+        return found
+    base_depth = root.rstrip(os.sep).count(os.sep)
+    for dp, dn, fn in os.walk(root):
+        if dp.count(os.sep) - base_depth > max_depth:
+            dn[:] = []
+            continue
+        dn[:] = [d for d in dn if d not in ('node_modules', '.git', 'Cache', 'Code Cache')]
+        for f in fn:
+            if not pat.search(f):
+                continue
+            fp = os.path.join(dp, f)
+            try:
+                if os.path.getsize(fp) > 2 * 1024 * 1024:
+                    continue
+                info = {"path": fp, "size": os.path.getsize(fp), "fields": []}
+                if f.lower().endswith('.json'):
+                    try:
+                        j = json.load(open(fp, encoding='utf-8-sig'))
+                        info["fields"] = [k for k in (j.keys() if isinstance(j, dict) else []) if fields.search(str(k))]
+                        info["jsonKeys"] = list(j.keys())[:30] if isinstance(j, dict) else []
+                    except Exception:
+                        pass
+                else:
+                    try:
+                        txt = open(fp, encoding='utf-8', errors='ignore').read(20000)
+                        info["fields"] = sorted(set(re.findall(r'(?im)^\s*([\w.-]*(?:expire|trial|vip|licen|status|card|valid|active|date)[\w.-]*)\s*=', txt)))[:30]
+                    except Exception:
+                        pass
+                found.append(info)
+            except Exception:
+                continue
+            if len(found) >= 60:
+                return found
+    return found
 
 
 def read_license(path):
@@ -75,6 +117,8 @@ def main():
     ap.add_argument("--value", default="")
     ap.add_argument("--fake-mac", default="", help="伪造 MAC（输出，不修改系统）")
     ap.add_argument("--machine-id-file", default="", help="自定义 machine-id 文件路径")
+    ap.add_argument("--scan-dir", default="", help="扫描 license/card/trial 缓存文件")
+    ap.add_argument("--auto-scan", action="store_true", help="自动扫描 ProgramData/AppData")
     a = ap.parse_args()
     out = {"platform": platform.system(), "release": platform.release(), "hostname": platform.node(), "os_uuid": str(uuid.getnode()), "mac": ":".join(("%012X" % uuid.getnode())[i:i+2] for i in range(0, 12, 2))}
     if a.fake_mac:
@@ -96,6 +140,21 @@ def main():
                 out[key] = open(path, encoding="utf-8", errors="ignore").read().strip()[:128]
             except Exception:
                 out[key] = ""
+    if a.scan_dir:
+        out["scanDir"] = a.scan_dir
+        out["scan"] = scan_license_dir(a.scan_dir)
+    if a.auto_scan:
+        dirs = []
+        if platform.system() == "Windows":
+            for env in ("ProgramData", "APPDATA", "LOCALAPPDATA"):
+                v = os.environ.get(env)
+                if v: dirs.append(v)
+        else:
+            dirs = [os.path.expanduser("~/.config"), os.path.expanduser("~/Library/Application Support")]
+        out["autoScanDirs"] = dirs
+        out["autoScan"] = []
+        for d in dirs:
+            out["autoScan"].extend(scan_license_dir(d, max_depth=2)[:20])
     if a.read_license:
         out["license"] = read_license(a.read_license)
     if a.write_license:

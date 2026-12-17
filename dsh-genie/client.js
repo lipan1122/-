@@ -416,7 +416,7 @@ window.__ModuleLoader__.load({
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "关于"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.31.0") + " · lipan1122 维护"),
+ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.32.0") + " · lipan1122 维护"),
           react.createElement("p", { style: { margin: "0 0 6px", fontSize: "12px" } },
             "仓库: ",
             react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, REPO_URL)),

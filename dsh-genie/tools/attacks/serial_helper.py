@@ -46,6 +46,7 @@ def main():
     ap.add_argument("--charset", default="digits", choices=["digits", "alnum", "upper", "hex"])
     ap.add_argument("--check", default="sum10", choices=["sum10", "luhn", "none"])
     ap.add_argument("--count", type=int, default=10)
+    ap.add_argument("--verify", default="", help="校验样本末尾校验位：逗号分隔 key（配合 --check）")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     keys = []
@@ -56,6 +57,13 @@ def main():
     out = {}
     if keys:
         out["analysis"] = analyze(keys)
+    if a.verify:
+        chk = []
+        for k in [x.strip() for x in a.verify.split(",") if x.strip()]:
+            body, last = k[:-1], k[-1:]
+            ok = (last == luhn_check_digit(body)) if a.check == "luhn" else (last == str(sum(ord(c) for c in body) % 10))
+            chk.append({"key": k, "check": a.check, "computed": luhn_check_digit(body) if a.check == "luhn" else str(sum(ord(c) for c in body) % 10), "valid": ok})
+        out["verify"] = chk
     if a.gen_prefix:
         pool = {"digits": "0123456789", "alnum": "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ", "upper": "ABCDEFGHJKLMNPQRSTUVWXYZ", "hex": "0123456789ABCDEF"}[a.charset]
         cands = []
@@ -79,6 +87,9 @@ def main():
             print("SERIAL-ANALYZE count=%d commonLength=%s groupLens=%s" % (an["count"], an["commonLength"], an["commonGroupLens"]))
             for r in an["keys"][:10]:
                 print("  %s len=%d groups=%d digitSumMod10=%d" % (r["key"], r["length"], r["groups"], r["digitSumMod10"]))
+        if "verify" in out:
+            for r in out["verify"]:
+                print("SERIAL-VERIFY %s check=%s computed=%s valid=%s" % (r["key"], r["check"], r["computed"], r["valid"]))
         if "generated" in out:
             print("SERIAL-GEN prefix=%s check=%s n=%d" % (a.gen_prefix, a.check, out["generated"]["count"]))
             for c in out["generated"]["candidates"][:20]:

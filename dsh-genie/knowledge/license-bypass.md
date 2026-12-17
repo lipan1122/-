@@ -115,3 +115,15 @@ asyncio.run(main())
 - 序列号格式/校验位：`nv_attack tool=serial args=["--analyze","ABCD-1234-5678,ABCD-1234-5679","--gen-prefix","ABCD","--len","4","--check","sum10","--count","20","--json"]`。
 - 桌面 patch：`nv_attack tool=strings args=["app.exe","--kw"]` → `nv_attack tool=liclocate args=["app.exe","--json"]` → `nv_attack tool=patch args=["app.exe","--offset","0x12345","--expect","74 0E","--bytes","EB 0E","--out","app.patched.exe"]`。
 - APK：`nv_attack tool=liclocate args=["smali/","--type","smali","--json"]` → 改 smali → `nv_attack tool=apkrepack args=["app.apk","--dry-run"]`。
+
+
+## 7. 最高可用级工具链（v2.32.0）
+
+- 全链路：`nv_attack tool=licflow args=["https://target/page","--json"]`（自动抓页面+JS → 找接口与字段 → 调 cardkey）
+- cardkey 扩展参数：`--after-url https://target/vip`（跳过验证）、`--discover`、`--delay-ms 500`、`--xff-rotate`；自动检测 fail-open（malformed-json/empty-body/missing-field）与限速（429/403）
+- Electron：`nv_attack tool=electronlic args=["app.asar","--apply","--json"]`（解包→扫描→return true→pack）
+- APK：`nv_attack tool=apklic args=["--smali-dir","app_src/smali","--apply","--json"]` 或 `args=["app.apk","--dry-run"]`
+- 小程序：`nv_attack tool=wxpack args=["app.wxapkg","--json"]`
+- HWID 自动扫描：`nv_attack tool=hwid args=["--auto-scan","--json"]`；`--scan-dir <dir>`
+- mock HTTPS：`nv_attack tool=licmock args=["--out","mock.mjs","--https","--cert","cert.pem","--key","key.pem","--apply-hosts","--hosts","api.vendor.com"]`
+- 序列号校验位验证：`nv_attack tool=serial args=["--verify","ABCD-1234-5678,ABCD-1234-5679","--check","luhn","--json"]`
