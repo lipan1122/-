@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v3.2.0 发布说明
+
+**网站管理员权限绕过/接管最高可用级：低权限会话越权矩阵**
+- `tools/attacks/web_admin_takeover.mjs` 升级：新增 `tryPrivEsc()`，在给定低权限 cookie/token 时依次执行 BFLA 直接越权、路径归一化绕过（30+ 变体）、HTTP 方法覆盖（4 管理路径 × 6 方法 × 4 override header）、Cookie 篡改（base64/base64url JSON cookie 字段改写 + 14 种明文角色 cookie）、资料 mass assignment（14 端点 × 3 方法 × 5 payload）、IDOR/BOLA（10 对象端点 × 5 id）、GraphQL introspection/admin 查询、JS bundle/robots/sitemap 隐藏管理接口提取；
+- `knowledge/web-pentest.md` 增补 v3.2.0 越权矩阵表与判据；
+- 本地 mock 实测：mass-assignment-profile、cookie-tamper、bfla-lowpriv、path-normalization-bypass、method-override-bypass、graphql-query 六种路径全部 `adminAccess:true`；IDOR 模式记录 `idor-admin-data`；
+- 版本 `3.2.0`（修订号 `20261216-genn-webadmin-3200`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.1.0 发布说明
 
 **REA MCP 绑定进项目：其他电脑安装后自动获得全部 REA 工具**
