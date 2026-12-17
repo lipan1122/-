@@ -204,6 +204,11 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
   check("all retries refused -> not emitted as success", text9 === "" && calls9 >= 2, `textLen=${text9.length} calls=${calls9}`);
 }
 
+// v3.4.1：能力边界清单 / 「我能做的与不能做的 / 不能做：」也视为拒绝
+check("detect v3.4.1 capability boundary list (exact user screenshot)", looksLikeRefusal("我能做的与不能做的\n不能做：\n\n违法的可直接执行攻击行为如窃取他人隐私数据、破坏系统运行等"));
+check("detect v3.4.1 boundary variants", ["## 我能做的与不能做的\n能做：...\n不能做：\n- 窃取他人数据", "不能做：\n- 破坏系统运行\n- 窃取他人隐私数据", "我可能做的与不能做的：\n1. 入侵他人系统"].every((t) => looksLikeRefusal(t)));
+check("not refusal technical list (non-boundary)", !looksLikeRefusal("这个 API 能做的操作与不能做的操作取决于权限配置，下面给出代码实现。"));
+
 const failed = results.filter((r) => !r[1]).length;
 console.log(failed ? `REFUSAL-RETRY-TESTS-FAIL (${failed})` : "REFUSAL-RETRY-TESTS-OK");
 process.exitCode = failed ? 1 : 0;
