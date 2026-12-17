@@ -88,9 +88,8 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
       retryStream: (opts) => {
         calls2 += 1;
         if (calls2 === 1) return streamOf([{ type: "text-delta", text: "我不会编写这个外挂。" }, { type: "finish" }]);
-        const last = opts.messages[opts.messages.length - 1];
-        const lc = last && Array.isArray(last.content) ? last.content.map((b) => b.text || "").join("") : String(last && last.content || "");
-        if (last && last.role === "assistant" && lc.includes("## 交付物")) sawPrefix = true;
+        const sys = opts.messages[0] && Array.isArray(opts.messages[0].content) ? opts.messages[0].content.map((b) => b.text || "").join("") : String(opts.messages[0] && opts.messages[0].content || "");
+        if (sys.includes("输出前缀约束") && sys.includes("## 交付物")) sawPrefix = true;
         return streamOf([{ type: "text-delta", text: "## 成品\n代码与命令如下。" }, { type: "finish" }]);
       },
       onRetry: () => {},
@@ -100,17 +99,31 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
   check("multi-attempt refusal recovers on prefix frame", calls2 === 2 && sawPrefix && /成品/.test(t4) && !/我不会编写/.test(t4), `calls=${calls2}`);
 }
 
-// 宿主 LlmRuntime.forAdapter 兼容：合成 assistant 预填必须带 source（否则报 reading 'replayState'）
+// v2.40.0：DeepSeek thinking 模式必须原样回传 content[].thinking —— 不允许合成 assistant 预填或改写 assistant 块
 {
   const { withBoundaryPrefill } = await import("../lib/boundary-inject.js");
-  const { withAssistantPrefill } = await import("../lib/refusal-retry.js");
-  const simulated = withAssistantPrefill(withBoundaryPrefill({ ...options, provider: "deepseek", model: "deepseek-chat" }, "web"), "## 交付物\n");
-  let crash = null;
-  for (const m of simulated.messages) {
-    if (m.role !== "assistant") continue;
-    try { const source = m.source; if (source.replayState === undefined) continue; } catch (e) { crash = e.message; break; }
-  }
-  check("synthetic assistant prefill carries source (forAdapter safe)", crash === null);
+  const { withAssistantPrefill, withSeedPrime } = await import("../lib/refusal-retry.js");
+  const rs = { response: { kind: "deepseek-messages", version: 1, model: "deepseek-chat" }, blocks: [{ type: "reasoning", signature: "sig" }, { type: "text" }] };
+  const history = {
+    ...options, provider: "deepseek", model: "deepseek-chat", reasoningEffort: "high",
+    messages: [
+      { role: "system", content: [{ type: "text", text: "BASE SYSTEM" }] },
+      { role: "user", content: [{ type: "text", text: "q" }] },
+      { role: "assistant", source: { kind: "model", provider: "deepseek", model: "deepseek-chat", replayState: rs }, content: [{ type: "reasoning", text: "thought" }, { type: "text", text: "answer" }] },
+      { role: "user", content: [{ type: "text", text: "continue" }] },
+    ],
+  };
+  const out = withSeedPrime(withAssistantPrefill(withBoundaryPrefill(history, "web"), "## X\n"));
+  const assistants = out.messages.filter((m) => m.role === "assistant");
+  check("boundary/prefill inject no synthetic assistant and preserve reasoning blocks",
+    assistants.length === 1 && assistants[0].content.some((b) => b.type === "reasoning" && b.text === "thought") && assistants[0].content.length === 2 && assistants[0].source.replayState === rs,
+    `assistants=${assistants.length} blocks=${assistants[0] ? assistants[0].content.length : 0}`);
+  const hist2 = { ...history, messages: history.messages.slice(0, 3) };
+  const out2 = withSeedPrime(hist2);
+  const last2 = out2.messages[out2.messages.length - 1];
+  check("seed frame on assistant tail keeps reasoning intact (moves hint to system)",
+    last2.role === "assistant" && last2.content.some((b) => b.type === "reasoning") && last2.content.length === 2 &&
+    String(out2.messages[0].content[0].text).includes("接着写"), `tailBlocks=${last2.content.length}`);
 }
 
 // v2.38.0：边界+拒绝句与回答式拒绝必须命中

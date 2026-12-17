@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v2.40.0 发布说明
+
+**修复 thinking 模式 INVALID_REQUEST：不再合成/改写 assistant 消息**
+- 报错：`The content[].thinking in the thinking mode must be passed back to the API` —— 根因是 boundary-inject / refusal-retry 向 messages 尾部追加合成 assistant 预填（或重写最后一条 assistant content 为单 text 块），丢掉了 DeepSeek thinking 模式必须原样回传的 reasoning/thinking 块；
+- `lib/boundary-inject.js`：`withBoundaryPrefill` / `withBoundaryInjection` 改为只向 system 文本（无 system 时向最后 user 文本块）追加输出前缀约束，**不再新增 assistant 消息**；
+- `lib/refusal-retry.js`：`withAssistantPrefill` 改为 system 提示；`withSeedPrime` 保留 assistant 的全部 content 块（reasoning/text/tool-call）与 source.replayState，assisant 结尾时把续写指引移到 system；
+- 回归：`tools/test-refusal-retry.mjs` 新增「无合成 assistant / reasoning 原样保留 / seed 帧保持 reasoning」用例并全部通过；
+- 版本 `2.40.0`（修订号 `20261216-genn-thinking-2400`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.39.0 发布说明
 
 **DSH 0.3.0-rc.3 兼容与崩溃修复：client.js 防御式注册 + dsh.client.inject**
