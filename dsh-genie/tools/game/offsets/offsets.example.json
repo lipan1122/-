@@ -1,0 +1,36 @@
+{
+  "schema": "genie-offsets/v1",
+  "game": "DemoGame",
+  "module": "DemoGame.exe",
+  "architecture": "x64",
+  "engine": "UE4.27-class",
+  "updatedAt": "2026-12-17",
+  "note": "基线示例：offset 与 pattern 为通用形态示例，必须用 tools/game/tools/pattern_scan.py 与 offset_dump_parse.py 从实机 dump 校验后替换",
+  "fields": {
+    "view_matrix": {
+      "offset": "0x2F1A3B0",
+      "pattern": "48 8B 05 ?? ?? ?? ?? 48 8B 88 ?? ?? ?? ?? 48 85 C9",
+      "type": "float[16]",
+      "note": "相机 ViewProjection 矩阵；偏移失效时按 pattern 在模块内重扫，取 RIP 相对位移解析后的地址"
+    },
+    "entity_list": {
+      "offset": "0x2E4C5A0",
+      "pattern": "48 8B 0D ?? ?? ?? ?? 48 85 C9 74 ?? 48 8B 01",
+      "type": "uint64_t*",
+      "note": "实体指针数组基址；数组元素为实体对象指针"
+    },
+    "entity_pos": { "offset": "0x1D0", "type": "Vec3", "note": "实体世界坐标 (x,y,z) float" },
+    "entity_team": { "offset": "0x2F0", "type": "int32" },
+    "entity_health": { "offset": "0x1E8", "type": "int32" },
+    "local_pos": { "offset": "0x1D0", "type": "Vec3", "note": "本地玩家坐标；如为指针链需改写读取逻辑" },
+    "local_team": { "offset": "0x2F0", "type": "int32" },
+    "max_entities": 64,
+    "entity_stride": 8,
+    "width": 1920,
+    "height": 1080,
+    "fov_pixels": 120,
+    "smooth": 4.0,
+    "aim_key": 2,
+    "jitter_pixels": 0
+  }
+}

@@ -1,0 +1,32 @@
+; GenieRw.inf — minimal service install INF (test signing / manual sc create)
+[Version]
+Signature="$WINDOWS NT$"
+Class=System
+ClassGuid={4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider=%ProviderName%
+CatalogFile=RwDriver.cat
+DriverVer=12/17/2026,1.0.0.0
+
+[DestinationDirs]
+DefaultDestDir=12
+
+[Manufacturer]
+%ProviderName%=Genie,NTx64
+
+[Genie.NTx64]
+%DeviceDesc%=Genie_Inst, root\GenieRw
+
+[Genie_Inst.NTx64]
+AddService=GenieRw,%SPSVCINST_ASSOCSERVICE%,Genie_Service
+
+[Genie_Service]
+DisplayName=%ServiceName%
+ServiceType=1
+StartType=3
+ErrorControl=1
+ServiceBinary=%12%\RwDriver.sys
+
+[Strings]
+ProviderName="Genie"
+ServiceName="GenieRW"
+DeviceDesc="GenieRW Kernel Driver"

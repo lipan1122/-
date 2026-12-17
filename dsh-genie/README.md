@@ -336,3 +336,7 @@ node tools/check_update.mjs  # 检查 GitHub 最新 Release
 ## 许可与声明
 
 代码以 [MIT License](./LICENSE) 开源（Copyright © 2026 lipan1122）。免责声明见 [DISCLAIMER.md](./DISCLAIMER.md)，安全策略见 [SECURITY.md](./SECURITY.md)。
+
+
+## Game toolkit (v2.34.0)
+`tools/game/` 提供 ACE/TenProtect 对抗文档、WDM 驱动读写（`RwDriver.c`）、客户端（`rw_client.cpp`）、Manual Map（`manual_map.cpp`）、外置 ESP（`esp_overlay.cpp`）、平滑自瞄（`aimbot.cpp`）、偏移表 schema 与 dump/特征码解析工具。构建与用法见 `tools/game/README.md` 与 `tools/game/docs/ace-bypass.md`。

@@ -1,3 +1,19 @@
+# 破晓引擎（dsh-genie）v2.34.0 发布说明
+
+**游戏逆向/ACE 对抗/ESP/自瞄/驱动读写套件（`tools/game/`）**
+- `driver/RwDriver.c`：WDM 驱动 `\Device\GenieRw`，IOCTL PING/READ/WRITE（单次 ≤0x1000），`PsLookupProcessByProcessId` + `MmCopyVirtualMemory`；`build_driver.bat`（cl /kernel → link /driver）与 INF；
+- `client/rw_client.cpp` + `common/rw.h`：PID/模块基址/读写/通配特征码扫描；驱动优先，RPM 回退；
+- `injector/manual_map.cpp`：x64 手动映射（headers/sections/reloc/imports/shellcode DllMain/CreateRemoteThread）；
+- `esp/esp_overlay.cpp`：分层窗口 ESP（DIBSection+GDI+UpdateLayeredWindow，W2S、方框、血条、距离，INSERT/END 热键）；
+- `aimbot/aimbot.cpp`：FOV 120/smooth 4.0/jitter/右键触发平滑自瞄；
+- `offsets/offsets.example.json` + `offsets.ini`：偏移表 schema；
+- `tools/offset_dump_parse.py`（dump.cs → offsets JSON）、`tools/pattern_scan.py`（模块特征码扫描）；
+- `docs/ace-bypass.md`：ACE/TenProtect 检测面拆解、绕过与 10 项自测清单；`build_all.bat`、`README.md`；
+- `knowledge/game-reverse.md` 增加 §7 工程与流程；
+- 版本 `2.34.0`（修订号 `20261216-genn-game-2340`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.37.0 发布说明
 
 **修复 Cordis waterfall 转发语义：边界注入/路由裁剪从“计数器空转”变为真实生效；补充 provider 安全回退**

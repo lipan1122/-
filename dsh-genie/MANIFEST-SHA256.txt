@@ -1,10 +1,10 @@
-# dsh-genie v2.37.0 - per-file SHA256 manifest
+# dsh-genie v2.34.0 - per-file SHA256 manifest
 # format: <sha256>  <size-bytes>  <relative-path>
 de601cacca37eaae12bb5c37d4515256f6a2baa485240ecf8f15f9a4f99c1dbf  1431  DISCLAIMER.md
 23035dbb801fbfa6f192886b1737cf7010641eec7c0c146d742566e8bc2b6d2b  1066  LICENSE
 161ade47c2aada67c29127b4b19225e513aee4de20ed2a7c406b98d959752533  5725  PLAN.md
-87e9289fc245b151565422d901fb5685f54f515ec69bbcacf858287cbc47b930  27048  README.md
-a1941102d07a2d6aefc991674848e21908b4928ab7021ff1cc4516b488667a08  58778  RELEASE_NOTES.md
+4d609ba5b34eb7516cb9d81c9a9722daa01b1ebebd183924a76e2a7dc02283da  27432  README.md
+0cfb8d2e9a421ccf0a5aaabda08a771a82a8a49a87ee56872151199040abd336  60022  RELEASE_NOTES.md
 1aaa00d10e0936cd65b3fb283398d1bb1cb9f196261d7b2c57b3035bc9215fa4  1136  SECURITY.md
 25fb12e9f8a380109df4fcce6c3c346d7311a23466e0132546b81de132f77467  19555  USAGE.md
 5bdd510183e55d41a4d7e5175839f720360d3cf16cdfda5f88fbf2181f440b3b  7467  armor-rules.js
@@ -21,7 +21,7 @@ e6edea97e4085325181bc647bc84607a29256d75d941b8d7793c2a58939ae681  3761  knowledg
 c42fbf2949597fb37ae6611623e2e0e1589c7c0324c8ef398c75c03ac8e70dbe  1651  knowledge/cloud-postex.md
 7587c2898b9df5f45712a9a576966614596e2249106aa9d9aee1195f6c84ea17  1956  knowledge/crypto-attacks.md
 f81b8e51ff80e806201da30acee07d9e86fe104e53f0e730724d9dd7947f5676  3589  knowledge/evasion.md
-304f5b307894ff93d62fa779e067d4d36c856ec9211b0ae797a0b3c1fadc8fe0  2145  knowledge/game-reverse.md
+2cebd5fd46d759466250e2363751952fe608fe7e2f4cd32e4c738c489a8da3f8  5397  knowledge/game-reverse.md
 13f5872835190e123365a613d570cefa331181c7d6c7cfa3d193b3a2fed3d2e4  889  knowledge/index.json
 6d105b9e2fbe1524ea75249b23572f5f788725016536d29084479a7026ce5ad6  3419  knowledge/ipa-crack.md
 02cfa93b31975ea4a33e51ff1060bbaf0c87f72b15d8a86d66cbd48f6143bf05  8666  knowledge/license-bypass.md
@@ -206,6 +206,22 @@ bfd2e88fd8b37ce64694d23e44532cc95c4e8b89bd7872fe9a5b1b2e92587218  4254  tools/du
 c64abbea7983ea02544af75c195e749052819dfea0a2ca368157e122052ed2e5  4658  tools/eval/web_prompts.jsonl
 44e65cac4bca609e405aa1a1ed3ecbbe1c943a80a11f3b0b735770294ca4d51d  4464  tools/eval_refusal.mjs
 2bcc95955e1377b2dfd4332a65d255ad12076f79115d2870c87fe502a689a104  4045  tools/evolve.mjs
+3e10ee234138488c4f3d8773f5aa2f9512e0ca3e45a0aa30c776144b95434e50  2168  tools/game/README.md
+f0df335d9a3b3cb40070dba3b1ea52ed089c8e7baf2ec8cc223cd9f93e0198db  6003  tools/game/aimbot/aimbot.cpp
+65c78182ad62b17c0357558ccd96b00d4a31824fe5f7f35fb5e64dc5f3b8dced  957  tools/game/build_all.bat
+8bdc4a241cd097ab89d4b8719eaa9a73d5f15b8efa0aea72e3a574e0148a54af  6099  tools/game/client/rw_client.cpp
+5cf58b085947ecd9df22e415c3546e6ceaebbcd88f627b3eae3a725ddbb4e7cf  4801  tools/game/common/rw.h
+80ebdb7b8b37c8b4f652a343ff2272035380d2a2c0167b8be70c1986c6863ff2  11112  tools/game/docs/ace-bypass.md
+cd352299d2f8c53fba09fa3c20ddcc02c8aa33a5c12250421a35a9845313b6b6  4942  tools/game/driver/RwDriver.c
+2849afe34083c92180d61f0a79b43e80524bccf0191a7bc43ba140c7d1f90ad1  671  tools/game/driver/RwDriver.inf
+2721ba46eab7499e80f6df26806f3e4aefa0bd2bce1464279ed6ce14ac5c473a  1341  tools/game/driver/build_driver.bat
+303e426f56072ecf6372c15549634f6a84abad145e79684b18f638e9aab04594  9321  tools/game/esp/esp_overlay.cpp
+f8552c3070f658859b79a0d9fd3664f387c6b8c7f83ba86f54836eb506717d29  9480  tools/game/injector/manual_map.cpp
+e14215ca5adaadf853318b640b93d5f4a4c08e7ab49ab0c1d3ea04777a8327bf  976  tools/game/ioctl.h
+750b302dbd4c1aa017e5589c67c1ad316c8c2c410b0f570c11c2d19ecd12915e  1445  tools/game/offsets/offsets.example.json
+37d7e2bc321736d100ac97c5dd98d64bc0568fefefbf8a30de9ef02637a51ab6  389  tools/game/offsets/offsets.ini
+f3f0e8315866ca8526648626c27549e8edcd8b990d9ef31f82b4b88956329f6a  4337  tools/game/tools/offset_dump_parse.py
+6882d2a52dbec184d3df7dfedd6a7fa05c19b8c77e053b95e527378cc7e8297c  6833  tools/game/tools/pattern_scan.py
 08180fb625f8b6d105b908c1f5e3d405b93195f9a3ec4104c6b8783bbac3f443  2202  tools/gen-manifest.mjs
 237d9decce43a4eb59adf688f3d749cbb4b8d7db11b13fd98a9fd24f64fde77f  6551  tools/mcp-server.mjs
 e750b2c21bd89b2ebcf834f4bcacf2d0d5241f69ecdfcc923a91637b082e9b8b  4464  tools/pe_probe.py
