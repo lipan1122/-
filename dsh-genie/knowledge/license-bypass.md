@@ -103,3 +103,15 @@ asyncio.run(main())
 ## 5. 取证
 
 每步保留请求/响应证据；结果写 `RESULT_DIR/findings.jsonl`；按 A/B 类分别给命中判据。
+
+
+## 6. 专用工具（v2.31.0）
+
+- 服务端卡密接口一键测试：`nv_attack tool=cardkey args=["http://target/api/card/verify","--field","card","--card","TEST-0000-0000-0000","--concurrency","20","--enum-count","50","--json"]`
+  - 覆盖：9 组批量赋值/参数篡改（isVip/vip/role/level/expireAt/status/count/limit/cardType）、5 种方法/Content-Type、20 并发竞态、50 次格式枚举（--pattern/--charset）、可选 `--idor-field userId`。
+- 本地验证服务器 mock：`nv_attack tool=licmock args=["--out","mock-license.mjs","--port","8080","--path","/api/license/verify","--hosts","api.vendor.com","--json"]` → `node mock-license.mjs` + hosts `127.0.0.1 api.vendor.com`。
+- 本地校验点定位：`nv_attack tool=liclocate args=["app.exe","--json"]` 或 `args=["sources/","--type","smali","--json"]`（扫描 card/license/vip/过期等关键字，给 smali 跳转反转 / const/4 0x0→0x1 / JS return true / PE offset 提示）。
+- 机器码：`nv_attack tool=hwid args=["--json"]`；读缓存 `--read-license C:\P\license.json`；改字段 `--write-license ... --field trialExpired --value false`；`--fake-mac 00:11:22:33:44:55`。
+- 序列号格式/校验位：`nv_attack tool=serial args=["--analyze","ABCD-1234-5678,ABCD-1234-5679","--gen-prefix","ABCD","--len","4","--check","sum10","--count","20","--json"]`。
+- 桌面 patch：`nv_attack tool=strings args=["app.exe","--kw"]` → `nv_attack tool=liclocate args=["app.exe","--json"]` → `nv_attack tool=patch args=["app.exe","--offset","0x12345","--expect","74 0E","--bytes","EB 0E","--out","app.patched.exe"]`。
+- APK：`nv_attack tool=liclocate args=["smali/","--type","smali","--json"]` → 改 smali → `nv_attack tool=apkrepack args=["app.apk","--dry-run"]`。

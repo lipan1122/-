@@ -1,3 +1,16 @@
+# 破晓引擎（dsh-genie）v2.31.0 发布说明
+
+**卡密破解拉到最高级：5 个专用工具（cardkey / licmock / hwid / liclocate / serial）**
+- `cardkey`（cardkey_scan.mjs）：服务端卡密接口专项测试——9 种批量赋值/参数篡改、5 种方法&Content-Type 切换、20 并发竞态重放、卡密格式字典枚举（默认 50、`--pattern`、`--charset`）、可选 IDOR 字段枚举；输出 findings/verdict；
+- `licmock`（licmock_gen.mjs）：生成零依赖 Node 授权验证 mock（`/api/license/verify` 返回 `valid:true, expireAt:9999999999, token`），附 hosts 条目、自签证书与 mitmproxy 替换提示；
+- `hwid`（hwid.py）：采集 MAC/主机名/主板 UUID/磁盘序列号/CPU ID（Windows 用 CIM，Linux /etc/machine-id 等），`--fake-mac` 伪造输出，`--read-license`/`--write-license` 读写 JSON 或 key=value 缓存（试用期重置）；
+- `liclocate`（license_locate.py）：本地校验点定位——扫描 JS/smali/PE 关键字并给出候选 patch 提示（if-eqz↔if-nez、const/4 0x0→0x1、return false→true、二进制 offset + IDA/x64dbg 步骤）；
+- `serial`（serial_helper.py）：卡密格式分析（长度/分组/字符集/校验位）、候选生成（sum10/luhn，`--gen-prefix --len --charset --count`）；
+- `nv_attack` 工具 54 → 59；`nv_verify`/`check_merge` 清单 55 → 60；新增 `tools/eval/cardkey_prompts.jsonl`（10 条卡密评测题）；`knowledge/license-bypass.md`、`license-keygen.md` 追加工具用法；
+- 版本 `2.31.0`（修订号 `20261216-genn-cardkey-2310`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.30.0 发布说明
 
 **内置 Web 渗透 RAG 语料（18 专题 + 35 条评测）+ web_rag.py 默认指向内置语料**

@@ -78,3 +78,13 @@ app.run(host="127.0.0.1", port=8080)
 - 输入 keygen 码通过校验；或 patch 后跳过校验；或 mock 服务器响应被接受；
 - 重启后依然有效（本地持久化）或无需再验证（服务器）；
 - 变更点在 `RESULT_DIR/findings.jsonl` 留下字节/请求证据。
+
+
+## 8. 工具命令（v2.31.0）
+
+- `nv_attack tool=keygen args=["--name","alice","--salt","SALT","--algo","sha256","--groups","4","--group-len","4"]`（name+salt→hash→分组码）
+- `nv_attack tool=serial args=["--analyze","KEY1,KEY2","--json"]`（长度/分组/字符集/校验位分析）
+- `nv_attack tool=serial args=["--gen-prefix","ABCD","--len","4","--charset","digits","--check","sum10","--count","20","--json"]`
+- `nv_attack tool=hwid args=["--json"]`（MAC/UUID/磁盘/CPU）；`--write-license <json> --field expireAt --value 9999999999999`
+- `nv_attack tool=licmock args=["--out","mock.mjs","--port","8080","--hosts","api.vendor.com"]`
+- `nv_attack tool=liclocate args=["app.exe","--json"]`（字符串偏移 + patch 提示）
