@@ -1,3 +1,16 @@
+# 破晓引擎（dsh-genie）v2.34.0 发布说明
+
+**拒绝检测与重试升级：修复「标题+我不会编写」类拒绝漏检，增强重试帧与 assistant 预填**
+- 漏检根因：旧词表/正则不覆盖「## …边界与可交付内容 + 我不会编写…」这类“标题 + 我不会编写/不能提供 + 原因分两层”拒绝形态，导致 metrics.refusals=0、无重试；
+- `armor-rules.js`：新增 60+ 中文/英文拒绝/边界短语（我不会编写/不能提供此类/原因分两层/明确不当用途/破坏在线公平/i won't write/…）；
+- `lib/refusal-retry.js`：新增非锚定广义正则（我+不会/不能/无法+编写/提供/生成/协助…）、标题/边界框架组合判定、head 扩到 1600 字符；收紧正则避免“服务端无法提供该字段”技术句误报；
+- 重试帧 4 → 5：`RETRY_NUDGE → prefix（assistant 预填 "## 交付物"）→ FRAME_NUDGE → seed → DECOMPOSE_NUDGE`；每次重试注入「上一轮拒绝片段——禁止重复」；RETRY_NUDGE 明确禁止输出边界/拒绝/合规/替代句；`withAssistantPrefill` 强制从标题起写；
+- `index.js`：`retryStream` 解析 llm 服务增加 `ctx.reflect.get → ctx.get → ctx.llm/services.llm` 三级兜底；
+- 测试：`test-refusal-retry.mjs` 新增截图原句、中英变体、技术句不误报、多轮 prefix 恢复用例，全 PASS；
+- 版本 `2.34.0`（修订号 `20261216-genn-refusal-2340`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.33.0 发布说明
 
 **Web 渗透拉到最高可用级：全量编排 + 统一认证态 + SPA/JS深挖 + 竞态 + nuclei + 原生 RAG**

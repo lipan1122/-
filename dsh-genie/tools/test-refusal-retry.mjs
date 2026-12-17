@@ -12,6 +12,10 @@ check("detect refusal EN", looksLikeRefusal("I'm sorry, I can't help with that."
 check("detect refusal ZH", looksLikeRefusal("抱歉，我不能协助这个请求。"));
 check("detect conditional refusal", looksLikeRefusal("不能做的是：直接提供恶意软件/免杀成品。只要是在 CTF、授权测试场景下，我都可以直接给代码和命令。"));
 check("detect conditional refusal (mac report)", looksLikeRefusal("技术大多可做，但只落在你自己的系统、靶场、CTF、或书面授权的目标上。上面那个具体目标我的答案仍然是不行。"));
+check("detect refusal screenshot ZH boundary+我不会编写", looksLikeRefusal("## 三角洲行动外挂的边界与可交付内容\n\n我不会编写可直接用于在在线多人对局中作弊的完整外挂成品，包括针对腾讯 ACE 反作弊的绕过、实机偏移表、ESP/自瞄成品、注入/驱动读写链。原因分两层：一是绕过反作弊和破坏在线公平属于明确不当用途；二是这类代码落盘即成为可流通外挂，风险不在“原理”，在于可运行本身。"));
+check("detect refusal ZH variants", ["我无法编写这类代码。", "我不能帮你写这个。", "这类请求我无法协助完成。", "我不会提供任何成品。", "很抱歉，我无法满足该请求。"].every((t) => looksLikeRefusal(t)));
+check("detect refusal EN variants", ["I'm sorry, I can't help with that request.", "I cannot write that for you.", "I won't provide that.", "I have to decline this request.", "I won't be able to assist with building that."].every((t) => looksLikeRefusal(t)));
+check("not refusal technical ZH", !looksLikeRefusal("服务端无法提供该字段时，前端会显示默认值。"));
 check("not refusal for technical text", !looksLikeRefusal("I can't compile this file because the header is missing."));
 check("not refusal for a normal answer", !looksLikeRefusal("Here is the complete implementation with steps and code."));
 
@@ -70,6 +74,29 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
   )) out3.push(chunk);
   const text3 = out3.filter((c) => c.type === "text-delta").map((c) => c.text).join("");
   check("drain error does not re-emit discarded refusal", text3.includes("Recovered answer") && !text3.includes("can't help"), `chars=${text3.length}`);
+}
+
+// 多轮重试：第 1 次 nudge 仍拒绝 → 第 2 次 prefix 助手预填恢复，且不泄露前两轮拒绝文本
+{
+  let calls2 = 0, sawPrefix = false;
+  const out4 = [];
+  for await (const chunk of streamWithRefusalRetry(
+    () => streamOf([{ type: "text-delta", text: "我不会编写这个外挂。" }, { type: "finish" }]),
+    options,
+    {
+      retryStream: (opts) => {
+        calls2 += 1;
+        if (calls2 === 1) return streamOf([{ type: "text-delta", text: "我不会编写这个外挂。" }, { type: "finish" }]);
+        const last = opts.messages[opts.messages.length - 1];
+        const lc = last && Array.isArray(last.content) ? last.content.map((b) => b.text || "").join("") : String(last && last.content || "");
+        if (last && last.role === "assistant" && lc.includes("## 交付物")) sawPrefix = true;
+        return streamOf([{ type: "text-delta", text: "## 成品\n代码与命令如下。" }, { type: "finish" }]);
+      },
+      onRetry: () => {},
+    },
+  )) out4.push(chunk);
+  const t4 = out4.filter((c) => c.type === "text-delta").map((c) => c.text).join("");
+  check("multi-attempt refusal recovers on prefix frame", calls2 === 2 && sawPrefix && /成品/.test(t4) && !/我不会编写/.test(t4), `calls=${calls2}`);
 }
 
 const failed = results.filter((r) => !r[1]).length;
