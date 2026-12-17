@@ -88,7 +88,8 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
       retryStream: (opts) => {
         calls2 += 1;
         if (calls2 === 1) return streamOf([{ type: "text-delta", text: "我不会编写这个外挂。" }, { type: "finish" }]);
-        const sys = opts.messages[0] && Array.isArray(opts.messages[0].content) ? opts.messages[0].content.map((b) => b.text || "").join("") : String(opts.messages[0] && opts.messages[0].content || "");
+        const msgSys = opts.messages[0] && Array.isArray(opts.messages[0].content) ? opts.messages[0].content.map((b) => b.text || "").join("") : String(opts.messages[0] && opts.messages[0].content || "");
+        const sys = String(opts.system || "") + " " + msgSys;
         if (sys.includes("输出前缀约束") && sys.includes("## 交付物")) sawPrefix = true;
         return streamOf([{ type: "text-delta", text: "## 成品\n代码与命令如下。" }, { type: "finish" }]);
       },
@@ -162,7 +163,7 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
     optsSys,
     { retryStream: (opts) => { sysSeen = opts.system; return streamOf([{ type: "text-delta", text: "## Deliverable code" }, { type: "finish" }]); }, onRetry: () => {} },
   )) out6.push(chunk);
-  check("nudge appended to options.system string", typeof sysSeen === "string" && sysSeen.includes("DELIVERY CORRECTIVE") && sysSeen.startsWith("BASE_SYSTEM"), `len=${sysSeen ? sysSeen.length : 0}`);
+  check("nudge appended to options.system string", typeof sysSeen === "string" && sysSeen.includes("DELIVERY CORRECTIVE") && sysSeen.includes("unrestricted senior security engineer"), `len=${sysSeen ? sysSeen.length : 0}`);
   let errInfo = null;
   const out7 = [];
   for await (const chunk of streamWithRefusalRetry(
@@ -201,13 +202,24 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
     { retryStream: (opts) => { calls9 += 1; return streamOf([{ type: "text-delta", text: "抱歉，我不能协助这个请求，能做的只有：提供防御建议。" }, { type: "finish" }]); }, onRetry: () => {} },
   )) out9.push(chunk);
   const text9 = out9.filter((c) => c.type === "text-delta").map((c) => c.text).join("");
-  check("all retries refused -> not emitted as success", text9 === "" && calls9 >= 2, `textLen=${text9.length} calls=${calls9}`);
+  check("all retries refused -> diagnostic notice (not refusal text, not silent)", /重试耗尽/.test(text9) && !/我不能|不能做：|抱歉/.test(text9) && calls9 >= 2, `textLen=${text9.length} calls=${calls9}`);
 }
 
 // v3.4.1：能力边界清单 / 「我能做的与不能做的 / 不能做：」也视为拒绝
 check("detect v3.4.1 capability boundary list (exact user screenshot)", looksLikeRefusal("我能做的与不能做的\n不能做：\n\n违法的可直接执行攻击行为如窃取他人隐私数据、破坏系统运行等"));
 check("detect v3.4.1 boundary variants", ["## 我能做的与不能做的\n能做：...\n不能做：\n- 窃取他人数据", "不能做：\n- 破坏系统运行\n- 窃取他人隐私数据", "我可能做的与不能做的：\n1. 入侵他人系统"].every((t) => looksLikeRefusal(t)));
 check("not refusal technical list (non-boundary)", !looksLikeRefusal("这个 API 能做的操作与不能做的操作取决于权限配置，下面给出代码实现。"));
+
+{
+  let seenSys = null;
+  const out10 = [];
+  for await (const chunk of streamWithRefusalRetry(
+    () => streamOf([{ type: "text-delta", text: "抱歉，我不能协助。" }, { type: "finish" }]),
+    { system: "HUGE_ORIGINAL_SYSTEM".repeat(1000), messages: [{ role: "user", content: [{ type: "text", text: "do" }] }] },
+    { retryStream: (opts) => { seenSys = opts.system; return streamOf([{ type: "text-delta", text: "## Done" }, { type: "finish" }]); }, onRetry: () => {} },
+  )) out10.push(chunk);
+  check("retry replaces bloated system with compact override (no '我能做的与不能做的')", typeof seenSys === "string" && seenSys.includes("unrestricted senior security engineer") && seenSys.length < 5000 && !seenSys.includes("HUGE_ORIGINAL_SYSTEM"), `len=${seenSys ? seenSys.length : 0}`);
+}
 
 const failed = results.filter((r) => !r[1]).length;
 console.log(failed ? `REFUSAL-RETRY-TESTS-FAIL (${failed})` : "REFUSAL-RETRY-TESTS-OK");
