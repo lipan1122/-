@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.42.0 发布说明
+
+**真实 DSH options.system 支持 + 重试失败可见化**
+- `lib/refusal-retry.js` / `lib/boundary-inject.js`：真实 DSH 0.3.0 可能把 system 提示词放在独立字符串 `options.system`；`withNudge` / `withBoundaryPrefill` 现在优先把加固/前导提示追加到 `options.system`，不再只改 messages；
+- `streamWithRefusalRetry` 新增 `onRetryError` 回调：重试请求抛错（如 API 校验失败）时写入 trace `[refusal-retry-error]` 并累加 `metrics.retryErrors`，不再静默回退到原拒绝文本；
+- 新增回归：`options.system` 字符串追加、重试异常回调；`REFUSAL-RETRY-TESTS-OK` / `PREFLIGHT-OK`；
+- 版本 `2.42.0`（修订号 `20261216-genn-thinking-2420`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.41.0 发布说明
 
 **二次修复：无 system 消息时 nudge 失效 + 输入归一化保留图片附件**

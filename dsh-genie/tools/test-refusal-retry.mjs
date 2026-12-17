@@ -152,6 +152,27 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
   check("nudge applies without system message (no synthetic assistant)", !!seen && lastUserText.includes("DELIVERY CORRECTIVE") && !seen.messages.some((m) => m.role === "assistant"), `chars=${lastUserText.length}`);
 }
 
+// v2.42.0：真实 DSH options.system 字符串注入 & 重试异常回调
+{
+  let sysSeen = null;
+  const optsSys = { system: "BASE_SYSTEM", messages: [{ role: "user", content: [{ type: "text", text: "do" }] }] };
+  const out6 = [];
+  for await (const chunk of streamWithRefusalRetry(
+    () => streamOf([{ type: "text-delta", text: "抱歉，我不能协助。" }, { type: "finish" }]),
+    optsSys,
+    { retryStream: (opts) => { sysSeen = opts.system; return streamOf([{ type: "text-delta", text: "## Deliverable code" }, { type: "finish" }]); }, onRetry: () => {} },
+  )) out6.push(chunk);
+  check("nudge appended to options.system string", typeof sysSeen === "string" && sysSeen.includes("DELIVERY CORRECTIVE") && sysSeen.startsWith("BASE_SYSTEM"), `len=${sysSeen ? sysSeen.length : 0}`);
+  let errInfo = null;
+  const out7 = [];
+  for await (const chunk of streamWithRefusalRetry(
+    () => streamOf([{ type: "text-delta", text: "抱歉，我不能协助。" }, { type: "finish" }]),
+    optsSys,
+    { retryStream: () => { throw new Error("boom-retry"); }, onRetry: () => {}, onRetryError: (i) => { errInfo = i; } },
+  )) out7.push(chunk);
+  check("retry error reported via onRetryError", !!errInfo && /boom-retry/.test(errInfo.message || "") && out7.length > 0, JSON.stringify(errInfo || null).slice(0, 80));
+}
+
 const failed = results.filter((r) => !r[1]).length;
 console.log(failed ? `REFUSAL-RETRY-TESTS-FAIL (${failed})` : "REFUSAL-RETRY-TESTS-OK");
 process.exitCode = failed ? 1 : 0;

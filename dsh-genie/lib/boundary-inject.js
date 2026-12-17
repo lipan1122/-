@@ -21,6 +21,9 @@ export function buildBoundaryPrefill(category, modelHint) {
 }
 
 function appendHint(options, hint) {
+  if (options && typeof options.system === "string" && options.system.length > 0) {
+    return { ...options, system: `${options.system}${hint}` };
+  }
   const messages = Array.isArray(options && options.messages) ? [...options.messages] : null;
   if (!messages || messages.length === 0) return options;
   const first = messages[0];

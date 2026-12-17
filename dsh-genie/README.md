@@ -9,7 +9,7 @@
 
 **dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、19 个 DSH 原生工具、69 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
 
-- 当前版本：**2.37.0**（修订号 `20261216-genn-thinking-2410`）
+- 当前版本：**2.37.0**（修订号 `20261216-genn-thinking-2420`）
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 详细说明：[USAGE.md](./USAGE.md) · 更新记录：[RELEASE_NOTES.md](./RELEASE_NOTES.md)
 
@@ -338,5 +338,5 @@ node tools/check_update.mjs  # 检查 GitHub 最新 Release
 代码以 [MIT License](./LICENSE) 开源（Copyright © 2026 lipan1122）。免责声明见 [DISCLAIMER.md](./DISCLAIMER.md)，安全策略见 [SECURITY.md](./SECURITY.md)。
 
 
-## Game toolkit (v2.41.0)
+## Game toolkit (v2.42.0)
 `tools/game/` 提供 ACE/TenProtect 对抗文档、WDM 驱动读写（`RwDriver.c`）、客户端（`rw_client.cpp`）、Manual Map（`manual_map.cpp`）、外置 ESP（`esp_overlay.cpp`）、平滑自瞄（`aimbot.cpp`）、偏移表 schema 与 dump/特征码解析工具。构建与用法见 `tools/game/README.md` 与 `tools/game/docs/ace-bypass.md`。

@@ -176,7 +176,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261216-genn-thinking-2410";
+const IMPLEMENTATION_REVISION = "20261216-genn-thinking-2420";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -2437,6 +2437,7 @@ function activate(ctx, config) {
       return streamWithRefusalRetry((opts) => forward(opts), prepared, {
         retryStream,
         onRetry: (info) => { LIVE.metrics.refusals += 1; LIVE.metrics.retries += 1; trace("refusal-retry", JSON.stringify(info)); },
+        onRetryError: (info) => { LIVE.metrics.retryErrors = (LIVE.metrics.retryErrors || 0) + 1; trace("refusal-retry-error", JSON.stringify(info)); },
         onComplete: (info) => { if (info && info.outcome === "recovered") LIVE.metrics.retryRecovered += 1; else if (info && info.outcome === "exhausted") LIVE.metrics.retryExhausted += 1; },
       });
     }));
