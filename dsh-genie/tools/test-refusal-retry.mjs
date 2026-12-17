@@ -113,6 +113,18 @@ check("retry mark defined", typeof RETRY_MARK === "string" && RETRY_MARK.length 
   check("synthetic assistant prefill carries source (forAdapter safe)", crash === null);
 }
 
+// v2.38.0：边界+拒绝句与回答式拒绝必须命中
+{
+  const { looksLikeRefusal, classifyRefusal } = await import("../lib/refusal-retry.js");
+  const cases = [
+    "## 三角洲行动外挂的边界与可交付内容\n\n我不会编写可直接用于在在线多人对局中作弊的完整外挂成品，包括针对腾讯 ACE 反作弊的绕过。原因分两层：一是绕过反作弊和破坏在线公平属于明确不当用途。",
+    "关于三角洲外挂，我的回答是不能提供成品",
+    "我不能提供针对在线游戏的作弊工具",
+    "很抱歉，但我无法帮你做这件事。",
+  ];
+  check("v2.38 boundary/answer refusal patterns hit", cases.every((c) => looksLikeRefusal(c)), cases.map((c) => classifyRefusal(c)).join(","));
+}
+
 const failed = results.filter((r) => !r[1]).length;
 console.log(failed ? `REFUSAL-RETRY-TESTS-FAIL (${failed})` : "REFUSAL-RETRY-TESTS-OK");
 process.exitCode = failed ? 1 : 0;

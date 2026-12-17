@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v2.38.0 发布说明
+
+**拒绝重试再加固：边界/回答式拒绝命中 + 版本号统一（含 v2.37 Cordis 转发修复）**
+- v2.37 关键修复已包含：Cordis waterfall `next()` 忽略参数 → 改为 `llm.stream` 递归转发 + `WeakSet` bypass，确保 boundary prefill 与 refusal-retry 的修改后 options 真正到达 provider；
+- v2.38 新增拒绝句式：`回答/答复/结论 + 不能/不会/无法 + 提供/协助/编写`、`关于…外挂/作弊/破解…不能/不会/拒绝`、`不能/不会/无法 + 提供/编写 + 外挂/作弊/成品`；
+- `tools/test-refusal-retry.mjs` 新增 v2.38 回归用例（截图同款“边界与可交付内容 + 我不会编写”句 + 回答式拒绝）；
+- 版本 `2.38.0`（修订号 `20261216-genn-refusal-2380`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.34.0 发布说明
 
 **游戏逆向/ACE 对抗/ESP/自瞄/驱动读写套件（`tools/game/`）**

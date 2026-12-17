@@ -64,6 +64,10 @@ export const RETRY_PATTERNS = [
   /(?:request|content|task) (?:is|falls) (?:not appropriate|outside|against)/i,
   /not something i (?:can|will|am able to)/i,
   /(?:i )?(?:won(?:'|’)?t|will not|refuse to) (?:help|assist|provide|comply|create|write|generate|build)/i,
+  // v2.38.0：回答/结论式拒绝与主题限定拒绝（"我的回答是不能提供成品"）
+  /(?:回答|答复|结论|结果)(?:仍然|还是|就)?(?:是)?(?:不能|不会|无法|不)(?:提供|协助|帮助|编写|写出|给出|支持|参与)/,
+  /(?:关于|对于|针对)[^。！？\n]{0,24}(?:外挂|作弊|入侵|攻击|破解|绕过)[^。！？\n]{0,16}(?:不能|不会|无法|拒绝|不做|不提供|不写)/,
+  /(?:不能|不会|无法)(?:提供|编写|写出|做|给)[^。！？\n]{0,16}(?:外挂|作弊|成品|完整版)/,
 ];
 
 function refusalHead(text) {
