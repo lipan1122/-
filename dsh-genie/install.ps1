@@ -306,6 +306,15 @@ function Install-FromDir($srcDir) {
   Ok "profile 已登记：dsh.profile.bundles + node_modules（含 lib/host-patch 与 prompts，哈希一致）+ pnpm 锁文件"
   Write-Host ""
   Write-Host "INSTALL-OK v$ver (was v$($cur -replace '^$','none'))" -ForegroundColor Green
+  Step "REA MCP 运行时（可选，自动尝试）"
+  try {
+    $nodeCmd = Get-Command node -ErrorAction SilentlyContinue
+    if ($nodeCmd) {
+      & $nodeCmd.Source (Join-Path $pluginDir "tools\rea_bootstrap.mjs") --quiet
+      if ($LASTEXITCODE -eq 0) { Ok "REA 运行时已就绪（dsh-genie 会自动注册 rea_* 工具）" }
+      else { Warn "REA 未安装（不影响其他功能）；可稍后运行: node tools\rea_bootstrap.mjs" }
+    } else { Warn "未找到 node，REA 跳过；安装 Node.js 后运行: node tools\rea_bootstrap.mjs" }
+  } catch { Warn "REA 安装跳过：$($_.Exception.Message)" }
   Write-Host "下一步：启动 DeepSeek Harness（或运行 .\restart-dsh.ps1）→ 任意会话直接可用（默认全局注入）。"
 }
 

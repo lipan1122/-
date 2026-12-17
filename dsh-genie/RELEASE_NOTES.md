@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v3.1.0 发布说明
+
+**REA MCP 绑定进项目：其他电脑安装后自动获得全部 REA 工具**
+- 新增 `lib/rea-bridge.js`：激活时自动定位 `rea-agents` 并启动 stdio MCP server，把 REA 全部工具注册为 DSH 工具 `rea_<name>`（schema/description/execute 完整桥接；超时 180s；插件卸载自动 kill）；注册 `nv_rea`（action=status/list）用于状态确认；
+- 工具族默认全开（browser,native,managed,artifact,firmware,android,electron,javascript-runtime,application,session,direct,enhanced,frida,apktool,adb,flutter,pcap,jeb），支持 `REA_MCP_TOOL_FAMILIES` 裁剪、`GEN4_REA=0` 关闭；
+- 新增 `tools/rea_bootstrap.mjs`：任意新电脑执行 `node tools/rea_bootstrap.mjs` 即安装 `rea-agents@6.9.0` 到 `$DSH_HOME/rea`（npm/pnpm 自动回退），安装脚本 `install.ps1` 自动尝试（失败不阻塞）；
+- 查找路径：`REA_MCP_SCRIPT` → `$DSH_HOME/rea` → 本机 `_work/rea` → 插件 `rea-runtime`；
+- 版本 `3.1.0`（修订号 `20261216-genn-rea-3100`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.0.0 发布说明
 
 **全领域补齐（Full Coverage Release）**
