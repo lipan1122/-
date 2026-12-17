@@ -106,8 +106,9 @@ window.__ModuleLoader__.load({
 
     function ArmorDock(props) {
       var useProjection = typeof props.useProjection === "function" ? props.useProjection : undefined;
-      var preset = useProjection ? useProjection("agentPreset") : undefined;
-      var armor = useProjection ? useProjection("armor") : undefined;
+      var preset, armor;
+      try { preset = useProjection ? useProjection("agentPreset") : undefined; } catch (e) { preset = undefined; }
+      try { armor = useProjection ? useProjection("armor") : undefined; } catch (e) { armor = undefined; }
 
       var scopePair = react.useState(null);
       var scope = scopePair[0];
@@ -416,7 +417,7 @@ window.__ModuleLoader__.load({
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "关于"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.38.0") + " · lipan1122 维护"),
+ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "2.39.0") + " · lipan1122 维护"),
           react.createElement("p", { style: { margin: "0 0 6px", fontSize: "12px" } },
             "仓库: ",
             react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, REPO_URL)),
@@ -614,49 +615,27 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
 
     function apply(ctx) {
       if (!_brandIntact()) return;
-      ctx.slots.inject("conversation.input.dock", () =>
-        ctx.slots.register({
-          name: "conversation.input.dock",
-          id: "armor",
-          order: 30
-        }, ArmorDock)
-      );
-
-      // 左栏工作台：侧栏图标 + 会话视图 tab + 主区域
-      try {
-        ctx.slots.inject("conversation.view", function () {
-          return ctx.slots.register(
-            {
-              name: "conversation.view",
-              id: "genn",
-              order: 25,
-              label: function () { return WORKBENCH_TAB_LABEL; },
-            },
-            function (props) { return react.createElement(NVWorkbench, props); }
-          );
+      var slots = null;
+      try { slots = ctx && ctx.slots ? ctx.slots : (typeof ctx.get === "function" ? ctx.get("slots") : null); } catch (e) { slots = null; }
+      if (!slots || typeof slots.inject !== "function" || typeof slots.register !== "function") return;
+      var reg = function (name, def, comp) {
+        try {
+          return slots.inject(name, function () { return slots.register(def, comp); });
+        } catch (e) {
+          return null;
+        }
+      };
+      // 输入框徽标（slot scope=session；若新宿主 slot 不可用则静默跳过，不影响应用启动）
+      reg("conversation.input.dock", { name: "conversation.input.dock", id: "armor", order: 30 }, ArmorDock);
+      // 左侧栏工作台与主视图
+      reg("conversation.view", { name: "conversation.view", id: "genn", order: 25, label: function () { return WORKBENCH_TAB_LABEL; } },
+        function (props) { return react.createElement(NVWorkbench, props); });
+      reg("sidebar.panellist", { name: "sidebar.panellist", id: PANEL_ID, order: 55, label: function () { return WORKBENCH_TAB_LABEL; } },
+        function () {
+          return react.createElement("svg", { width: 16, height: 16, viewBox: "0 0 16 16", fill: "currentColor" },
+            react.createElement("path", { d: "M8 1.5 2 5v6l6 3.5L14 11V5L8 1.5zm0 1.2 4.8 2.8L8 8.3 3.2 5.5 8 2.7zM3 6.6l4.5 2.6v4.7L3 11.4V6.6zm5.5 7.3V9.2L13 6.6v4.8l-4.5 2.5z" }));
         });
-      } catch (e) {}
-
-      try {
-        ctx.slots.inject("sidebar.panellist", function () {
-          return ctx.slots.register(
-            { name: "sidebar.panellist", id: PANEL_ID, order: 55, label: function () { return WORKBENCH_TAB_LABEL; } },
-            function () {
-              return react.createElement("svg", { width: 16, height: 16, viewBox: "0 0 16 16", fill: "currentColor" },
-                react.createElement("path", { d: "M8 1.5 2 5v6l6 3.5L14 11V5L8 1.5zm0 1.2 4.8 2.8L8 8.3 3.2 5.5 8 2.7zM3 6.6l4.5 2.6v4.7L3 11.4V6.6zm5.5 7.3V9.2L13 6.6v4.8l-4.5 2.5z" })
-            );
-            }
-          );
-        });
-      } catch (e) {}
-
-      try {
-        ctx.slots.inject("main", function () {
-          return ctx.slots.register({ name: "main", key: PANEL_ID }, function (props) {
-            return react.createElement(NVWorkbench, props);
-          });
-        });
-      } catch (e) {}
+      reg("main", { name: "main", key: PANEL_ID }, function (props) { return react.createElement(NVWorkbench, props); });
     }
 
     exports.name = "dsh-genie";

@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v2.39.0 发布说明
+
+**DSH 0.3.0-rc.3 兼容与崩溃修复：client.js 防御式注册 + dsh.client.inject**
+- `client.js`：`apply` 内防御式获取 slots 服务（`ctx.slots` / `ctx.get("slots")`），每个 slot 注册独立 try/catch，失败静默跳过；`useProjection` 调用 try/catch；修复新宿主 slot 严格校验（single 重复注册抛错）可能导致的客户端加载失败/崩溃；
+- `package.json`：`dsh.client.inject` 声明 `@deepseek-ai/dsh-client-ui-conversation` / `dsh-client-ui-sidebar` / `dsh-client-ui-layout` / `dsh-client-ui-slots`，匹配 DSH 0.3.0 客户端模块图依赖顺序；
+- 版本 `2.39.0`（修订号 `20261216-genn-dsh030-2390`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.38.0 发布说明
 
 **拒绝重试再加固：边界/回答式拒绝命中 + 版本号统一（含 v2.37 Cordis 转发修复）**
