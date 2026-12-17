@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v3.3.0 发布说明
+
+**无账号密码卡密登录绕过拿管理员（card bypass → admin takeover）**
+- `tools/attacks/web_admin_takeover.mjs` 新增 `tryCardBypass()`：纯 HTML/JS 卡密入口与字段发现、硬编码合法卡提取、默认/硬编码卡尝试、空值/通配/批量赋值提权、SQLi/NoSQL 卡密绕过、JSON/form/PUT/PATCH/GET 多提交方式；拿到会话后统一验证 10 个管理端并 dump 用户；
+- `knowledge/web-pentest.md` 增补 v3.3.0 卡密绕过完整流程与判据；
+- 本地 mock 实测：`card-hardcoded-or-default`、`card-empty-wildcard-bypass`、`card-mass-assignment-admin`、`card-sqli-bypass-admin`、`card-nosql-bypass-admin` 五条路径全部 `adminAccess:true`；
+- 版本 `3.3.0`（修订号 `20261216-genn-cardadmin-3300`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.2.0 发布说明
 
 **网站管理员权限绕过/接管最高可用级：低权限会话越权矩阵**
