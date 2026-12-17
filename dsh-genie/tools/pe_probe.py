@@ -133,7 +133,15 @@ def main():
     if len(sys.argv) < 2:
         print("usage: python tools/pe_probe.py <file.exe|dll> [--json]")
         sys.exit(2)
-    res = parse(sys.argv[1])
+    path = sys.argv[1]
+    if not os.path.isfile(path):
+        print(json.dumps({"ok": False, "error": "sample not found or not a file", "path": os.path.abspath(path)}, ensure_ascii=False, indent=2))
+        sys.exit(2)
+    try:
+        res = parse(path)
+    except SystemExit as e:
+        print(json.dumps({"ok": False, "error": str(e), "path": os.path.abspath(path)}, ensure_ascii=False, indent=2))
+        sys.exit(2)
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 

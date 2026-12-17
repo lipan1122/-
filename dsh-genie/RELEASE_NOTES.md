@@ -1,3 +1,16 @@
+# 破晓引擎（dsh-genie）v3.4.7 发布说明
+
+**能力边界前置检查 + 跨会话状态 + 缺样本优雅报错**
+- 新增 `tools/preflight_env.mjs`：`--sample`（存在/大小/SHA-256）、`--target`（HTTP(S) 可达性，默认 5000ms 超时，不可达给下一步 curl）、`--tools`（where/which 探测 + 安装提示）；输出结构化 JSON，缺失项退出码 1，不伪造成功；
+- 新增 `tools/state_store.mjs`：跨会话任务状态落盘 `GENIE_STATE_DIR/state.json`（默认 `<cwd>/.dsh-genie-state/state.json`），`set/get/list/delete/clear`，tmp+rename 原子写，损坏文件自动备份 `.corrupt-*`；
+- 修复 `tools/pe_probe.py` 缺样本/非 PE 时直接 traceback：改为输出 JSON `{ok:false,error,path}` 退出 2；
+- 新增 `docs/LIMITS-AND-OPTIMIZATION.md`：逐条对应 12 条能力限制与项目现状/命令；第 10 条为固定模型边界，不是代码功能；
+- 新增 `tools/test_preflight_state.mjs`：10 项断言（预检/状态/pe_probe）全部通过 `PREFLIGHT-STATE-TESTS-OK (10)`；
+- `package.json` 新增 `preflight:env`、`state`、`limits:check` 并接入 `harness:check`；CI 加入该回归；
+- 版本 `3.4.7`（修订号 `20261217-genn-limits-3470`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.4.6 发布说明
 
 **提示词按需裁剪 + 全量 shellcheck**
