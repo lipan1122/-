@@ -34,6 +34,7 @@ if [ -z "${DSH_HOME:-}" ]; then
   done
 fi
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
+# shellcheck disable=SC2016  # 提示文案中 $HOME 为字面示例
 [ -d "$DSH_HOME" ] || { printf '[X] DSH_HOME 不存在：%s（macOS 可用 DSH_HOME="$HOME/Library/Application Support/DeepSeek Harness/dsh-home"）\n' "$DSH_HOME" >&2; exit 3; }
 DSH_HOME="$(cd "$DSH_HOME" && pwd)"
 say "DSH_HOME = $DSH_HOME"
@@ -44,7 +45,7 @@ PJ="$PROFILE_DIR/package.json"
 say "清理 profile 依赖与 pnpm 锁文件"
 if [ "$DRY_RUN" = "0" ] && [ -f "$PJ" ]; then
   if [ "$PROFILE" = "desktop" ]; then
-    bundled_node=""; bundled_pnpm=""; deps="" pb="" pnpm_mjs="" pnpm_cjs=""
+    bundled_node=""; bundled_pnpm=""; deps="" pb=""
     for deps in "$DSH_HOME"/dsh-runtimes/*/dependencies; do
       [ -d "$deps" ] || continue
       if [ -z "$bundled_node" ]; then

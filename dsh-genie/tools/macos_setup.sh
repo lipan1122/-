@@ -4,7 +4,6 @@
 set -u
 MODE="${1:---check}"
 FORMULAS=(hashcat john nmap sqlmap ffuf nuclei apktool jadx mitmproxy php)
-CASKS=()
 say() { printf '%s\n' "$*"; }
 if ! command -v brew >/dev/null 2>&1; then
   if [ "$MODE" = "--install" ]; then

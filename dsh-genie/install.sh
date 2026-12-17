@@ -161,6 +161,7 @@ BACKUP_ROOT="$DSH_HOME/plugin-backups"
 # ---- 1. 列回滚点 ----
 if [ "$LIST_BACKUPS" = "1" ]; then
   [ -d "$BACKUP_ROOT" ] || { warn "还没有回滚点（$BACKUP_ROOT 不存在）"; exit 0; }
+  # shellcheck disable=SC2012  # 备份目录名为时间戳，无空格/换行
   for d in $(ls -1 "$BACKUP_ROOT" 2>/dev/null | sort -r); do
     pj="$BACKUP_ROOT/$d/plugins/$PLUGIN/package.json"
     v="?"

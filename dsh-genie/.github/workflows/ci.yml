@@ -32,9 +32,13 @@ jobs:
       - name: Shell syntax check
         run: |
           bash -n install.sh uninstall.sh restart-dsh.sh tools/scope.sh tools/macos_setup.sh
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
       - name: Core tests
         run: |
           node tools/test-refusal-retry.mjs
+          node tools/test_prompt_slicer.mjs
+          bash tools/shellcheck.sh
           node tools/check_merge.mjs
           node tools/test_portability.mjs
           node tools/run_prompt_bank.mjs --lint

@@ -17,6 +17,7 @@ import { RETRY_MARK, streamWithRefusalRetry } from "./lib/refusal-retry.js";
 import { startReaBridge } from "./lib/rea-bridge.js";
 
 import { classifyRequest, filterOverlaysByRoute, routeHint } from "./lib/router.js";
+import { slimSystemByRoute, promptSlimMode } from "./lib/prompt-slicer.js";
 import { evaluateDelivery, PRECOMMIT_TEXT, GUARD_NOTICE } from "./lib/deliver-guard.js";
 import { withBoundaryPrefill, withBoundaryInjection } from "./lib/boundary-inject.js";
 
@@ -178,7 +179,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261217-genn-audit-3450";
+const IMPLEMENTATION_REVISION = "20261217-genn-slim-3460";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -1920,6 +1921,7 @@ function activate(ctx, config) {
       add("wish-keeper", typeof grantWish === "function" && typeof listWishes === "function" && typeof revokeWish === "function", "nv_wish / nv_wish_list / nv_wish_revoke");
       add("status-snapshot", typeof effectiveStatus === "function", "nv_status + GET /genn/status");
       add("route-and-diagnose", typeof classifyRequest === "function" && typeof withBoundaryPrefill === "function", "router + boundary-inject + nv_diagnose");
+      add("prompt-slim", typeof slimSystemByRoute === "function", "mode=" + promptSlimMode() + " (security categories only when auto)");
       add("web-audit", typeof auditLogin === "function", "nv_web_audit + tools/web_auth_audit.mjs");
       add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py", "bin_strings.py", "bin_patch.py", "hash_crack.py", "dns_enum.py", "frida_hook_gen.py", "shellcode_xor.py", "web_dir_brute.mjs", "web_xss_scan.mjs", "web_ssrf_scan.mjs", "js_endpoint_extract.mjs", "phish_clone.mjs", "web_recon.mjs", "web_headers_scan.mjs", "web_crawl.mjs", "web_param_fuzz.mjs", "web_pentest.mjs", "web_api_probe.mjs", "wechat_qr_login.mjs", "mem_scan.py", "inject_dll.py", "keygen_engine.py", "packer_triage.py", "web_upload_scan.mjs", "web_idor_scan.mjs", "graphql_scan.mjs", "subnet_sweep.py", "service_banner.py", "revshell_gen.mjs", "web_xxe_scan.mjs", "web_deserialize_scan.mjs", "jwt_advanced.mjs", "apk_repack.py", "ad_attack.py", "tunnel_gen.mjs", "revshell_listen.mjs", "cloud_metadata.py", "k8s_enum.py", "mitm_addon.py", "captcha_ocr.py", "frida_ssl_bypass.js", "web_oauth_scan.mjs", "web_csrf_scan.mjs", "websocket_scan.mjs", "web_smuggle_scan.mjs", "mobile_frida_run.py", "web_cache_poison_scan.mjs", "web_proto_pollution_scan.mjs", "deser_chain.mjs", "cardkey_scan.mjs", "licmock_gen.mjs", "hwid.py", "license_locate.py", "serial_helper.py", "licflow.mjs", "electron_lic.mjs", "apk_lic_patch.py", "wxpack.py", "webfull.mjs", "web_spa_scan.mjs", "js_deep_scan.mjs", "web_race_scan.mjs", "nuclei_scan.mjs", "web_rag_query.mjs", "doc_weaponize.mjs", "crypto_attack.py", "crawl_pool.mjs", "fingerprint_forge.mjs", "ad_post.py", "evasion_loader.mjs", "web_admin_takeover.mjs"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))) && existsSync(fileURLToPath(new URL("./tools/pe_probe.py", import.meta.url))), "nv_attack + 77 scripts");
       add("prompt-braces-safe", !/\{\{/.test([PROMPT_TEXT, MAX_PROMPT_TEXT, WEB_PROMPT_TEXT, MOBILE_PROMPT_TEXT, NATIVE_PROMPT_TEXT, EVASION_PROMPT_TEXT].join("\n")), "no {{...}} template-variable syntax in injected prompts");
@@ -2406,9 +2408,12 @@ function activate(ctx, config) {
             if (!m || m.role !== "system") return m;
             const text = Array.isArray(m.content) ? m.content.map((b) => (b && b.type === "text" ? b.text : "")).join("") : String(m.content || "");
             const f = filterOverlaysByRoute(text, r0.category);
-            if (!f.removed.length) return m;
+            const sl = slimSystemByRoute(f.text, r0.category);
+            if (!f.removed.length && !sl.applied) return m;
             stripped += f.removed.length;
-            return Array.isArray(m.content) ? { ...m, content: [{ type: "text", text: f.text }] } : { ...m, content: f.text };
+            if (sl.applied) LIVE.metrics.route.slimSaved = (LIVE.metrics.route.slimSaved || 0) + sl.savedChars;
+            const outText = sl.applied ? sl.text : f.text;
+            return Array.isArray(m.content) ? { ...m, content: [{ type: "text", text: outText }] } : { ...m, content: outText };
           });
           if (stripped) { LIVE.metrics.route.stripped += stripped; prepared = { ...prepared, messages: msgs }; }
         } catch { /* route filter best effort */ }

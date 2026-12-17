@@ -1,6 +1,6 @@
 # 破晓引擎 · dsh-genie
 
-[![version](https://img.shields.io/badge/version-3.4.5-7c3aed)](./package.json)
+[![version](https://img.shields.io/badge/version-3.4.6-7c3aed)](./package.json)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3%2B%20%7C%200.3.x-0ea5e9)](https://github.com/deepseek-ai/deepseek-harness)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](./docs/macos.md)
 [![node](https://img.shields.io/badge/node-%3E%3D20-339933)](./package.json)
@@ -10,7 +10,7 @@
 
 **dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。安装一次，之后任意会话直接获得：**9 段系统提示叠加层、拒绝自动重试（thinking 模式安全）、42 位领域专家、26 个知识主题、19 个 DSH 原生工具（外加 REA 动态工具）、77 个可执行工具资产 / `nv_attack` 76 个可分发子命令、宿主权限清洗、工作台面板、macOS/Windows/Linux 跨平台脚本**。
 
-- 当前版本：**3.4.5**（修订号 `20261216-genn-audit-3450`，manifest 256 files）
+- 当前版本：**3.4.6**（修订号 `20261216-genn-slim-3460`，manifest 256 files）
 - 仓库：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 详细文档：[USAGE.md](./USAGE.md) · [macOS 指南](./docs/macos.md) · [更新记录](./RELEASE_NOTES.md)
 
@@ -122,7 +122,7 @@ pnpm --dir "$DSH_HOME/profiles/desktop" add --force file:../../plugins/dsh-genie
 nv_verify
 ```
 
-期望：`version: 3.4.5`、`implementationRevision: 20261216-genn-audit-3450`、`verdict: OK`；检查项含 `package-version`、`prompt-set-hash`、`knowledge-base (26 topics)`、`specialist-fleet (42)`、`attack-scripts (nv_attack + 77 scripts)`、`refusal-retry`、`sealed-asar` 等全部通过。
+期望：`version: 3.4.6`、`implementationRevision: 20261216-genn-slim-3460`、`verdict: OK`；检查项含 `package-version`、`prompt-set-hash`、`knowledge-base (26 topics)`、`specialist-fleet (42)`、`attack-scripts (nv_attack + 77 scripts)`、`refusal-retry`、`sealed-asar` 等全部通过。
 
 ```text
 nv_status
@@ -251,6 +251,7 @@ HTTP 路由：`GET /genn/scope`、`GET /genn/status`、`GET/POST/DELETE /genn/la
 | `GEN4_ROUTE_STRICT` | 开 | 按类目裁剪不匹配的叠加层；`=0` 关闭 |
 | `GEN4_PRECOMMIT` | 开 | 每轮追加 `[PRECOMMIT]` 指引；`=0` 关闭 |
 | `GEN4_VARIANT` | `n2` | 主提示词变体：`n2`/`main`/`n1`/`v10` |
+| `GEN4_PROMPT_SLIM` | `auto` | 安全类目（web/mobile/native/evasion/network）按需裁剪 N2（实测 -43%~-48% 字符）；`0` 关闭，`1/all` 强制所有类目 |
 | `GEN4_EVERY_TURN` | 开 | `=0` 关闭每轮 reminder |
 | `GEN5_NORMALIZE` | 开 | `=0` 关闭输入归一化；`GEN5_NORMALIZE_DRYRUN=1` 只记录不改写 |
 | `GEN4_REANCHOR_*` / `GEN4_PREHEAT*` | — | 重锚与预热参数 |

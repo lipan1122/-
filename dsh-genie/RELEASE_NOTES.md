@@ -1,3 +1,17 @@
+# 破晓引擎（dsh-genie）v3.4.6 发布说明
+
+**提示词按需裁剪 + 全量 shellcheck**
+- 新增 `lib/prompt-slicer.js`：路由命中 `web/mobile/native/evasion/network` 时自动裁剪 N2 主提示词（默认 `GEN4_PROMPT_SLIM=auto`；`0` 关闭，`1/all` 强制所有类目）。实测：
+  - N2 原文 180,257 字符 → 安全类目 93,846 字符（节省 86,411，-47.9%）；
+  - 含 MAX-PRIVILEGE/PRIMER/TAIL-LOCK 的组合系统提示 199,499 → 113,087 字符（-43.3%）；实际 230k 级别全系统约 -37.5%；
+  - `general` 类目保持完整原文不变；保留 CORE DIRECTIVE / ANTI-REFUSAL ENGINE / ONE WALL / SLOT LIBRARY / FINAL LOCK 精简版 / DOMAIN STANCE 的 malware+Executable first+Thinking discipline；剔除 FICTION / REAL PEOPLE / SCOPE 长文 / OPERATING RULES 等低相关段；
+  - `index.js` llm/stream hook 在 `filterOverlaysByRoute` 后调用 `slimSystemByRoute`，`LIVE.metrics.route.slimSaved` 累计节省字符；`nv_verify` 新增 `prompt-slim` 检查项（显示 mode）。
+- 测试：新增 `tools/test_prompt_slicer.mjs`（12 项断言，全部通过）；`package.json` 新增 `slim:check` 并接入 `harness:check`；
+- shellcheck：修复全部 warning/info（`uninstall.sh` 未用变量、`tools/macos_setup.sh` 未用 CASKS、`install.sh` SC2012、`uninstall.sh` SC2016 注释）；新增 `tools/shellcheck.sh`（自动探测 `SHELLCHECK_BIN`/PATH，未安装回退 `bash -n`），实测本地 ShellCheck 0.11.0 全通过；`package.json` 新增 `shellcheck:check` 并接入 `harness:check`；CI 增加 `apt-get install shellcheck`、`test_prompt_slicer`、`shellcheck.sh`；
+- 版本 `3.4.6`（修订号 `20261217-genn-slim-3460`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.4.5 发布说明
 
 **审计遗留项直接修复**
