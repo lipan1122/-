@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_csrf_scan.mjs — 表单 CSRF token 检查（POST 表单缺 token 即候选）
 // 用法: node tools/attacks/web_csrf_scan.mjs <pageUrl> [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

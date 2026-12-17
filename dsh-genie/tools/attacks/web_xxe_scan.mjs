@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_xxe_scan.mjs — XXE 探测：向 XML 接口/参数提交外部实体载荷，检测文件读取回显
 // 用法: node tools/attacks/web_xxe_scan.mjs <url> [--param x] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

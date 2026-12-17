@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // websocket_scan.mjs — WebSocket 握手探测（ws/wss）：验证 101 升级与 Sec-WebSocket-Accept，检测未鉴权接受
 // 用法: node tools/attacks/websocket_scan.mjs <ws(s)://host/path> [--json]
 import net from "node:net";

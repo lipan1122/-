@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // graphql_scan.mjs — GraphQL 端点探测：内省查询（__schema）、列出 query/mutation 字段、无鉴权提示
 // 用法: node tools/attacks/graphql_scan.mjs <graphqlUrl> [--header "Authorization: Bearer x"] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_dir_brute.mjs — 目录/文件枚举（内置字典 + --wordlist，并发 + 延迟）
 // 用法: node tools/attacks/web_dir_brute.mjs http://target [--wordlist w.txt] [--threads 6] [--delay 50] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

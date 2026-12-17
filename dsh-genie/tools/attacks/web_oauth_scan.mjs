@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_oauth_scan.mjs — OAuth/OIDC 配置发现 + redirect_uri 绕过测试
 // 用法: node tools/attacks/web_oauth_scan.mjs <authorize_or_base_url> [--redirect-uri https://example.com/cb] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

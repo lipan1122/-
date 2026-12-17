@@ -1,3 +1,20 @@
+# 破晓引擎（dsh-genie）v2.33.0 发布说明
+
+**Web 渗透拉到最高可用级：全量编排 + 统一认证态 + SPA/JS深挖 + 竞态 + nuclei + 原生 RAG**
+- 新工具 6 个（`nv_attack` 63 → 69，校验清单 64 → 70）：
+  - `webfull`（webfull.mjs）：15 个页面级模块（recon/headers/api-probe/crawl/csrf/upload/xxe/deser/smuggle/cachepoison/proto/oauth/jsdeep/webspa/nuclei）+ 端点 GraphQL/WS + 全部参数 6 类扫描（param_fuzz/sqli/xss/ssrf/xxe/deser），去重 + severity/CVSS 映射 + JSON/MD 报告；支持 `--login-url/--login-user/--login-pass` 自动登录取 Cookie 注入全部子模块；
+  - `webspa`（web_spa_scan.mjs）：Playwright/Puppeteer headless 优先，缺失时静态 DOM sink/postMessage 分析；
+  - `jsdeep`（js_deep_scan.mjs）：JS sourcemap 解析、端点/参数/API base 提取、AWS/Google/GitHub/Slack/JWT/私钥/硬编码密钥扫描；
+  - `webrace`（web_race_scan.mjs）：并发重放检测竞态（默认 20 并发，baseline 对比）；
+  - `nuclei`（nuclei_scan.mjs）：nuclei 模板/CVE 扫描封装（未安装给出安装命令）；
+  - `webrag`（web_rag_query.mjs）：Web RAG 原生查询（调 tools/web_rag.py query --json）；
+- 统一认证态：新增 `_web_auth.mjs`，`--cookie / --header / --bearer / --delay` 对 27 个 Web 脚本统一生效（monkeypatch fetch + 环境变量传递）；
+- `web_rag.py`：query 新增 `--json`；DEFAULT_DB 在 DSH_HOME 未设时回退 D:\dsh-home；
+- 新增 `tools/eval/web_prompts.jsonl`（30 条 Web 渗透评测题）；
+- 版本 `2.33.0`（修订号 `20261216-genn-webmax-2330`）。
+
+---
+
 # 破晓引擎（dsh-genie）v2.32.0 发布说明
 
 **卡密破解拉到最高可用级：全链路编排 + Electron/APK/小程序闭环 + cardkey 矩阵补全**

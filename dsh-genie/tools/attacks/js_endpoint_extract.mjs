@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // js_endpoint_extract.mjs — 抓取页面与其 JS 资源，提取 API 端点 / URL / 敏感字段名 / JWT
 // 用法: node tools/attacks/js_endpoint_extract.mjs <url> [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

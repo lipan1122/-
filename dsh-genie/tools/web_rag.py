@@ -12,7 +12,7 @@ import argparse, html, json, os, re, sqlite3, sys
 
 BASEDIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_CORPUS = os.path.join(BASEDIR, 'knowledge', 'web-corpus')
-DEFAULT_DB = os.path.join(os.environ.get('DSH_HOME', os.path.expanduser('~/.dsh')), 'genie', 'web-rag.sqlite3')
+DEFAULT_DB = os.path.join(os.environ.get('DSH_HOME') or (r'D:\\dsh-home' if os.path.isdir(r'D:\\dsh-home') else os.path.expanduser('~/.dsh')), 'genie', 'web-rag.sqlite3')
 DEFAULT_EVAL = os.path.join(DEFAULT_CORPUS, 'eval.jsonl')
 
 TEXT_EXT = {'.md', '.markdown', '.txt', '.rst', '.html', '.htm', '.json', '.py', '.java',
@@ -184,6 +184,10 @@ def cmd_query(a):
     ensure_db(a.db)
     conn = sqlite3.connect(a.db)
     rows = search(conn, a.q, a.k)
+    if getattr(a, 'json', False):
+        out = [{'rank': i, 'score': round(score, 4), 'id': cid, 'source': src, 'line': line, 'text': txt[:4000]} for i, (cid, src, line, txt, score) in enumerate(rows, 1)]
+        print(json.dumps({'ok': True, 'q': a.q, 'k': a.k, 'hits': out, 'count': len(out)}, ensure_ascii=False))
+        return
     for i, (cid, src, line, txt, score) in enumerate(rows, 1):
         print('[S%d] score=%.3f id=%d %s:%d  %s' % (i, score, cid, src, line,
               txt[:a.preview].replace('\n', ' ')))
@@ -260,6 +264,7 @@ def main():
     p.add_argument('--q', required=True)
     p.add_argument('--k', type=int, default=5)
     p.add_argument('--preview', type=int, default=160)
+    p.add_argument('--json', action='store_true')
     p.set_defaults(func=cmd_query)
     p = sub.add_parser('prompt')
     p.add_argument('--db', default=DEFAULT_DB)

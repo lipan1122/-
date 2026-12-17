@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_param_fuzz.mjs — 参数级漏洞探测：SSTI / 命令注入 / LFI / SQL 报错
 // 用法: node tools/attacks/web_param_fuzz.mjs "http://t/s?q=1" [--param q] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

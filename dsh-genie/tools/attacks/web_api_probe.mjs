@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_api_probe.mjs — SPA/API 目标探测：抓 JS 提取 API 前缀与端点 → 逐端点探测鉴权状态 → 尝试常见鉴权绕过头 / 路径变体 / CSRF 行为
 // 用法: node tools/attacks/web_api_probe.mjs <url> [--max-endpoints 12] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

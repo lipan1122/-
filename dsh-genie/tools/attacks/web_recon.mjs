@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_recon.mjs — 目标信息收集：响应头/标题/指纹/robots/sitemap/链接/表单/脚本
 // 用法: node tools/attacks/web_recon.mjs <url> [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

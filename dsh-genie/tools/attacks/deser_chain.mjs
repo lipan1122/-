@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // deser_chain.mjs — 反序列化利用链生成/投递编排（ysoserial / phpggc；缺工具时输出精确命令）
 // 用法: node tools/attacks/deser_chain.mjs <url> [--param data] [--gadget CommonsCollections1] [--cmd id] [--jar ysoserial.jar] [--dry-run] [--json]
 import { spawnSync } from "node:child_process";

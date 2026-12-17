@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_crawl.mjs — 同域爬虫：页面/链接/表单/脚本/接口/带参 URL
 // 用法: node tools/attacks/web_crawl.mjs <url> [--depth 2] [--max 30] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

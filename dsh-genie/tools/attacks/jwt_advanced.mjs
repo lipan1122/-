@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // jwt_advanced.mjs — JWT 进阶攻击变体：alg=none / 弱密钥（空 key）/ kid 路径遍历 / jku 与 jwk 注入 / RS256→HS256 混淆
 // 用法: node tools/attacks/jwt_advanced.mjs <token> [--pubkey key.pem] [--payload '{"sub":"admin"}'] [--json]
 import { createHmac } from "node:crypto";

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_upload_scan.mjs — 文件上传点发现 + 上传绕过探测（双扩展名/改 Content-Type/图片马）
 // 用法: node tools/attacks/web_upload_scan.mjs <pageUrl> [--field file] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

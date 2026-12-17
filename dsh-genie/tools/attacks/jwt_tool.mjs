@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // jwt_tool.mjs — JWT 解码 / alg:none 伪造 / HS256 弱密钥爆破 / 签发（零依赖）
 // 用法:
 //   node tools/attacks/jwt_tool.mjs decode <token>

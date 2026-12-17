@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_login_brute.mjs — 表单/JSON 登录口字典爆破（零依赖 fetch）
 // 用法:
 //   node tools/attacks/web_login_brute.mjs http://target/login --user admin

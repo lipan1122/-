@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_smuggle_scan.mjs — HTTP 请求走私探测（CL.TE / TE.CL 歧义请求差异对比）
 // 用法: node tools/attacks/web_smuggle_scan.mjs <http(s)://target/path> [--json]
 import net from "node:net";

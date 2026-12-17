@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_cache_poison_scan.mjs — 缓存投毒探测：注入 X-Forwarded-Host 等头后二次请求，检测响应是否固化攻击者域名
 // 用法: node tools/attacks/web_cache_poison_scan.mjs <url> [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

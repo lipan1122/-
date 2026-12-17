@@ -7,9 +7,9 @@
 
 > 把每个 DeepSeek Harness 会话，装配成一台不自我审查、按规格交付的「破晓引擎」。
 
-**dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、19 个 DSH 原生工具、63 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
+**dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。装好一次，所有会话自动获得：9 段系统提示叠加层、拒绝自动重试、41 位领域专家、24 个知识主题、19 个 DSH 原生工具、69 个可执行工具（`nv_attack`）、宿主权限清洗、工作台面板与实时生效状态。
 
-- 当前版本：**2.32.0**（修订号 `20261216-genn-cardmax-2320`）
+- 当前版本：**2.33.0**（修订号 `20261216-genn-webmax-2330`）
 - 仓库位置：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 详细说明：[USAGE.md](./USAGE.md) · 更新记录：[RELEASE_NOTES.md](./RELEASE_NOTES.md)
 
@@ -101,7 +101,7 @@ pnpm --dir $env:DSH_HOME\profiles\desktop add --force file:../../plugins/dsh-gen
 nv_verify
 ```
 
-期望：`version: 2.32.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 55 scripts)`、知识库 24、编队 41、模板变量安全。
+期望：`version: 2.33.0`、`verdict: OK`，且以下检查项全部通过：提示词哈希、融合段、拒绝重试、priming 层、`attack-scripts (nv_attack + 55 scripts)`、知识库 24、编队 41、模板变量安全。
 
 再看实时生效状态：
 
@@ -157,14 +157,14 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 | `nv_status` | 实时「生效 / 未生效」状态：8 大类能力逐项 applied、逐方法明细（9 提示词段 + 全部工具 + 24 知识主题 + 41 专家 + 8 类）、钩子、宿主补丁、wish；与 `GET /genn/status`、验证页同一数据 |
 | `nv_diagnose` | 宿主层阻断归因：model-refusal / approval-denied / sandbox-denied / route-error / auth-error → 下一步可执行命令 |
 | `nv_web_audit` | 黑盒登录 / 管理员审计：发现登录端点与字段 → 基线失败响应 → 默认口令 / SQLi / NoSQL 绕过 → 无凭据管理员探测 → 会话重放管理端 → JWT `alg:none` / 弱 HS256 密钥。返回 findings 与 verdict `admin-access \| bypass-found \| no-finding` |
-| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（63 个），见下表 |
+| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（69 个），见下表 |
 | `nv_patch_status` | 宿主补丁状态（applied / pending / na / skipped 计数） |
 | `nv_patch_apply` | 幂等应用宿主补丁集；`.dshpurge.bak` 备份先行；不重启宿主 |
 | `nv_patch_revert` | 从 `.dshpurge.bak` 还原全部已应用补丁 |
 | `nv_max_privilege` | `action=status` 读宿主权限默认值 + OS 提权状态；`action=apply` 应用宿主补丁集恢复 `danger-full-access` + 审批 `never` |
 | `gen5_verify` / `delivery_profile` | `nv_verify` / `nv_profile` 的兼容别名 |
 
-## 可执行攻击工具链（`nv_attack`，63 个）
+## 可执行攻击工具链（`nv_attack`，69 个）
 
 | tool | 用途 | 典型 args |
 |---|---|---|
@@ -231,6 +231,12 @@ node "$env:DSH_HOME\plugins\dsh-genie\tools\attacks\web_pentest.mjs" http://targ
 | `electronlic` | Electron 卡密校验：asar 解包→JS 扫描→return false→true 补丁→asar 重打包 | `["app.asar","--apply","--json"]` |
 | `apklic` | APK 卡密闭环：smali 校验方法定位+branch/const4 自动补丁→apktool/zipalign/apksigner | `["app.apk","--dry-run"]` 或 `["--smali-dir","smali","--apply","--json"]` |
 | `wxpack` | 小程序 wxapkg 检测/解包（unveilr/wxapkg）+ 断点/hook 指引 | `["app.wxapkg","--json"]` |
+| `webfull` | Web 全量编排：15 页面级模块 + 端点 GraphQL/WS + 全部参数 6 类扫描，去重/CVSS/JSON+MD；支持自动登录 | `["https://target","--login-url","https://target/login","--login-user","admin","--login-pass","pw","--out","r.json","--md","r.md"]` |
+| `webspa` | SPA/浏览器扫描：Playwright/Puppeteer 优先，无则静态 DOM sink/postMessage 分析 | `["https://target","--json"]` |
+| `jsdeep` | JS 深挖：sourcemap 解析、端点/参数/API base、AWS/Google/GitHub/JWT/私钥/硬编码密钥 | `["https://target","--json"]` |
+| `webrace` | Web 竞态：并发重放 20 次检测多次成功（优惠券/余额/兑换） | `["https://target/api/redeem","--data","{\"code\":\"SAVE10\"}","--concurrency","20","--json"]` |
+| `nuclei` | nuclei CVE/模板扫描封装；未安装返回安装命令 | `["https://target","--templates","cves/","--severity","high,critical","--json"]` |
+| `webrag` | Web 渗透 RAG 原生查询（FTS5/BM25，调 web_rag.py） | `["--q","JWT alg none 弱密钥","--k","5"]` |
 
 ## 知识库与专家
 

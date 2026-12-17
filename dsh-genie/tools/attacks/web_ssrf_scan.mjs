@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_ssrf_scan.mjs — SSRF 探测（内网地址/云元数据/file:// 替换参数并比对响应）
 // 用法: node tools/attacks/web_ssrf_scan.mjs "http://target/fetch?url=http://example.com" [--param url] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

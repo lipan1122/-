@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_proto_pollution_scan.mjs — 原型链污染探测：query / JSON body 提交 __proto__ 载荷，检测反射或异常
 // 用法: node tools/attacks/web_proto_pollution_scan.mjs <url> [--param q] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

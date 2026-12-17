@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // web_idor_scan.mjs — IDOR/BOLA 枚举：替换 URL 末段数字或 query 参数，比对响应差异
 // 用法: node tools/attacks/web_idor_scan.mjs "http://t/api/users/1" [--ids 1,2,3,4,5] [--header "Cookie: session=x"] [--json]
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";

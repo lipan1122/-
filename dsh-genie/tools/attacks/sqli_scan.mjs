@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { installWebAuth } from "./_web_auth.mjs";
+installWebAuth();
 // sqli_scan.mjs — SQL 注入检测（error / boolean / time-based），零依赖 fetch
 // 用法: node tools/attacks/sqli_scan.mjs "http://target/item?id=1" [--param id] [--timeout 6000] [--sleep 2000]
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
