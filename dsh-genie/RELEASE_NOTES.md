@@ -1,3 +1,17 @@
+# 破晓引擎（dsh-genie）v3.5.1 发布说明
+
+**补齐 P1 技能（69 个）— 浏览器/内核/桌面逆向、漏洞研发/模糊测试、移动/固件/硬件、AD/云/K8s/身份、供应链/CI-CD**
+- `skills/` 从 125 → **194** 个技能目录（新增 69 个 P1，均来自生蚝破甲3 内嵌技能包；frontmatter 规范为 kebab-case `name` + 单行 `description`，正文/references/scripts/LICENSE 保留）：
+  - 浏览器/内核/桌面/二进制 18：`browser-exploitation-v8`、`browser-extension-reverse`、`windows-kernel`、`kernel-exploitation`、`macos-process-injection`、`macos-reverse`、`macos-security-bypass`、`binary-diff`、`binary-static-analysis`、`binary-protection-bypass`、`offensive-windows-boundaries`、`offensive-windows-mitigations`、`offensive-windows-privesc`、`offensive-linux-privesc`、`offensive-mitigations`、`offensive-shellcode`、`offensive-edr-evasion`、`offensive-anti-forensics`；
+  - 漏洞研发/模糊测试 9：`exploit-development`、`offensive-exploit-development`、`offensive-basic-exploitation`、`offensive-fuzzing`、`offensive-fuzzing-course`、`aflpp`、`address-sanitizer`、`fuzzing-dictionary`、`fuzzing-obstacles`；
+  - 移动/固件/硬件 12：`android-memory-analysis`、`android-pentesting-tricks`、`apk-redteam-pipeline`、`apk-reverse`、`ios-pentesting-tricks`、`ios-dynamic-objc-patch`、`firmware-pentest`、`hardware-security`、`game-hacking`、`offensive-mobile`、`offensive-iot`、`17-mobile-security`；
+  - AD/云/K8s/身份 16：`active-directory-kerberos-attacks`、`active-directory-certificate-services`、`active-directory-acl-abuse`、`abusing-dpapi-for-credential-access`、`abusing-shadow-credentials-for-privesc`、`relaying-ntlm-for-adcs-esc8`、`exploiting-adcs-with-certipy`、`mapping-attack-paths-with-bloodhound-ce`、`auditing-kubernetes-cluster-rbac`、`detecting-privilege-escalation-in-kubernetes-pods`、`offensive-cloud`、`offensive-active-directory`、`offensive-k8s-attacks`、`offensive-container-escape`、`saml-sso-assertion-attacks`、`oauth-oidc-misconfiguration`；
+  - 供应链/CI-CD 14：`detecting-supply-chain-attacks-in-ci-cd`、`github-actions-cache-poisoning`、`github-actions-script-injection`、`offensive-supply-chain`、`offensive-dependency-confusion`、`semgrep-rule-creator`、`semgrep`、`semgrep-rule-variant-creator`、`sarif-parsing`、`implementing-semgrep-for-custom-sast-rules`、`integrating-sast-into-github-actions-pipeline`、`implementing-secrets-scanning-in-ci-cd`、`offensive-cicd-pipeline`、`offensive-cicd-secrets`。
+- `lib/skill-bundle.js` 注册逻辑不变（`ctx.skills.register`，194 个技能全部注册；无新 DSH 工具，仍 19）；`nv_verify` 的 `skills-bundle` 检查项自动更新为 194。
+- 测试 `tools/test_skills_bundle.mjs` 断言更新到 194 并通过 `SKILLS-BUNDLE-TESTS-OK (8)`；`docs/SKILLS-IMPORT.md`、`skills/README.md` 更新完整分组/映射；版本 `3.5.1`（修订号 `20261219-genn-p1-3510`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.5.0 发布说明
 
 **从「生蚝破甲3」技能包导入 125 个 P0 技能并注册到 DSH skills**

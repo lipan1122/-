@@ -178,7 +178,7 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 | 字段 | 应该是 |
 |---|---|
 | `version` | `2.37.0` |
-| `implementationRevision` | `20261216-genn-skills-3500` |
+| `implementationRevision` | `20261216-genn-p1-3510` |
 | `scope` | `global` 或 `local`（看你怎么设的） |
 | `checks` 里 `web-offensive-prompt` | `pass` |
 | `checks` 里 `delivery-primer` | `pass` |
