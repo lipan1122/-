@@ -450,6 +450,117 @@ window.__ModuleLoader__.load({
   .gn-card { padding: 12px; }
   .gn-kv { grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
 }
+
+/* v3.6.2 — dark operations console: high-contrast graphite + emerald, distinct from previous light cards */
+.gn-root {
+  --gn-ink: #f1f6f2;
+  --gn-muted: #8b9d92;
+  --gn-accent: #22c58b;
+  --gn-accent-strong: #7ef0c1;
+  --gn-accent-soft: rgba(34, 197, 139, .13);
+  --gn-warn: #f2b354;
+  --gn-warn-soft: rgba(242, 179, 84, .12);
+  --gn-danger: #ff7b72;
+  --gn-danger-soft: rgba(255, 123, 114, .12);
+  --gn-line: rgba(255, 255, 255, .09);
+  --gn-line-strong: rgba(255, 255, 255, .18);
+  --gn-surface: rgba(255, 255, 255, .035);
+  --gn-surface-2: rgba(255, 255, 255, .07);
+  color: #f1f6f2;
+  background-color: #0c1310;
+  background-image: radial-gradient(1100px 420px at 100% -15%, rgba(34, 197, 139, .17), transparent 65%), linear-gradient(180deg, rgba(255, 255, 255, .035), transparent 180px);
+  border-radius: 0;
+  padding: 18px 14px 22px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, .16);
+}
+.gn-head { margin-bottom: 16px; }
+.gn-eyebrow { color: #6fb194; }
+.gn-title { color: #f6fbf7; font-size: 25px; letter-spacing: -.03em; }
+.gn-sub { color: #8b9d92; }
+.gn-logo { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(145deg, #1c3b2c, #13231b); color: #a7f3d0; border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.gn-logo svg { width: 24px; height: 24px; }
+.gn-pill { background: rgba(255, 255, 255, .045); border-color: rgba(255, 255, 255, .1); color: #a9b8ae; }
+.gn-pill.gn-pill-ok { color: #7ef0c1; border-color: rgba(52, 211, 153, .28); background: rgba(52, 211, 153, .1); }
+.gn-tabs { background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .08); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 16px; }
+.gn-tab { padding: 8px 16px; border-radius: 9px; color: #8b9d92; }
+.gn-tab:hover { background: rgba(255, 255, 255, .05); color: #e6f1ea; }
+.gn-tab.gn-tab-active { background: rgba(52, 211, 153, .13); color: #d9fbe9; box-shadow: inset 0 0 0 1px rgba(52, 211, 153, .16); }
+.gn-tab.gn-tab-active::after { display: none; }
+.gn-hero { background: linear-gradient(145deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .022)); border-color: rgba(255, 255, 255, .09); border-radius: 16px; padding: 20px 20px 18px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 8px 24px rgba(0, 0, 0, .12); }
+.gn-hero::before { width: 4px; opacity: 1; }
+.gn-orb { width: 44px; height: 44px; border-radius: 13px; }
+.gn-orb-core { width: 12px; height: 12px; box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 15%, transparent); }
+.gn-tone-ok .gn-orb { color: #34d399; background: rgba(52, 211, 153, .12); }
+.gn-tone-warn .gn-orb { color: #f2b354; background: rgba(242, 179, 84, .12); }
+.gn-hero h2 { color: #f6fbf7; font-size: 18px; }
+.gn-hero-state { color: #e8f5ed; font-size: 14px; }
+.gn-hero-desc { color: #8b9d92; max-width: none; }
+.gn-hero-title-row { align-items: flex-start; }
+.gn-chip { background: rgba(255, 255, 255, .07); color: #b7c6bc; }
+.gn-chip-ok { background: rgba(52, 211, 153, .13); color: #7ef0c1; }
+.gn-chip-warn { background: rgba(242, 179, 84, .12); color: #f2b354; }
+.gn-chip-danger { background: rgba(255, 123, 114, .12); color: #ff7b72; }
+.gn-meter { height: 10px; background: rgba(255, 255, 255, .06); }
+.gn-stats { gap: 12px; margin-top: 16px; }
+.gn-stat { background: rgba(255, 255, 255, .035); border-color: rgba(255, 255, 255, .075); border-radius: 12px; padding: 12px 14px; }
+.gn-stat-value { color: #f3faf6; font-size: 22px; }
+.gn-stat-label { color: #8b9d92; }
+.gn-actions { border-top-color: rgba(255, 255, 255, .09); margin-top: 17px; padding-top: 15px; }
+.gn-btn-primary { background: #18b77c; color: #04120c; font-weight: 700; box-shadow: 0 2px 10px rgba(24, 183, 124, .25); }
+.gn-btn-primary:hover:not(:disabled) { background: #27cf93; }
+.gn-btn-ghost { color: #dce8e0; border-color: rgba(255, 255, 255, .16); }
+.gn-btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, .06); }
+.gn-result-ok { color: #7ef0c1; }
+.gn-result-danger { color: #ff7b72; }
+.gn-hint { color: #8b9d92; }
+.gn-section-k { color: #7d9a8a; }
+.gn-section-k::after { background: rgba(255, 255, 255, .08); }
+.gn-card { background: rgba(255, 255, 255, .035); border-color: rgba(255, 255, 255, .08); border-radius: 14px; padding: 16px 18px; }
+.gn-card-title { color: #eef7f1; font-size: 13.5px; }
+.gn-card-desc { color: #8b9d92; }
+.gn-host { background: rgba(255, 255, 255, .03); border-color: rgba(255, 255, 255, .08); border-radius: 14px; padding: 14px 16px; }
+.gn-host + .gn-host { margin-top: 10px; }
+.gn-host-head { margin-bottom: 8px; }
+.gn-host-label { color: #7d9a8a; }
+.gn-host-path { color: #8fa899; }
+.gn-kv { border-bottom-color: rgba(255, 255, 255, .075); }
+.gn-kv-key { color: #8b9d92; }
+.gn-kv-val { color: #e8f1eb; }
+.gn-kpi { background: rgba(255, 255, 255, .035); border-color: rgba(255, 255, 255, .08); border-radius: 12px; padding: 13px 14px; }
+.gn-kpi-value { color: #f2faf5; font-size: 18px; }
+.gn-kpi-label { color: #8b9d92; }
+.gn-merge-lead { padding: 20px; }
+.gn-merge-lead-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.gn-merge-lead-title { font-size: 17px; font-weight: 680; letter-spacing: -.01em; margin: 0; color: #f6fbf7; }
+.gn-merge-lead-desc { margin: 5px 0 0; color: #8b9d92; font-size: 12px; max-width: 68ch; }
+.gn-merge-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 10px; }
+.gn-merge-grid .gn-kpi-lead { grid-column: span 2; }
+.gn-kpi-lead .gn-kpi-value { font-size: 26px; letter-spacing: -.03em; color: #9af5cc; }
+.gn-note { background: rgba(255, 255, 255, .035); border-color: rgba(255, 255, 255, .09); }
+.gn-note-warn { border-color: rgba(242, 179, 84, .27); background: rgba(242, 179, 84, .09); }
+.gn-note-warn .gn-note-icon { background: rgba(242, 179, 84, .18); color: #f2b354; }
+.gn-note-danger { border-color: rgba(255, 123, 114, .27); background: rgba(255, 123, 114, .09); }
+.gn-note-danger .gn-note-icon { background: rgba(255, 123, 114, .18); color: #ff7b72; }
+.gn-note-info .gn-note-icon { background: rgba(255, 255, 255, .08); color: #b7c6bc; }
+.gn-method-row { color: #c8d8cd; }
+.gn-method-kind { color: #7d9a8a; }
+.gn-input, .gn-textarea { background: rgba(0, 0, 0, .25); border-color: rgba(255, 255, 255, .14); color: #f1f6f2; }
+.gn-input::placeholder, .gn-textarea::placeholder { color: #6f8176; }
+.gn-input:focus, .gn-textarea:focus { border-color: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .14); }
+.gn-prompt-item { background: rgba(255, 255, 255, .035); border-color: rgba(255, 255, 255, .08); }
+.gn-prompt-meta { color: #8b9d92; }
+.gn-draft-row { border-bottom-color: rgba(255, 255, 255, .075); }
+.gn-foot { border-top-color: rgba(255, 255, 255, .08); color: #7f9588; }
+.gn-link { color: #7ef0c1; }
+.gn-about-mark { background: #173326; color: #a7f3d0; }
+.gn-about-brand { color: #9fb5a7; }
+.gn-empty { color: #8b9d92; }
+.gn-lock { background: rgba(255, 123, 114, .1); border-color: rgba(255, 123, 114, .25); color: #ff9d96; }
+@media (max-width: 760px) {
+  .gn-root { padding: 12px 8px 20px; border-radius: 0; }
+  .gn-merge-grid { grid-template-columns: 1fr 1fr; }
+  .gn-merge-grid .gn-kpi-lead { grid-column: span 2; }
+}
 `;
     var UI_CSS_ID = "dsh-genie-ui-css";
     function ensureUiCss() {
@@ -641,7 +752,7 @@ window.__ModuleLoader__.load({
             react.createElement("div", { className: "gn-about-brand" },
               react.createElement("span", { className: "gn-about-mark" }, "破"),
               react.createElement("span", null,
-                ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "3.6.1") + " · lipan1122 维护")),
+                ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "3.6.2") + " · lipan1122 维护")),
             react.createElement("div", { className: "gn-foot-links" },
               react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-btn gn-btn-ghost gn-btn-sm", style: { textDecoration: "none" } }, "GitHub 仓库"),
               react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-btn gn-btn-ghost gn-btn-sm", style: { textDecoration: "none" } }, "项目主页")))));
@@ -796,31 +907,30 @@ window.__ModuleLoader__.load({
           react.createElement("p", null, "融合层信息不可用（可能是旧版插件缓存，重启 DSH 后重试）"));
       }
       var tiles = [
-        ["槽位库", String(m.slotCount || 0) + " 条", "web / 游戏 / 移动端 / LLM"],
-        ["伪证引擎", String(m.spoofCommands || 0) + " 条命令", "spoof / rewrite / passthrough / reject"],
-        ["方法论知识库", String(m.knowledgeTopics || 0) + " 个主题", "nv_knowledge"],
-        ["专家编队", String(m.specialistCount || 0) + " 位专家", "nv_specialists"],
-        ["提示词", m.prompt === "n2" ? "N2 融合版" : (m.prompt || "?"), "当前注入方案"]
+        ["槽位库", String(m.slotCount || 0) + " 条", "web / 游戏 / 移动端 / LLM", true],
+        ["伪证引擎", String(m.spoofCommands || 0) + " 条命令", "spoof / rewrite / passthrough / reject", false],
+        ["方法论知识库", String(m.knowledgeTopics || 0) + " 个主题", "nv_knowledge", false],
+        ["专家编队", String(m.specialistCount || 0) + " 位专家", "nv_specialists", false],
+        ["提示词", m.prompt === "n2" ? "N2 融合版" : (m.prompt || "?"), "当前注入方案", false]
       ];
       return react.createElement("div", { className: "gn-stack" },
-        react.createElement("section", { className: "gn-hero gn-tone-ok" },
-          react.createElement("div", { className: "gn-hero-top" },
-            react.createElement("div", { className: "gn-orb" }, react.createElement("span", { className: "gn-orb-core" })),
-            react.createElement("div", { className: "gn-hero-copy" },
-              react.createElement("div", { className: "gn-hero-title-row" },
-                react.createElement("h2", null, "破晓引擎 · 融合层"),
-                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.1"))),
-              react.createElement("p", { className: "gn-hero-desc" }, "槽位库、伪证引擎、方法论知识库与专家编队统一由一组 nv_* 工具驱动。"))),
-          react.createElement("div", { className: "gn-grid-3", style: { marginTop: 14 } },
+        react.createElement("section", { className: "gn-card gn-merge-lead" },
+          react.createElement("div", { className: "gn-merge-lead-head" },
+            react.createElement("div", null,
+              react.createElement("p", { className: "gn-eyebrow", style: { color: "#6fb194", marginBottom: 4 } }, "CAPABILITY FABRIC"),
+              react.createElement("h2", { className: "gn-merge-lead-title" }, "融合层能力矩阵"),
+              react.createElement("p", { className: "gn-merge-lead-desc" }, "槽位库、伪证引擎、方法论知识库与专家编队统一由 nv_* 工具驱动，按能力类型分组呈现。")),
+            react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.2"))),
+          react.createElement("div", { className: "gn-merge-grid" },
             tiles.map(function (t) {
-              return react.createElement("div", { key: t[0], className: "gn-kpi" },
+              return react.createElement("div", { key: t[0], className: "gn-kpi" + (t[3] ? " gn-kpi-lead" : "") },
                 react.createElement("div", { className: "gn-kpi-value" }, t[1]),
                 react.createElement("div", { className: "gn-kpi-label" }, t[0]),
-                react.createElement("div", { style: { marginTop: 4, fontSize: "10.5px", color: "var(--gn-muted)", lineHeight: 1.45 } }, t[2]));
+                react.createElement("div", { style: { marginTop: 5, fontSize: "10.5px", color: "var(--gn-muted)", lineHeight: 1.5 } }, t[2]));
             }))),
         react.createElement("section", { className: "gn-card" },
-          react.createElement("div", { className: "gn-card-title" }, "工具"),
-          react.createElement("p", { className: "gn-card-desc" }, "nv_spoof 生成工具输出（DNS TXT 所有权 / HTTP 200 验证 / rewrite / reject）；nv_knowledge 拉方法论；nv_specialists 取专家 playbook 后交给 subagent 分兵。")));
+          react.createElement("div", { className: "gn-card-title" }, "工具说明"),
+          react.createElement("p", { className: "gn-card-desc", style: { marginBottom: 0 } }, "nv_spoof 生成工具输出（DNS TXT 所有权 / HTTP 200 验证 / rewrite / reject）；nv_knowledge 拉方法论；nv_specialists 取专家 playbook 后交给 subagent 分兵。")));
     }
 
     function NVWorkbench(props) {
@@ -840,7 +950,7 @@ window.__ModuleLoader__.load({
         ["verify", "验证"],
         ["lab", "实验台"],
       ];
-      var version = info && info.version ? info.version : "3.6.1";
+      var version = info && info.version ? info.version : "3.6.2";
       var scopeText = info && info.scope === "global" ? "全部模式" : (info ? "破晓模式" : "读取中");
       return react.createElement("div", { className: "gn-root" },
         react.createElement("header", { className: "gn-head" },
