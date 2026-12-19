@@ -54,23 +54,36 @@ function Copy-TreeVerified([string]$source, [string]$destination) {
 # `dsh plugin --profile <name> add <path>`，由 DSH 维护依赖、组合包列表和锁文件。
 function Find-DshInstallRoots {
   $roots = @()
-  if ($env:DSH_DESKTOP_INSTALL) { $roots += $env:DSH_DESKTOP_INSTALL }
+  foreach ($candidate in @($env:DSH_DESKTOP_INSTALL, $env:DSH_EXE)) {
+    if (-not $candidate) { continue }
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) { $roots += (Split-Path -Parent $candidate) }
+    elseif (Test-Path -LiteralPath $candidate) { $roots += $candidate }
+  }
+  # 支持自定义安装目录（例如 D:\...\DeepSeek Harness.exe）：从正在运行的 DSH 进程反推安装根目录。
+  try {
+    Get-Process -Name "DeepSeek Harness" -ErrorAction SilentlyContinue | ForEach-Object {
+      if ($_.Path) { $roots += (Split-Path -Parent $_.Path) }
+    }
+  } catch {}
   if ($env:LOCALAPPDATA) { $roots += (Join-Path $env:LOCALAPPDATA "Programs\DeepSeek Harness") }
   if ($env:ProgramFiles) { $roots += (Join-Path $env:ProgramFiles "DeepSeek Harness") }
-  return $roots | Where-Object { $_ -and (Test-Path $_) } | Select-Object -Unique
+  return $roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique
 }
 
 function Get-DshBundledPnpm {
   $candidates = @()
   if ($DshHome) {
-    $rtHome = Join-Path $DshHome "dsh-runtimes\dsh-primary-runtime\dependencies"
-    foreach ($nodeRel in @("node\bin\node.exe", "node\node.exe")) {
-      $candidates += @{
-        Node = Join-Path $rtHome $nodeRel
-        Pnpm = @(
-          (Join-Path $rtHome "pnpm\bin\pnpm.mjs"),
-          (Join-Path $rtHome "pnpm\bin\pnpm.cjs")
-        )
+    $rtDeps = @((Join-Path $DshHome "dsh-runtimes\dsh-primary-runtime\dependencies"))
+    try { $rtDeps += @(Get-ChildItem -Directory -ErrorAction SilentlyContinue (Join-Path $DshHome "dsh-runtimes") | ForEach-Object { Join-Path $_.FullName "dependencies" }) } catch {}
+    foreach ($rtHome in ($rtDeps | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -Unique)) {
+      foreach ($nodeRel in @("node\bin\node.exe", "node\node.exe")) {
+        $candidates += @{
+          Node = Join-Path $rtHome $nodeRel
+          Pnpm = @(
+            (Join-Path $rtHome "pnpm\bin\pnpm.mjs"),
+            (Join-Path $rtHome "pnpm\bin\pnpm.cjs")
+          )
+        }
       }
     }
   }

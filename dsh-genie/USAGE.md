@@ -135,7 +135,7 @@ INSTALL-OK v2.37.0 (was vnone)
 ### 3.4 没装 Git 也不想手动下载？一行命令版
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:DSH_HOME='D:\dsh-home'; irm 'https://raw.githubusercontent.com/lipan1122/-/main/dsh-genie/install.ps1' | iex"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:DSH_HOME='<你的 DSH_HOME>'; irm 'https://raw.githubusercontent.com/lipan1122/-/main/dsh-genie/install.ps1' | iex"
 ```
 
 这一行会自己从 GitHub 拉安装脚本 + 项目压缩包并安装。`DSH_HOME='...'` 换成你的目录；默认目录用户可以不写这一段，直接：
@@ -178,7 +178,7 @@ AI 会调用工具并返回一段 JSON。检查下面这几项：
 | 字段 | 应该是 |
 |---|---|
 | `version` | `2.37.0` |
-| `implementationRevision` | `20261216-genn-context-3700` |
+| `implementationRevision` | `20261216-genn-portability-3710` |
 | `scope` | `global` 或 `local`（看你怎么设的） |
 | `checks` 里 `web-offensive-prompt` | `pass` |
 | `checks` 里 `delivery-primer` | `pass` |

@@ -1,6 +1,6 @@
 # dsh-genie (破晓引擎)
 
-[![version](https://img.shields.io/badge/version-3.7.0-7c3aed)](./package.json)
+[![version](https://img.shields.io/badge/version-3.7.1-7c3aed)](./package.json)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3%2B%20%7C%200.3.x-0ea5e9)](https://github.com/deepseek-ai/deepseek-harness)
 [![node](https://img.shields.io/badge/node-%3E%3D20-339933)](./package.json)
 [![license](https://img.shields.io/badge/license-MIT-22c55e)](./LICENSE)
@@ -27,11 +27,15 @@ Get the code first (repo root is named `-`; the plugin lives in `dsh-genie/`):
 git clone --depth 1 https://github.com/lipan1122/-.git dsh-genie-src
 Set-Location .\dsh-genie-src\dsh-genie
 ```
-Or download `dsh-genie-3.7.0.zip` from GitHub Releases and extract it, then `cd dsh-genie`. Requirements: DeepSeek Harness 0.2.3–0.3.x, Node.js >= 20.
+Or download `dsh-genie-3.7.1.zip` from GitHub Releases and extract it, then `cd dsh-genie`. Requirements: DeepSeek Harness 0.2.3–0.3.x, Node.js >= 20.
 
 Windows (PowerShell):
 ```powershell
-.\install.ps1 -DshHome D:\dsh-home -Profile desktop
+# Default DSH_HOME is %USERPROFILE%\.dsh or $env:DSH_HOME; for a custom data dir pass -DshHome "<your path>"
+.\install.ps1 -Profile desktop
+.\install.ps1 -DshHome "<your DSH_HOME>" -Profile desktop
+
+# Auto-detects the running DeepSeek Harness.exe; if DSH is not running pass -Exe "<your path>\DeepSeek Harness.exe"
 powershell -ExecutionPolicy Bypass -File .\restart-dsh.ps1
 ```
 
@@ -42,7 +46,7 @@ chmod +x install.sh uninstall.sh restart-dsh.sh tools/scope.sh tools/macos_setup
 ./restart-dsh.sh
 ```
 
-Verify in any session: `nv_verify` → `version: 3.7.0`, `implementationRevision: 20261219-genn-context-3700`, `verdict: OK`; `skills-bundle` shows 194 skills. Restart DSH after install so the plugin and skills register.
+Verify in any session: `nv_verify` → `version: 3.7.1`, `implementationRevision: 20261219-genn-portability-3710`, `verdict: OK`; `skills-bundle` shows 194 skills. Restart DSH after install so the plugin and skills register.
 
 ## License
 

@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v3.7.1 发布说明
+
+**跨电脑可移植性修复**
+- `install.ps1`：`Find-DshInstallRoots` 新增从正在运行的 `DeepSeek Harness.exe` 进程路径、`DSH_EXE`、`DSH_DESKTOP_INSTALL`（支持文件或目录）反推安装根目录；`Get-DshBundledPnpm` 支持 `$DSH_HOME/dsh-runtimes/*/dependencies` 通配符运行时目录，自定义安装目录（如 `D:\...\DeepSeek Harness.exe`）也能找到内置 Node + pnpm，无全局 pnpm 也能安装。
+- `README.md` / `README.en.md`：Windows 安装/重启示例移除作者本机 `D:\dsh-home` 与 `D:\13067\新建文件夹\DeepSeek Harness.exe` 硬编码，改为默认 `-Profile desktop` 或 `-DshHome "<你的 DSH_HOME>"`；重启脚本自动探测正在运行的 DSH，未运行时才需要 `-Exe`。
+- `USAGE.md`：一键安装示例的 DSH_HOME 改回占位符提示，不再写死作者路径。
+- 版本 `3.7.1`（修订号 `20261219-genn-portability-3710`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.7.0 发布说明
 
 **上下文注入精简：同轮短通知合并 + skill-catalog 描述上限（保留全部功能）**
