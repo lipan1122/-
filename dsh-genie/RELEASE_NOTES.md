@@ -1,3 +1,16 @@
+# 破晓引擎（dsh-genie）v3.7.4 发布说明
+
+**Release 增加 Windows / macOS / Linux 平台专用资产**
+- `tools/release.mjs`：每次发版同时生成并上传：
+  - `dsh-genie-<version>-windows.zip`（Windows 安装包，含 `install.ps1` / `restart-dsh.ps1`）
+  - `dsh-genie-<version>-macos.tar.gz`（macOS 安装包，含可执行位保留的 `install.sh` / `restart-dsh.sh`）
+  - `dsh-genie-<version>-linux.tar.gz`（Linux 安装包）
+  - 通用 `dsh-genie-<version>.zip` / `.tar.gz` 继续保留兼容
+  - `SHA256SUMS.txt` 五个包的 SHA-256 校验和
+- `README.md` / `README.en.md` / 版本号同步 `3.7.4`（修订号 `20261219-genn-platform-3740`）；修复 GitHub Release 页面只有通用 zip/tar.gz 时朋友不知道下载哪个平台包的问题。
+
+---
+
 # 破晓引擎（dsh-genie）v3.7.3 发布说明
 
 **README 补全遗漏章节**
