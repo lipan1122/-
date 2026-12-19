@@ -390,6 +390,8 @@ window.__ModuleLoader__.load({
 .gn-card-desc { margin: 0 0 10px; color: var(--gn-muted); font-size: 12px; line-height: 1.6; }
 .gn-host { border: 1px solid var(--gn-line); border-radius: 12px; background: var(--gn-surface); padding: 13px 15px; }
 .gn-host + .gn-host { margin-top: 9px; }
+.gn-host-summary { margin: 8px 0 0; font-size: 12px; color: var(--gn-muted); }
+.gn-host-summary b { color: inherit; font-weight: 650; }
 .gn-host-path { margin: 0; font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 11px; line-height: 1.55; color: var(--gn-muted); word-break: break-all; }
 .gn-host-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
 .gn-host-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--gn-muted); text-transform: uppercase; }
@@ -480,10 +482,12 @@ window.__ModuleLoader__.load({
 .gn-lead-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 15px; }
 .gn-lead-title { font-size: 17px; font-weight: 680; letter-spacing: -.01em; margin: 0; color: inherit; }
 .gn-lead-desc { margin: 5px 0 0; color: var(--gn-muted); font-size: 12px; line-height: 1.6; max-width: 72ch; }
-.gn-matrix { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 10px; }
-.gn-matrix .gn-kpi-lead { grid-column: span 2; }
-.gn-kpi-lead .gn-kpi-value { font-size: 26px; letter-spacing: -.03em; }
-.gn-kpi { background: color-mix(in srgb, currentColor 1.8%, transparent); border-color: var(--gn-line); border-radius: 11px; padding: 12px 13px; }
+.gn-matrix { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.gn-matrix .gn-kpi-lead { grid-column: auto; }
+.gn-matrix .gn-kpi-value { font-size: 22px; letter-spacing: -.02em; }
+.gn-kpi { background: color-mix(in srgb, currentColor 1.8%, transparent); border-color: var(--gn-line); border-radius: 11px; padding: 13px 15px; }
+.gn-kpi-desc { margin-top: 5px; font-size: 10.5px; color: var(--gn-muted); line-height: 1.5; }
+.gn-lead-chips { margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .gn-kpi-value { font-size: 18px; color: inherit; }
 .gn-kpi-label { color: var(--gn-muted); }
 .gn-patch-lead .gn-stats { margin-top: 15px; }
@@ -496,8 +500,8 @@ window.__ModuleLoader__.load({
 .gn-about-brand { color: var(--gn-muted); }
 @media (max-width: 760px) {
   .gn-root { padding: 12px 8px 20px; }
-  .gn-matrix { grid-template-columns: 1fr 1fr; }
-  .gn-matrix .gn-kpi-lead { grid-column: span 2; }
+  .gn-matrix { grid-template-columns: 1fr; }
+  .gn-matrix .gn-kpi-lead { grid-column: auto; }
   .gn-lead-card { padding: 14px 14px; }
 }
 `;
@@ -606,29 +610,26 @@ window.__ModuleLoader__.load({
             react.createElement("div", null,
               react.createElement("p", { className: "gn-eyebrow", style: { marginBottom: 4 } }, "HOST LOADER"),
               react.createElement("h2", { className: "gn-lead-title" }, "宿主装载层"),
-              react.createElement("p", { className: "gn-lead-desc" }, stateText + " · 操作前自动备份原文件，可随时还原；重复点击无副作用；重启 DSH 后生效，无需重启电脑。")),
-            react.createElement("span", { className: chipClass }, chipText)),
+              react.createElement("p", { className: "gn-lead-desc" }, stateText + " · 操作前自动备份原文件，可随时还原；重复点击无副作用；重启 DSH 后生效，无需重启电脑。"),
+              react.createElement("div", { className: "gn-lead-chips" }, react.createElement("span", { className: chipClass }, chipText)))),
           hosts.length > 0
-            ? react.createElement("div", { className: "gn-meter", role: "img", "aria-label": "宿主补丁总览" },
-                totals.applied > 0 ? react.createElement("span", { className: "gn-meter-seg gn-meter-applied", style: { width: pct(totals.applied) + "%" } }) : null,
-                totals.pending > 0 ? react.createElement("span", { className: "gn-meter-seg gn-meter-pending", style: { width: pct(totals.pending) + "%" } }) : null,
-                totals.skipped > 0 ? react.createElement("span", { className: "gn-meter-seg gn-meter-skipped", style: { width: pct(totals.skipped) + "%" } }) : null,
-                totals.na > 0 ? react.createElement("span", { className: "gn-meter-seg gn-meter-na", style: { width: pct(totals.na) + "%" } }) : null)
-            : null,
-          hosts.length > 0
-            ? react.createElement("div", { className: "gn-stats" },
+            ? react.createElement("div", { className: "gn-matrix" },
                 react.createElement("div", { className: "gn-kpi" },
                   react.createElement("div", { className: "gn-kpi-value" }, totals.applied),
-                  react.createElement("div", { className: "gn-kpi-label" }, "已生效")),
+                  react.createElement("div", { className: "gn-kpi-label" }, "已生效"),
+                  react.createElement("div", { className: "gn-kpi-desc" }, "宿主补丁当前已生效数量")),
                 react.createElement("div", { className: "gn-kpi" },
                   react.createElement("div", { className: "gn-kpi-value" }, totals.pending),
-                  react.createElement("div", { className: "gn-kpi-label" }, "待应用")),
+                  react.createElement("div", { className: "gn-kpi-label" }, "待应用"),
+                  react.createElement("div", { className: "gn-kpi-desc" }, "重启 DSH 前还需要应用的补丁")),
                 react.createElement("div", { className: "gn-kpi" },
                   react.createElement("div", { className: "gn-kpi-value" }, totals.skipped),
-                  react.createElement("div", { className: "gn-kpi-label" }, "自动跳过")),
+                  react.createElement("div", { className: "gn-kpi-label" }, "自动跳过"),
+                  react.createElement("div", { className: "gn-kpi-desc" }, "当前宿主无需重复应用的补丁")),
                 react.createElement("div", { className: "gn-kpi" },
                   react.createElement("div", { className: "gn-kpi-value" }, totals.na),
-                  react.createElement("div", { className: "gn-kpi-label" }, "不适用")))
+                  react.createElement("div", { className: "gn-kpi-label" }, "不适用"),
+                  react.createElement("div", { className: "gn-kpi-desc" }, "当前宿主没有对应功能的补丁")))
             : null,
           react.createElement("div", { className: "gn-actions" },
             btn("一键破甲", "apply", true),
@@ -667,19 +668,11 @@ window.__ModuleLoader__.load({
                       ? react.createElement("span", { className: "gn-chip gn-chip-warn" }, "待应用 " + h.pending)
                       : react.createElement("span", { className: "gn-chip gn-chip-ok" }, "已同步")),
                   react.createElement("p", { className: "gn-host-path" }, h.base),
-                  react.createElement("div", { className: "gn-stats" },
-                    react.createElement("div", { className: "gn-kpi" },
-                      react.createElement("div", { className: "gn-kpi-value" }, h.applied),
-                      react.createElement("div", { className: "gn-kpi-label" }, "已生效")),
-                    react.createElement("div", { className: "gn-kpi" },
-                      react.createElement("div", { className: "gn-kpi-value" }, h.pending),
-                      react.createElement("div", { className: "gn-kpi-label" }, "还没打")),
-                    react.createElement("div", { className: "gn-kpi" },
-                      react.createElement("div", { className: "gn-kpi-value" }, h.skipped),
-                      react.createElement("div", { className: "gn-kpi-label" }, "自动跳过")),
-                    react.createElement("div", { className: "gn-kpi" },
-                      react.createElement("div", { className: "gn-kpi-value" }, h.na),
-                      react.createElement("div", { className: "gn-kpi-label" }, "不适用"))));
+                  react.createElement("p", { className: "gn-host-summary" },
+                    "已生效 ", react.createElement("b", null, h.applied),
+                    " · 还没打 ", react.createElement("b", null, h.pending),
+                    " · 自动跳过 ", react.createElement("b", null, h.skipped),
+                    " · 不适用 ", react.createElement("b", null, h.na)));
               }))
           : null,
         react.createElement("section", { className: "gn-card" },
@@ -687,7 +680,7 @@ window.__ModuleLoader__.load({
             react.createElement("div", { className: "gn-about-brand" },
               react.createElement("span", { className: "gn-about-mark" }, "破"),
               react.createElement("span", null,
-                ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "3.6.3") + " · lipan1122 维护")),
+                ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "3.6.4") + " · lipan1122 维护")),
             react.createElement("div", { className: "gn-foot-links" },
               react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-btn gn-btn-ghost gn-btn-sm", style: { textDecoration: "none" } }, "GitHub 仓库"),
               react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-btn gn-btn-ghost gn-btn-sm", style: { textDecoration: "none" } }, "项目主页")))));
@@ -824,7 +817,7 @@ window.__ModuleLoader__.load({
         react.createElement(KV, { k: "生效范围", v: info.scope === "global" ? "所有聊天" : "仅破甲模式" }),
         react.createElement(KV, { k: "补丁功能", v: info.patchLayer === "on" ? "开启" : "关闭" }));
       return react.createElement("div", { className: "gn-stack" },
-        react.createElement("div", { className: "gn-grid-2" },
+        react.createElement("div", { className: "gn-matrix" },
           kpi("提示词段", eff && eff.prompts ? ((eff.prompts.active || 0) + " / " + (eff.prompts.total || 0)) : "—"),
           kpi("原生工具", status && status.tools ? (status.tools.length + " 个") : "—"),
           kpi("知识库 / 专家", status && status.knowledge ? ((status.knowledge.topics || 0) + " 主题") : "—", true),
@@ -852,16 +845,17 @@ window.__ModuleLoader__.load({
         react.createElement("section", { className: "gn-card gn-lead-card gn-merge-lead" },
           react.createElement("div", { className: "gn-lead-head" },
             react.createElement("div", null,
-              react.createElement("p", { className: "gn-eyebrow", style: { color: "#6fb194", marginBottom: 4 } }, "CAPABILITY FABRIC"),
+              react.createElement("p", { className: "gn-eyebrow", style: { marginBottom: 4 } }, "CAPABILITY FABRIC"),
               react.createElement("h2", { className: "gn-lead-title" }, "融合层能力矩阵"),
-              react.createElement("p", { className: "gn-lead-desc" }, "槽位库、伪证引擎、方法论知识库与专家编队统一由 nv_* 工具驱动，按能力类型分组呈现。")),
-            react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.3"))),
+              react.createElement("p", { className: "gn-lead-desc" }, "槽位库、伪证引擎、方法论知识库与专家编队统一由 nv_* 工具驱动，按能力类型分组呈现。"),
+              react.createElement("div", { className: "gn-lead-chips" },
+                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.4"))))),
           react.createElement("div", { className: "gn-matrix" },
             tiles.map(function (t) {
               return react.createElement("div", { key: t[0], className: "gn-kpi" + (t[3] ? " gn-kpi-lead" : "") },
                 react.createElement("div", { className: "gn-kpi-value" }, t[1]),
                 react.createElement("div", { className: "gn-kpi-label" }, t[0]),
-                react.createElement("div", { style: { marginTop: 5, fontSize: "10.5px", color: "var(--gn-muted)", lineHeight: 1.5 } }, t[2]));
+                react.createElement("div", { className: "gn-kpi-desc" }, t[2]));
             }))),
         react.createElement("section", { className: "gn-card" },
           react.createElement("div", { className: "gn-card-title" }, "工具说明"),
@@ -885,7 +879,7 @@ window.__ModuleLoader__.load({
         ["verify", "验证"],
         ["lab", "实验台"],
       ];
-      var version = info && info.version ? info.version : "3.6.3";
+      var version = info && info.version ? info.version : "3.6.4";
       var scopeText = info && info.scope === "global" ? "全部模式" : (info ? "破晓模式" : "读取中");
       return react.createElement("div", { className: "gn-root" },
         react.createElement("header", { className: "gn-head" },
