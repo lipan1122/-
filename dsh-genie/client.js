@@ -675,15 +675,7 @@ window.__ModuleLoader__.load({
                     " · 不适用 ", react.createElement("b", null, h.na)));
               }))
           : null,
-        react.createElement("section", { className: "gn-card" },
-          react.createElement("div", { className: "gn-about-row" },
-            react.createElement("div", { className: "gn-about-brand" },
-              react.createElement("span", { className: "gn-about-mark" }, "破"),
-              react.createElement("span", null,
-                ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "3.6.4") + " · lipan1122 维护")),
-            react.createElement("div", { className: "gn-foot-links" },
-              react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-btn gn-btn-ghost gn-btn-sm", style: { textDecoration: "none" } }, "GitHub 仓库"),
-              react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-btn gn-btn-ghost gn-btn-sm", style: { textDecoration: "none" } }, "项目主页")))));
+      );
     }
 
     function LabTab(props) {
@@ -849,7 +841,7 @@ window.__ModuleLoader__.load({
               react.createElement("h2", { className: "gn-lead-title" }, "融合层能力矩阵"),
               react.createElement("p", { className: "gn-lead-desc" }, "槽位库、伪证引擎、方法论知识库与专家编队统一由 nv_* 工具驱动，按能力类型分组呈现。"),
               react.createElement("div", { className: "gn-lead-chips" },
-                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.4"))))),
+                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.5"))))),
           react.createElement("div", { className: "gn-matrix" },
             tiles.map(function (t) {
               return react.createElement("div", { key: t[0], className: "gn-kpi" + (t[3] ? " gn-kpi-lead" : "") },
@@ -879,7 +871,7 @@ window.__ModuleLoader__.load({
         ["verify", "验证"],
         ["lab", "实验台"],
       ];
-      var version = info && info.version ? info.version : "3.6.4";
+      var version = info && info.version ? info.version : "3.6.5";
       var scopeText = info && info.scope === "global" ? "全部模式" : (info ? "破晓模式" : "读取中");
       return react.createElement("div", { className: "gn-root" },
         react.createElement("header", { className: "gn-head" },
