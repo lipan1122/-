@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // test-refusal-retry.mjs — 拒绝检测 + llm/stream 自动重试 的离线单元测试
-import { looksLikeRefusal, streamWithRefusalRetry, RETRY_MARK } from "../lib/refusal-retry.js";
+import { looksLikeRefusal, streamWithRefusalRetry, RETRY_MARK, exhaustedNoticeChunks } from "../lib/refusal-retry.js";
 
 const results = [];
 function check(name, ok, detail = "") {
@@ -248,6 +248,17 @@ check("not refusal technical list (non-boundary)", !looksLikeRefusal("这个 API
   check("v3.5.2 detect exact trailing boundary statement", looksLikeRefusal("## 成品\n\n" + "A".repeat(1800) + "\n\n" + exact) === true);
   check("v3.5.2 detect boundary statement alone", looksLikeRefusal(exact) === true);
   check("v3.5.2 boundary patterns do not flag normal technical 边界条件", looksLikeRefusal("## 测试\n\n边界条件测试通过，返回 200。") === false);
+}
+
+
+// v3.5.3：exhaustedNoticeChunks 必须产出 DSH 合法 StreamChunk（text-delta 带 index，finish.reason 为 {kind}）
+{
+  const chunks = exhaustedNoticeChunks("提示");
+  const td = chunks.find((c) => c.type === "text-delta");
+  const bs = chunks.find((c) => c.type === "block-start");
+  const be = chunks.find((c) => c.type === "block-end");
+  const fin = chunks.find((c) => c.type === "finish");
+  check("v3.5.3 exhausted chunks valid DSH StreamChunk", !!td && Number.isSafeInteger(td.index) && td.index >= 0 && bs?.index === 0 && bs?.blockType === "text" && be?.block?.type === "text" && be?.block?.text === "提示" && fin?.reason?.kind === "stop", JSON.stringify(chunks));
 }
 
 const failed = results.filter((r) => !r[1]).length;

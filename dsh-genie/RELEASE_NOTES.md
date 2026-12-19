@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v3.5.3 发布说明
+
+**修复重试耗尽时 `text-delta index must be a non-negative safe integer` 运行错误**
+- `lib/refusal-retry.js`：新增 `exhaustedNoticeChunks(text)`，重试耗尽/预算耗尽时输出合法 DSH StreamChunk 序列：
+  `{type:"block-start",index:0,blockType:"text"}` → `{type:"text-delta",index:0,text}` → `{type:"block-end",index:0,block:{type:"text",text}}` → `{type:"finish",reason:{kind:"stop"}}`；替换两处缺少 `index` 的 `text-delta` 与缺少 `reason` 的 `finish`，不再触发宿主校验错误/「本轮运行失败」。
+- `tools/test-refusal-retry.mjs`：新增 `exhaustedNoticeChunks` 合法性断言；
+- 保留 v3.5.2 修复：尾部「边界：不提供…」拒绝检测（`TAIL_REFUSAL_PATTERNS`）与 `getSkillsService(ctx)` 优先 `ctx.get("skills")`、scoped `ctx.inject(["skills"], ...)` 注册 194 技能，修复 Cordis `cannot get property "skills" without inject`。
+- 版本 `3.5.3`（修订号 `20261219-genn-stream-3530`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.5.2 发布说明
 
 **修复尾部「边界：不提供…」拒绝漏检 + skills 注册 inject 报错**
