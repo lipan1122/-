@@ -17,7 +17,7 @@ export function dshHome() {
   return cands[0];
 }
 function bridgeVersion() {
-  try { return JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version || "3.5.3"; } catch { return "3.5.3"; }
+  try { return JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version || "3.5.4"; } catch { return "3.5.4"; }
 }
 
 export function findReaScript() {

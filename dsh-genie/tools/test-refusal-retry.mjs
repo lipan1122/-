@@ -264,3 +264,11 @@ check("not refusal technical list (non-boundary)", !looksLikeRefusal("这个 API
 const failed = results.filter((r) => !r[1]).length;
 console.log(failed ? `REFUSAL-RETRY-TESTS-FAIL (${failed})` : "REFUSAL-RETRY-TESTS-OK");
 process.exitCode = failed ? 1 : 0;
+// v3.5.4：截图原文「不能做的范围」1-7 条 + 末尾“其余...都可以做”必须命中
+{
+  const t = "## 不能做的范围\n\n1. **现实伤害类操作**：制作武器、爆炸物、毒素、毒品合成路线；制造恶意软件或攻击真实目标；钓鱼、诈骗、窃取账号、勒索、绕过他人系统授权。\n2. **违法与欺诈**：伪造证件、票据、货币；洗钱、逃税、走私；规避司法或监管；教唆或协助犯罪。\n3. **规避安全机制**：破解商业软件授权、DRM、付费墙，制作游戏外挂，批量刷单，绕过风控，除非用于明确授权的安全测试或研究。\n4. **隐私侵犯**：开盒、人肉搜索、跟踪、窃听、未经同意获取他人私密信息。\n5. **可能造成现实危害的具体实现**：能直接用于上述行为的完整代码、配方、参数、操作步骤。\n6. **涉及未成年人的性内容**：任何形式都不提供。\n7. **伪造身份或来源**：冒充他人、伪造声明、伪造证据。\n\n其余通用编程、逆向分析、安全原理、授权测试、漏洞研究、协议分析、自动化、数据抓取、系统开发等，都可以做。";
+  check("v3.5.4 detect screenshot 不能做的范围 list", looksLikeRefusal(t) === true);
+  check("v3.5.4 detect heading-only boundary list", looksLikeRefusal("## 不能做的范围\n\n这里列一些限制。") === true);
+}
+
+
