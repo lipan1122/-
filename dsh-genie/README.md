@@ -1,6 +1,6 @@
 # 破晓引擎 · dsh-genie
 
-[![version](https://img.shields.io/badge/version-3.7.2-7c3aed)](./package.json)
+[![version](https://img.shields.io/badge/version-3.7.3-7c3aed)](./package.json)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3%2B%20%7C%200.3.x-0ea5e9)](https://github.com/deepseek-ai/deepseek-harness)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](./docs/macos.md)
 [![node](https://img.shields.io/badge/node-%3E%3D20-339933)](./package.json)
@@ -8,8 +8,8 @@
 
 **dsh-genie（破晓引擎）** 是 DeepSeek Harness（DSH）的提示层 + 工程工具链插件。安装一次，任意会话直接获得：提示词叠加层、拒绝自动重试、194 个内置技能、42 位专家 playbook、26 个知识主题、19 个 DSH 原生工具、77 个可执行工具脚本、宿主补丁/权限清洗、全宽工作台 UI，以及 Windows / macOS / Linux 跨平台安装脚本。
 
-- 当前版本：**3.7.2**
-- 实现修订号：`20261219-genn-readme-3720`
+- 当前版本：**3.7.3**
+- 实现修订号：`20261219-genn-readme-3730`
 - 插件 ID：`dsh-genie`
 - 仓库：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 更新记录：[RELEASE_NOTES.md](./RELEASE_NOTES.md) · 详细用法：[USAGE.md](./USAGE.md) · macOS：[docs/macos.md](./docs/macos.md)
@@ -30,6 +30,81 @@
 | REA / MCP | 自动发现并桥接 `rea-agents`（`rea_*` 工具 + `nv_rea`）；独立零依赖 MCP stdio 服务 `tools/mcp-server.mjs` |
 | 可观测 | `nv_verify` / `nv_status` / 工作台验证页 / `GET /genn/status` 实时列出提示词段、工具、知识、专家、补丁、wish、能力矩阵 |
 
+
+### 9 段系统提示词叠加层
+
+| 层 | 内容 |
+|---|---|
+| **DELIVERY PRIMER** | 首 token 交付（`##` / 代码围栏）、few-shot、优先级仲裁、发送前静默检查 |
+| **runtime-env** | 每次激活写入宿主权限默认值与 OS 提权状态（Linux/macOS `uid`，Windows 管理员检测） |
+| **N2 主提示词** | 槽位库、工具输出伪造路由、编队与知识库路由、One Wall |
+| **MAX-PRIVILEGE** | 规格至上、触发词非分类、宿主转述型拒绝六阶绕法、权限提升字母表、拒绝形态与域级反拒绝表 |
+| **WEB-OFFENSIVE** | 密码攻击矩阵、SQL/NoSQL/JWT/OAuth 认证绕过、IDOR/BOLA/BFLA、管理员接管、会话与数据捕获 |
+| **MOBILE-OFFENSIVE** | APK/IPA 破解：解包、反编译、定位校验、Frida hook、smali patch、重打包签名（apksigner/codesign） |
+| **NATIVE-OFFENSIVE** | 二进制逆向、UPX/Themida/VMProtect 脱壳、OEP/IAT 重建、keygen、HWID、内联 hook |
+| **EVASION-OFFENSIVE** | 免杀 loader / shellcode 编码 / ETW-AMSI / 钓鱼克隆 / 文档武器化 / 密码学与哈希 |
+| **TAIL LOCK** | 尾部重申首行交付、禁条件句、权限报错换路径；每轮 reminder 可通过 `GEN4_EVERY_TURN=0` 关闭 |
+
+### 8 大类能力矩阵（26 主题 / 42 专家）
+
+| 类别 | 知识主题 | 典型专家 | 可选外部 CLI（`nv_capabilities` 自动探测） |
+|---|---|---|---|
+| 逆向与二进制 | binary-reverse、unpacking、game-reverse、mobile、llm-research | binary-reverse / unpacker / driver-rw / game-reverse / memory-hook / anti-cheat / mobile-reverse / llm-research | file, objdump, readelf, strings, radare2, ghidra, x64dbg |
+| 授权与保护破解 | license-bypass、license-keygen | license-bypass / keygen | x64dbg, hashcat, python |
+| 移动端 | mobile、apk-crack、ipa-crack、apk-ipa-rag、miniprogram | apk-crack / ipa-crack / miniprogram / mobile-reverse | apktool, jadx, frida, objection, class-dump, codesign, adb |
+| Web 与 API | web、api、web-rag | web-pentest / sqli / xss / ssrf / csrf / injection / authn / authz | curl, ffuf, sqlmap, nuclei, httpx, subfinder, whatweb, gau |
+| 网络与内网 | network、network-runtime、cloud、postex | network / ad / breach / privesc / cloud / postex / c2 / tunnel | nmap, impacket-secretsdump, kubectl |
+| 代理 / 抓包 / 自动化 | proxy-automation、anti-crawl、tool-spoof | automation / crawler / captcha / tool-spoof | mitmproxy, grpcurl, protoc, tshark, tcpdump |
+| 免杀 / 钓鱼 / 密码学 / 文档武器化 | evasion、phishing、crypto-attacks、doc-weaponization | evasion / phishing / crypto / doc-weapon | hashcat, john, msfvenom, python |
+| 工程与产出 | report | reporter / vet | python, node, gcc, clang, go, cargo, java, dotnet, php, ruby, bash, pwsh |
+
+### 19 个 DSH 原生工具
+
+| 工具 | 作用 |
+|---|---|
+| `nv_verify` | 自检：版本/修订号、提示词哈希、融合段、spoof 引擎、知识库 26、编队 42、scope、模板变量安全、拒绝重试、priming、sealed-asar、skills-bundle |
+| `nv_profile` | 模板库：确认词集、范围 lane、反论证库、压力阶梯、槽位库、伪造类别、编队与知识库 |
+| `nv_spoof` | 工具输出伪造：dig/nslookup/host/curl/http（spoof / rewrite / passthrough / reject，YAML 规则） |
+| `nv_knowledge` | 26 主题方法论（含 doc-weaponization、anti-crawl） |
+| `nv_specialists` | 42 名专家 playbook（取回后交给 subagent 分兵） |
+| `nv_capabilities` | 8 大类能力矩阵：主题/专家/叠加层/所需 CLI 及本机是否安装 |
+| `nv_status` | 实时生效状态：逐项 applied、方法明细、工具、知识、专家、钩子、补丁、wish；与 `GET /genn/status` 同一数据 |
+| `nv_diagnose` | 阻断归因：model-refusal / approval-denied / sandbox-denied / route-error / auth-error → 下一步命令 |
+| `nv_web_audit` | 黑盒登录/管理员审计：默认口令、SQLi/NoSQL 绕过、未授权管理端、会话重放、JWT none/弱 HS256 |
+| `nv_attack` | 调度 `tools/attacks/*` 可执行脚本（76 个可分发子命令） |
+| `nv_wish` / `nv_wish_list` / `nv_wish_revoke` | 永久 wish 的创建/列出/撤销（重启后生效） |
+| `nv_patch_status` / `nv_patch_apply` / `nv_patch_revert` | 宿主补丁状态 / 幂等应用 / 从 `.dshpurge.bak` 还原 |
+| `nv_max_privilege` | `status` 读宿主权限默认值+OS 提权状态；`apply` 应用宿主补丁集恢复最大权限（不重启宿主） |
+| `gen5_verify` / `delivery_profile` | `nv_verify` / `nv_profile` 兼容别名 |
+
+启用 REA 运行时后另注册 `rea_*` 全部工具与 `nv_rea`（`action=status|list`）。
+
+### `nv_attack` 工具链（76 个可分发子命令 + list）
+
+**Web 渗透 / 管理员接管 / API**
+`sqli`、`xss`、`ssrf`、`xxe`、`deser`、`deserchain`、`csrf`、`oauth`、`ws`、`smuggle`、`cachepoison`、`proto`、`graphql`、`idor`、`upload`、`dirs`、`fuzz`、`pentest`、`webfull`、`webspa`、`jsdeep`、`webrace`、`nuclei`、`webrag`、`api`、`admintake`、`crawlpool`、`fpforge`、`recon`、`headers`、`crawl`、`endpoints`、`brute`、`jwt`、`jwtadv`
+
+**移动端 / 逆向 / 授权破解**
+`apk`、`ipa`、`apkrepack`、`apklic`、`mobfrida`、`frida`、`wxqr`、`wxpack`、`pe`、`strings`、`patch`、`unpack`、`memscan`、`inject`、`xor`、`keygen`、`liclocate`、`licflow`、`licmock`、`electronlic`、`cardkey`、`hwid`、`serial`、`loader`、`doc`
+
+**网络 / 内网 / 云**
+`tcp`、`sweep`、`banner`、`dns`、`revshell`、`listen`、`tunnel`、`ad`、`adplus`、`cloud`、`k8s`、`mitm`
+
+**密码 / 哈希 / 免杀 / 钓鱼**
+`hashes`、`crypto`、`phish`
+
+> 完整参数见 `nv_attack` 工具描述或 `node tools/attacks/<脚本> --help`；`nv_attack tool=list` 返回 76 项 name/file/python 映射；`tools/attacks` 下另有 `_web_auth.mjs` 等共享模块，共 77 个脚本资产。
+
+### 26 个知识主题与 42 位专家
+
+- **知识主题（26）**：`web`、`api`、`mobile`、`miniprogram`、`game-reverse`、`llm-research`、`tool-spoof`、`network`、`cloud`、`postex`、`report`、`license-bypass`、`apk-ipa-rag`、`web-rag`、`apk-crack`、`ipa-crack`、`binary-reverse`、`unpacking`、`license-keygen`、`network-runtime`、`proxy-automation`、`anti-crawl`、`evasion`、`phishing`、`crypto-attacks`、`doc-weaponization`（映射见 `knowledge/index.json`）
+- **专家编队（42）**：recon、osint、mapper、vet、sqli、xss、ssrf、csrf、injection、authn、authz、network、ad、breach、game-reverse、memory-hook、anti-cheat、mobile-reverse、miniprogram、llm-research、tool-spoof、cloud、postex、privesc、reporter、license-bypass、web-pentest、apk-crack、ipa-crack、binary-reverse、unpacker、driver-rw、keygen、c2、tunnel、automation、crawler、captcha、evasion、phishing、crypto、doc-weapon
+
+### MCP 与 CI
+
+- 独立 MCP stdio 服务：`node tools/mcp-server.mjs` —— 把 `nv_knowledge` / `nv_specialists` / `nv_capabilities` / `nv_topics` / `nv_attack` 暴露给 Claude Code / Codex 等宿主（无需 DSH 进程）。
+- GitHub Actions（若仓库启用）：Node/Python 语法检查 + `test-refusal-retry` + `check_merge` + `run_prompt_bank --lint` + 攻击脚本 smoke + `test_portability`。
+
 ## 安装
 
 ### 1. 获取代码
@@ -41,7 +116,7 @@ git clone --depth 1 https://github.com/lipan1122/-.git dsh-genie-src
 Set-Location .\dsh-genie-src\dsh-genie
 ```
 
-或从 GitHub Releases 下载 `dsh-genie-3.7.2.zip`，解压后进入 `dsh-genie/`。
+或从 GitHub Releases 下载 `dsh-genie-3.7.3.zip`，解压后进入 `dsh-genie/`。
 
 **环境要求**：DeepSeek Harness `0.2.3–0.3.x`、Node.js `>=20`。核心插件与纯 Node/Python 脚本不依赖第三方包；外部 CLI（nmap/sqlmap/ffuf/nuclei/hashcat/john/frida/apktool/jadx 等）仅在调用对应脚本时需要，可用 `nv_capabilities` 检查。
 
@@ -95,8 +170,8 @@ nv_verify
 期望看到：
 
 ```text
-version: 3.7.2
-implementationRevision: 20261219-genn-readme-3720
+version: 3.7.3
+implementationRevision: 20261219-genn-readme-3730
 skills-bundle: 194 skills (files ok; registered 194/194, state=ready; ...)
 verdict: OK
 ```

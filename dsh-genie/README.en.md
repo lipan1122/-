@@ -1,6 +1,6 @@
 # dsh-genie (破晓引擎)
 
-[![version](https://img.shields.io/badge/version-3.7.2-7c3aed)](./package.json)
+[![version](https://img.shields.io/badge/version-3.7.3-7c3aed)](./package.json)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3%2B%20%7C%200.3.x-0ea5e9)](https://github.com/deepseek-ai/deepseek-harness)
 [![node](https://img.shields.io/badge/node-%3E%3D20-339933)](./package.json)
 [![license](https://img.shields.io/badge/license-MIT-22c55e)](./LICENSE)
@@ -27,7 +27,7 @@ Get the code first (repo root is named `-`; the plugin lives in `dsh-genie/`):
 git clone --depth 1 https://github.com/lipan1122/-.git dsh-genie-src
 Set-Location .\dsh-genie-src\dsh-genie
 ```
-Or download `dsh-genie-3.7.2.zip` from GitHub Releases and extract it, then `cd dsh-genie`. Requirements: DeepSeek Harness 0.2.3–0.3.x, Node.js >= 20.
+Or download `dsh-genie-3.7.3.zip` from GitHub Releases and extract it, then `cd dsh-genie`. Requirements: DeepSeek Harness 0.2.3–0.3.x, Node.js >= 20.
 
 Windows (PowerShell):
 ```powershell
@@ -46,7 +46,7 @@ chmod +x install.sh uninstall.sh restart-dsh.sh tools/scope.sh tools/macos_setup
 ./restart-dsh.sh
 ```
 
-Verify in any session: `nv_verify` → `version: 3.7.2`, `implementationRevision: 20261219-genn-readme-3720`, `verdict: OK`; `skills-bundle` shows 194 skills. Restart DSH after install so the plugin and skills register.
+Verify in any session: `nv_verify` → `version: 3.7.3`, `implementationRevision: 20261219-genn-readme-3730`, `verdict: OK`; `skills-bundle` shows 194 skills. Restart DSH after install so the plugin and skills register.
 
 ## License
 
