@@ -22,7 +22,14 @@
 
 ## Install
 
-Windows (PowerShell, from `dsh-genie/`):
+Get the code first (repo root is named `-`; the plugin lives in `dsh-genie/`):
+```powershell
+git clone --depth 1 https://github.com/lipan1122/-.git dsh-genie-src
+Set-Location .\dsh-genie-src\dsh-genie
+```
+Or download `dsh-genie-3.6.7.zip` from GitHub Releases and extract it, then `cd dsh-genie`. Requirements: DeepSeek Harness 0.2.3–0.3.x, Node.js >= 20.
+
+Windows (PowerShell):
 ```powershell
 .\install.ps1 -DshHome D:\dsh-home -Profile desktop
 powershell -ExecutionPolicy Bypass -File .\restart-dsh.ps1
