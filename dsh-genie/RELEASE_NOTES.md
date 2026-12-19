@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v3.6.9 发布说明
+
+**收尾优化：目录缓存 / CSS 源码拆分 / trace 轮转 / nv_verify 单次解析 / 一键发版脚本**
+- `lib/skill-bundle.js`：`listBundledSkills` 新增目录列表缓存 `SKILL_DIR_CACHE`（按目录 mtimeMs+size 失效）；`clearSkillCache()` 同时清空目录缓存和文件解析缓存。
+- `client.js` + `lib/client-ui.css`：19KB CSS 抽成独立源文件，运行时仍由 `client.js` 内联注入，不改宿主加载方式；新增 `tools/sync_client_css.mjs`（`--check` 校验同步，默认写回 client.js）；package 新增 `css:sync` / `css:check`，`harness:check` 前自动 `css:check`。
+- `index.js`：trace 增加 5MB/2000 行轮转（每 200 次写入或每 60 秒检查一次，原子写回，异常不影响主流程）；`nv_verify` 的 `skills-bundle` 只调用一次 `listBundledSkills()`，同时生成 pass 与 detail。
+- 新增 `tools/release.mjs`：`node tools/release.mjs --dry-run` 校验 CSS 同步/合并/技能/可移植性并打印计划；默认生成本地 tag + dist zip/tar.gz/release notes；`--publish` 推送 main+tag 并调用 `gh release create`；支持 `--skip-tests`。`.gitignore` 增加 `dist/`。
+- 版本 `3.6.9`（修订号 `20261219-genn-polish-3690`）；不改变 API、工具数、194 技能、提示词、UI 布局与已有功能。
+
+---
+
 # 破晓引擎（dsh-genie）v3.6.8 发布说明
 
 **性能优化（不改变功能）**

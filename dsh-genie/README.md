@@ -1,6 +1,6 @@
 # 破晓引擎 · dsh-genie
 
-[![version](https://img.shields.io/badge/version-3.6.8-7c3aed)](./package.json)
+[![version](https://img.shields.io/badge/version-3.6.9-7c3aed)](./package.json)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3%2B%20%7C%200.3.x-0ea5e9)](https://github.com/deepseek-ai/deepseek-harness)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](./docs/macos.md)
 [![node](https://img.shields.io/badge/node-%3E%3D20-339933)](./package.json)
@@ -10,7 +10,7 @@
 
 **dsh-genie** 是 DeepSeek Harness（DSH）的工程化提示层 + 安全工具链插件。安装一次，之后任意会话直接获得：**9 段系统提示叠加层、拒绝自动重试（thinking 模式安全）、42 位领域专家、26 个知识主题、19 个 DSH 原生工具（外加 REA 动态工具）、77 个可执行工具资产 / `nv_attack` 76 个可分发子命令、宿主权限清洗、工作台面板、macOS/Windows/Linux 跨平台脚本**。
 
-- 当前版本：**3.6.8**（修订号 `20261219-genn-perf-3680`，manifest 1034 files）
+- 当前版本：**3.6.9**（修订号 `20261219-genn-polish-3690`，manifest 1037 files）
 - 仓库：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 详细文档：[USAGE.md](./USAGE.md) · [macOS 指南](./docs/macos.md) · [能力边界与优化](./docs/LIMITS-AND-OPTIMIZATION.md) · [更新记录](./RELEASE_NOTES.md)
 
@@ -81,7 +81,7 @@
 - **免杀 loader 模板**：`evasion_loader.cpp` + `evasion_loader.mjs`（XOR payload、动态 API 解析、ETW/AMSI patch 的完整可编译 C++ 源码生成）。
 - **游戏/ACE 工具链**（`tools/game/`）：WDM 驱动读写、客户端、Manual Map、外置 ESP、平滑自瞄、偏移 schema、dump/特征码解析；见 `tools/game/README.md` 与 `tools/game/docs/ace-bypass.md`。
 - **REA MCP 桥接**：自动查找 `rea-agents` 并以 stdio 启动，注册全部 `rea_*` 工具与 `nv_rea`；`node tools/rea_bootstrap.mjs` 可在新电脑安装运行时。
-- **精选技能包（v3.6.8）**：`skills/` 收录 **194** 个技能（P0：Web/API hunt 77、hack-skills 23、赏金流程 5、Agentic-Bug-Hunter 4、AI/LLM/MCP 安全 18；P1：浏览器/内核/桌面逆向 18、漏洞研发/模糊测试 9、移动/固件/硬件 12、AD/云/K8s/身份 16、供应链/CI-CD 14），通过 `lib/skill-bundle.js` 在插件启动时注册到 DSH skills 服务（`nv_verify` 新增 `skills-bundle` 检查项，详见 `docs/SKILLS-IMPORT.md`）。
+- **精选技能包（v3.6.9）**：`skills/` 收录 **194** 个技能（P0：Web/API hunt 77、hack-skills 23、赏金流程 5、Agentic-Bug-Hunter 4、AI/LLM/MCP 安全 18；P1：浏览器/内核/桌面逆向 18、漏洞研发/模糊测试 9、移动/固件/硬件 12、AD/云/K8s/身份 16、供应链/CI-CD 14），通过 `lib/skill-bundle.js` 在插件启动时注册到 DSH skills 服务（`nv_verify` 新增 `skills-bundle` 检查项，详见 `docs/SKILLS-IMPORT.md`）。
 
 ## 安装与启用
 
@@ -94,7 +94,7 @@ git clone --depth 1 https://github.com/lipan1122/-.git dsh-genie-src
 Set-Location .\dsh-genie-src\dsh-genie
 ```
 
-也可以从 GitHub Releases 下载 `dsh-genie-3.6.8.zip`，解压后 `Set-Location .\dsh-genie`。要求：DeepSeek Harness 0.2.3–0.3.x、Node.js >= 20；首次安装会复制插件并注册 194 个技能，装完必须重启 DSH。
+也可以从 GitHub Releases 下载 `dsh-genie-3.6.9.zip`，解压后 `Set-Location .\dsh-genie`。要求：DeepSeek Harness 0.2.3–0.3.x、Node.js >= 20；首次安装会复制插件并注册 194 个技能，装完必须重启 DSH。
 
 ### Windows（PowerShell）
 
@@ -132,7 +132,7 @@ pnpm --dir "$DSH_HOME/profiles/desktop" add --force file:../../plugins/dsh-genie
 nv_verify
 ```
 
-期望：`version: 3.6.8`、`implementationRevision: 20261219-genn-perf-3680`、`verdict: OK`；检查项含 `package-version`、`prompt-set-hash`、`knowledge-base (26 topics)`、`specialist-fleet (42)`、`attack-scripts (nv_attack + 77 scripts)`、`refusal-retry`、`sealed-asar` 等全部通过。
+期望：`version: 3.6.9`、`implementationRevision: 20261219-genn-polish-3690`、`verdict: OK`；检查项含 `package-version`、`prompt-set-hash`、`knowledge-base (26 topics)`、`specialist-fleet (42)`、`attack-scripts (nv_attack + 77 scripts)`、`refusal-retry`、`sealed-asar` 等全部通过。
 
 ```text
 nv_status

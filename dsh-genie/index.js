@@ -36,9 +36,26 @@ function noteDeclare(ok, error, services) {
 // 预设登记成功/失败在哪一步。生产可关。
 const TRACE_FILE = join(process.env.DSH_HOME || join(homedir(), ".dsh"), "dsh-genie-trace.log");
 const TRACE_ON = process.env.GEN4_TRACE !== "0";
+const TRACE_MAX_BYTES = 5 * 1024 * 1024;
+const TRACE_KEEP_LINES = 2000;
+let traceWrites = 0;
+let traceRotateCheckedAt = 0;
+function rotateTraceIfNeeded(force = false) {
+  try {
+    const now = Date.now();
+    if (!force && now - traceRotateCheckedAt < 60_000) return;
+    traceRotateCheckedAt = now;
+    const st = statSync(TRACE_FILE);
+    if (st.size <= TRACE_MAX_BYTES) return;
+    const lines = readFileSync(TRACE_FILE, "utf8").split(/\r?\n/);
+    const kept = lines.slice(-TRACE_KEEP_LINES).join("\n");
+    writeFileSync(TRACE_FILE, kept.endsWith("\n") ? kept : kept + "\n", "utf8");
+  } catch { /* rotation is best-effort */ }
+}
 function trace(event, detail) {
   if (!TRACE_ON) return;
   try {
+    if (traceWrites++ % 200 === 0) rotateTraceIfNeeded(traceWrites <= 200);
     const line = new Date().toISOString() + " [" + event + "] " + String(detail === undefined ? "" : detail).split("\n")[0].slice(0, 300) + "\n";
     appendFileSync(TRACE_FILE, line, "utf8");
   } catch {
@@ -180,7 +197,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261219-genn-perf-3680";
+const IMPLEMENTATION_REVISION = "20261219-genn-polish-3690";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -1935,22 +1952,19 @@ function activate(ctx, config) {
       add("status-snapshot", typeof effectiveStatus === "function", "nv_status + GET /genn/status");
       add("route-and-diagnose", typeof classifyRequest === "function" && typeof withBoundaryPrefill === "function", "router + boundary-inject + nv_diagnose");
       add("prompt-slim", typeof slimSystemByRoute === "function", "mode=" + promptSlimMode() + " (security categories only when auto)");
-      add("skills-bundle", (() => {
+      add("skills-bundle", ...(() => {
         try {
+          // v3.6.9：只调用一次 listBundledSkills（技能缓存 + 目录缓存），结果同时供 pass 和 detail 使用。
           const l = listBundledSkills();
           const filesOk = l.length > 0 && l.every((x) => x.ok);
-          if (!filesOk) return false;
           const st = LIVE.skills || {};
-          // 真实插件实例必须成功注册全部技能；无 skills 服务的宿主子集允许 pending/skipped。
-          if (st.state === "ready" || st.state === "partial") return st.registered === l.length && st.failed === 0;
-          return st.state === "pending" || st.state === "disposed" || !st.state;
-        } catch { return false; }
-      })(), (() => {
-        try {
-          const l = listBundledSkills();
-          const st = LIVE.skills || {};
-          return l.length + " skills (files ok; registered " + (st.registered || 0) + "/" + l.length + ", state=" + (st.state || "unknown") + "; " + bundledSkillsDir() + ")";
-        } catch { return "missing"; }
+          const registeredOk = (st.state === "ready" || st.state === "partial")
+            ? (st.registered === l.length && st.failed === 0)
+            : (st.state === "pending" || st.state === "disposed" || !st.state);
+          const pass = filesOk && registeredOk;
+          const detail = l.length + " skills (files " + (filesOk ? "ok" : "bad") + "; registered " + (st.registered || 0) + "/" + l.length + ", state=" + (st.state || "unknown") + "; " + bundledSkillsDir() + ")";
+          return [pass, detail];
+        } catch { return [false, "missing"]; }
       })());
       add("web-audit", typeof auditLogin === "function", "nv_web_audit + tools/web_auth_audit.mjs");
       add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py", "bin_strings.py", "bin_patch.py", "hash_crack.py", "dns_enum.py", "frida_hook_gen.py", "shellcode_xor.py", "web_dir_brute.mjs", "web_xss_scan.mjs", "web_ssrf_scan.mjs", "js_endpoint_extract.mjs", "phish_clone.mjs", "web_recon.mjs", "web_headers_scan.mjs", "web_crawl.mjs", "web_param_fuzz.mjs", "web_pentest.mjs", "web_api_probe.mjs", "wechat_qr_login.mjs", "mem_scan.py", "inject_dll.py", "keygen_engine.py", "packer_triage.py", "web_upload_scan.mjs", "web_idor_scan.mjs", "graphql_scan.mjs", "subnet_sweep.py", "service_banner.py", "revshell_gen.mjs", "web_xxe_scan.mjs", "web_deserialize_scan.mjs", "jwt_advanced.mjs", "apk_repack.py", "ad_attack.py", "tunnel_gen.mjs", "revshell_listen.mjs", "cloud_metadata.py", "k8s_enum.py", "mitm_addon.py", "captcha_ocr.py", "frida_ssl_bypass.js", "web_oauth_scan.mjs", "web_csrf_scan.mjs", "websocket_scan.mjs", "web_smuggle_scan.mjs", "mobile_frida_run.py", "web_cache_poison_scan.mjs", "web_proto_pollution_scan.mjs", "deser_chain.mjs", "cardkey_scan.mjs", "licmock_gen.mjs", "hwid.py", "license_locate.py", "serial_helper.py", "licflow.mjs", "electron_lic.mjs", "apk_lic_patch.py", "wxpack.py", "webfull.mjs", "web_spa_scan.mjs", "js_deep_scan.mjs", "web_race_scan.mjs", "nuclei_scan.mjs", "web_rag_query.mjs", "doc_weaponize.mjs", "crypto_attack.py", "crawl_pool.mjs", "fingerprint_forge.mjs", "ad_post.py", "evasion_loader.mjs", "web_admin_takeover.mjs"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))) && existsSync(fileURLToPath(new URL("./tools/pe_probe.py", import.meta.url))), "nv_attack + 77 scripts");

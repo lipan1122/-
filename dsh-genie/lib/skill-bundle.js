@@ -31,7 +31,8 @@ function parseFrontmatter(raw) {
 
 // v3.6.8：按 SKILL.md 的 mtimeMs+size 缓存解析结果；nv_verify / 重复注册只做 stat，不重复读取 194 个文件内容。
 const SKILL_READ_CACHE = new Map();
-export function clearSkillCache() { SKILL_READ_CACHE.clear(); }
+const SKILL_DIR_CACHE = new Map();
+export function clearSkillCache() { SKILL_READ_CACHE.clear(); SKILL_DIR_CACHE.clear(); }
 
 export function inspectSkillDirectory(dirName, directory = bundledSkillsDir()) {
   const dir = path.join(directory, dirName);
@@ -57,12 +58,21 @@ export function inspectSkillDirectory(dirName, directory = bundledSkillsDir()) {
   return result;
 }
 
-export function listBundledSkills(directory = bundledSkillsDir()) {
-  let names = [];
+function cachedSkillDirs(directory) {
+  let st;
+  try { st = statSync(directory); } catch { SKILL_DIR_CACHE.delete(directory); return []; }
+  const stamp = st.mtimeMs + ":" + st.size;
+  const hit = SKILL_DIR_CACHE.get(directory);
+  if (hit && hit.stamp === stamp) return hit.names;
   try {
-    names = readdirSync(directory, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+    const names = readdirSync(directory, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+    SKILL_DIR_CACHE.set(directory, { stamp, names });
+    return names;
   } catch { return []; }
-  return names.map((name) => inspectSkillDirectory(name, directory));
+}
+
+export function listBundledSkills(directory = bundledSkillsDir()) {
+  return cachedSkillDirs(directory).map((name) => inspectSkillDirectory(name, directory));
 }
 
 /** 在具备 ctx.skills.register 的宿主里注册全部技能；返回 disposer/统计，不抛出单个技能错误。 */

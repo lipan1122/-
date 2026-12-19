@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+// release.mjs — 一条命令发版（v3.6.9）：校验 → 同步 CSS 检查 → 跑核心回归 → tag → zip/tar.gz → GitHub Release。
+// 用法：node tools/release.mjs --dry-run  只校验并打印计划
+//       node tools/release.mjs            本地生成 tag/资产/release notes（不 push、不创建远端 Release）
+//       node tools/release.mjs --publish  推送 main + tag，并调用 gh release create
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const args = new Set(process.argv.slice(2));
+const dryRun = args.has("--dry-run");
+const publish = args.has("--publish");
+const skipTests = args.has("--skip-tests");
+const pkg = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+const version = pkg.version;
+const tag = `v${version}`;
+const dist = path.join(root, "dist");
+
+function run(cmd, cmdArgs, opts = {}) {
+  const r = spawnSync(cmd, cmdArgs, { cwd: opts.cwd || root, encoding: "utf8", stdio: opts.capture ? "pipe" : "inherit", env: process.env });
+  if (r.error) throw r.error;
+  if (r.status !== 0) {
+    const output = [r.stdout, r.stderr].filter(Boolean).join("\n").trim();
+    throw new Error(`${cmd} ${cmdArgs.join(" ")} exited ${r.status}${output ? "\n" + output : ""}`);
+  }
+  return (r.stdout || "").trim();
+}
+
+console.log(`release: dsh-genie ${tag} (dryRun=${dryRun}, publish=${publish})`);
+const gitRoot = run("git", ["rev-parse", "--show-toplevel"], { capture: true });
+const pluginRel = path.relative(gitRoot, root).split(path.sep).join("/") || ".";
+const status = run("git", ["status", "--porcelain"], { cwd: gitRoot, capture: true });
+if (status && !dryRun) throw new Error("git working tree is dirty; commit changes before release");
+if (!skipTests) {
+  for (const [cmd, a] of [
+    ["node", ["tools/sync_client_css.mjs", "--check"]],
+    ["node", ["tools/check_merge.mjs"]],
+    ["node", ["tools/test_skills_bundle.mjs"]],
+    ["node", ["tools/test_portability.mjs"]],
+  ]) run(cmd, a);
+}
+const tagExists = (() => { try { run("git", ["rev-parse", "-q", "--verify", `refs/tags/${tag}`], { cwd: gitRoot, capture: true }); return true; } catch { return false; } })();
+const ghFound = spawnSync(process.platform === "win32" ? "where" : "which", ["gh"], { encoding: "utf8" }).status === 0;
+const zipPath = path.join(dist, `dsh-genie-${version}.zip`);
+const tgzPath = path.join(dist, `dsh-genie-${version}.tar.gz`);
+const notesPath = path.join(dist, `release-notes-${tag}.md`);
+if (dryRun) {
+  console.log(JSON.stringify({ version, tag, pluginRel, tagExists, ghFound, zipPath, tgzPath, notesPath, checks: skipTests ? "skipped" : "passed" }, null, 2));
+  console.log("DRY-RUN-OK");
+  process.exit(0);
+}
+if (!tagExists) {
+  run("git", ["tag", "-a", tag, "-m", `${tag}: dsh-genie release`], { cwd: gitRoot });
+  console.log(`tagged ${tag}`);
+}
+mkdirSync(dist, { recursive: true });
+run("git", ["archive", "--format=zip", `--prefix=dsh-genie/`, "-o", zipPath, `${tag}:${pluginRel}`], { cwd: gitRoot });
+run("git", ["archive", "--format=tar.gz", `--prefix=dsh-genie/`, "-o", tgzPath, `${tag}:${pluginRel}`], { cwd: gitRoot });
+const notes = readFileSync(path.join(root, "RELEASE_NOTES.md"), "utf8").split(/\r?\n---\r?\n/)[0].trim() + "\n";
+writeFileSync(notesPath, notes, "utf8");
+console.log(`assets: ${zipPath}\n        ${tgzPath}\nnotes:  ${notesPath}`);
+if (publish) {
+  run("git", ["push", "origin", "HEAD:main"], { cwd: gitRoot });
+  run("git", ["push", "origin", tag], { cwd: gitRoot });
+  if (!ghFound) throw new Error("gh CLI not found; tag pushed and assets built, create GitHub Release manually");
+  run("gh", ["release", "create", tag, zipPath, tgzPath, "--title", `${tag} · 破晓引擎（dsh-genie）正式发布`, "--notes-file", notesPath], { cwd: gitRoot });
+  console.log(`RELEASE-OK ${tag}`);
+} else {
+  console.log(`LOCAL-RELEASE-READY ${tag} (run with --publish to push + create GitHub Release)`);
+}
