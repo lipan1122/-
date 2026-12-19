@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v3.6.3 发布说明
+
+**统一为与融合层一致的浅色自适应卡片 UI**
+- `client.js`：移除 v3.6.2 深色控制台覆盖层，恢复浅色自适应 `currentColor/color-mix` 透明表面；`gn-root` 全宽、无 max-width、`padding: 16px 12px 24px`（移动端 12px 8px 20px）。
+- 新增 `gn-lead-card / gn-lead-head / gn-lead-title / gn-lead-desc / gn-matrix` 统一版式，破甲层与融合层使用同一套标题区 + KPI 指标卡 + 边框/圆角/字号。
+- `PatchTab` 从深色 Hero/圆灯改为 `HOST LOADER` 卡片（标题 + 状态徽章 + 进度条 + 4 个 KPI + 操作区 + 宿主明细）；`MergeTab` 保留 `CAPABILITY FABRIC` 能力矩阵（槽位库跨两列 + 4 指标卡 + 工具说明）；所有标签页一致浅色外观。
+- 版本 `3.6.3`（修订号 `20261219-genn-ui-3630`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.6.2 发布说明
 
 **工作台改为深色作战控制台，并与「融合层」做版式区分**
