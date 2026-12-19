@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v3.6.8 发布说明
+
+**性能优化（不改变功能）**
+- `lib/skill-bundle.js`：新增按 `SKILL.md` 的 `mtimeMs:size` 失效的 `SKILL_READ_CACHE`；`listBundledSkills` / `inspectSkillDirectory` 重复调用只做 194 次 stat、不重复读取解析文件；`registerBundledSkills` 注册时传 definition 浅拷贝，避免宿主修改缓存对象；导出 `clearSkillCache()`。
+- `client.js`：新增 `startPoll(fn, ms)` 可见性感知轮询；ArmorDock / useInfo / VerifyTab 的 `/genn/scope`、`/genn/status` 定时器在窗口隐藏或最小化时暂停，回到前台立即刷新并恢复；清理 PatchTab 中已不再使用的 `totalAll`/`pct` 变量。
+- 不改变 API、工具数量、194 技能、提示词、UI 布局与任何用户可见功能；版本 `3.6.8`（修订号 `20261219-genn-perf-3680`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.6.7 发布说明
 
 **审计修复：preset 重复声明噪声 + skills 真实注册状态校验 + 卸载竞态**

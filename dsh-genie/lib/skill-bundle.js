@@ -1,6 +1,6 @@
 // skill-bundle.js — v3.5.0：把 dsh-genie/skills/ 下的精选技能注册到 DSH skills 服务。
 // 借鉴 dsh-remotion 的便携 skill-bundle 契约：name 必须 kebab-case，description 非空，正文非空。
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -29,10 +29,19 @@ function parseFrontmatter(raw) {
   return { name, description, content };
 }
 
+// v3.6.8：按 SKILL.md 的 mtimeMs+size 缓存解析结果；nv_verify / 重复注册只做 stat，不重复读取 194 个文件内容。
+const SKILL_READ_CACHE = new Map();
+export function clearSkillCache() { SKILL_READ_CACHE.clear(); }
+
 export function inspectSkillDirectory(dirName, directory = bundledSkillsDir()) {
   const dir = path.join(directory, dirName);
   const file = path.join(dir, "SKILL.md");
-  if (!existsSync(file)) return { ok: false, name: dirName, file, code: "missing", detail: "SKILL.md missing" };
+  let st;
+  try { st = statSync(file); }
+  catch { SKILL_READ_CACHE.delete(file); return { ok: false, name: dirName, file, code: "missing", detail: "SKILL.md missing" }; }
+  const stamp = st.mtimeMs + ":" + st.size;
+  const cached = SKILL_READ_CACHE.get(file);
+  if (cached && cached.stamp === stamp) return cached.result;
   let parsed;
   try { parsed = parseFrontmatter(readFileSync(file, "utf8")); }
   catch (e) { return { ok: false, name: dirName, file, code: "unreadable", detail: String(e && e.message || e) }; }
@@ -40,10 +49,12 @@ export function inspectSkillDirectory(dirName, directory = bundledSkillsDir()) {
   if (parsed.name !== dirName) return { ok: false, name: dirName, file, code: "name-mismatch", detail: parsed.name };
   if (!parsed.description) return { ok: false, name: dirName, file, code: "invalid-description", detail: "description empty" };
   if (!parsed.content.trim()) return { ok: false, name: dirName, file, code: "empty-body", detail: "body empty" };
-  return {
+  const result = {
     ok: true, name: dirName, file,
     definition: { name: parsed.name, description: parsed.description, content: parsed.content, resourceBase: { kind: "directory", path: path.resolve(dir) }, source: "runtime" },
   };
+  SKILL_READ_CACHE.set(file, { stamp, result });
+  return result;
 }
 
 export function listBundledSkills(directory = bundledSkillsDir()) {
@@ -74,7 +85,9 @@ export function registerBundledSkills(ctx, { trace = null, directory = bundledSk
     result.total += 1;
     if (!item.ok) { result.failed += 1; result.errors.push(item.name + ": " + item.code + " " + item.detail); continue; }
     try {
-      const remove = service.register(item.definition);
+      // 每次注册传一份浅拷贝，避免宿主 registry 修改缓存对象。
+      const def = { ...item.definition, resourceBase: { ...item.definition.resourceBase } };
+      const remove = service.register(def);
       if (typeof remove !== "function") throw new Error("skills.register returned no disposer");
       disposers.push(remove);
       result.registered += 1;

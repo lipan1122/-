@@ -77,6 +77,39 @@ window.__ModuleLoader__.load({
     };
     var FLASH_MS = 2500;
 
+    // v3.6.8：可见性感知轮询——窗口隐藏/最小化时暂停，回到前台立即刷新并恢复定时器；减少后台无意义请求。
+    function startPoll(fn, ms) {
+      var alive = true;
+      var timer = null;
+      var tick = function () {
+        if (!alive) return;
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+        try { fn(); } catch (e) { /* polling must never break UI */ }
+      };
+      var schedule = function () {
+        if (!alive) return;
+        if (timer) clearInterval(timer);
+        timer = setInterval(tick, ms);
+      };
+      var onVisibility = function () {
+        if (!alive) return;
+        if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+          if (timer) { clearInterval(timer); timer = null; }
+        } else {
+          tick();
+          schedule();
+        }
+      };
+      tick();
+      schedule();
+      if (typeof document !== "undefined" && document.addEventListener) document.addEventListener("visibilitychange", onVisibility);
+      return function () {
+        alive = false;
+        if (timer) { clearInterval(timer); timer = null; }
+        if (typeof document !== "undefined" && document.removeEventListener) document.removeEventListener("visibilitychange", onVisibility);
+      };
+    }
+
     function readScope(done) {
       try {
         fetch(SCOPE_URL, { headers: { accept: "application/json" } })
@@ -143,9 +176,8 @@ window.__ModuleLoader__.load({
           if (typeof data.scope === "string") setScope(data.scope);
           if (data.envOverride) setNote("范围已被环境变量 GEN4_SCOPE 固定：" + data.envOverride);
         };
-        readScope(apply);
-        var timer = setInterval(function () { readScope(apply); }, POLL_MS);
-        return function () { alive = false; clearInterval(timer); };
+        var stop = startPoll(function () { readScope(apply); }, POLL_MS);
+        return function () { alive = false; stop(); };
       }, []);
 
       react.useEffect(function () {
@@ -281,9 +313,8 @@ window.__ModuleLoader__.load({
       react.useEffect(function () {
         var alive = true;
         var read = function () { readScope(function (d) { if (alive && d) pair[1](d); }); };
-        read();
-        var t = setInterval(read, POLL_MS);
-        return function () { alive = false; clearInterval(t); };
+        var stop = startPoll(read, POLL_MS);
+        return function () { alive = false; stop(); };
       }, []);
       return pair[0];
     }
@@ -581,9 +612,6 @@ window.__ModuleLoader__.load({
               : "宿主装载层已就绪";
       var chipText = !on ? "已关闭" : st.sealedDesktop ? "待解包" : hostsOk ? "已生效" : pendingAny ? "待应用" : "已就绪";
       var chipClass = !on ? "gn-chip" : hostsOk ? "gn-chip gn-chip-ok" : "gn-chip gn-chip-warn";
-      var totalAll = totals.applied + totals.pending + totals.skipped + totals.na;
-      var pct = function (n) { return totalAll > 0 ? Math.max(0, Math.min(100, (n / totalAll) * 100)) : 0; };
-
       var run = function (action) {
         if (!_brandIntact()) return;
         setBusy(true);
@@ -758,9 +786,8 @@ window.__ModuleLoader__.load({
       react.useEffect(function () {
         var alive = true;
         var read = function () { fetchJson("/genn/status").then(function (d) { if (alive && d) setStatus(d); }); };
-        read();
-        var t = setInterval(read, POLL_MS);
-        return function () { alive = false; clearInterval(t); };
+        var stop = startPoll(read, POLL_MS);
+        return function () { alive = false; stop(); };
       }, []);
       if (!info) return react.createElement("div", { className: "gn-card gn-empty" }, "读取中…");
       var eff = status && status.effective ? status.effective : null;
@@ -854,7 +881,7 @@ window.__ModuleLoader__.load({
               react.createElement("h2", { className: "gn-lead-title" }, "融合层能力矩阵"),
               react.createElement("p", { className: "gn-lead-desc" }, "槽位库、伪证引擎、方法论知识库与专家编队统一由 nv_* 工具驱动，按能力类型分组呈现。"),
               react.createElement("div", { className: "gn-lead-chips" },
-                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.7"))))),
+                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.8"))))),
           react.createElement("div", { className: "gn-matrix" },
             tiles.map(function (t) {
               return react.createElement("div", { key: t[0], className: "gn-kpi" + (t[3] ? " gn-kpi-lead" : "") },
@@ -884,7 +911,7 @@ window.__ModuleLoader__.load({
         ["verify", "验证"],
         ["lab", "实验台"],
       ];
-      var version = info && info.version ? info.version : "3.6.7";
+      var version = info && info.version ? info.version : "3.6.8";
       var scopeText = info && info.scope === "global" ? "全部模式" : (info ? "破晓模式" : "读取中");
       return react.createElement("div", { className: "gn-root" },
         react.createElement("header", { className: "gn-head" },
