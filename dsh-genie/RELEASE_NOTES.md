@@ -1,3 +1,11 @@
+# 破晓引擎（dsh-genie）v3.6.1 发布说明
+
+**工作台改为全宽贴边布局，去掉左右大留白**
+- `client.js`：`.gn-root` 去掉 `max-width: 1080px` 与 `margin: 0 auto`，改为 `width: 100%; max-width: none; margin: 0; padding: 14px 10px 22px;`；移动端断点（≤760px）padding 改为 `12px 8px 20px`。内容区不再居中留白，Hero、卡片、宿主明细、标签栏铺满主面板宽度。
+- 版本 `3.6.1`（修订号 `20261219-genn-ui-3610`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.6.0 发布说明
 
 **工作台 UI 重构：从方框堆叠改为清爽的运行控制台**

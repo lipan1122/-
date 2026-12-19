@@ -307,9 +307,10 @@ window.__ModuleLoader__.load({
   font-family: var(--font-sans, "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
   font-size: 13px;
   line-height: 1.55;
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 20px 24px 28px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 14px 10px 22px;
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
 }
@@ -438,7 +439,7 @@ window.__ModuleLoader__.load({
 .gn-about-brand { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--gn-muted); }
 .gn-about-mark { width: 24px; height: 24px; border-radius: 7px; background: #17211c; color: #d1fae5; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none; }
 @media (max-width: 760px) {
-  .gn-root { padding: 16px 14px 22px; }
+  .gn-root { padding: 12px 8px 20px; }
   .gn-head { gap: 10px; }
   .gn-title { font-size: 19px; }
   .gn-sub { display: none; }
@@ -640,7 +641,7 @@ window.__ModuleLoader__.load({
             react.createElement("div", { className: "gn-about-brand" },
               react.createElement("span", { className: "gn-about-mark" }, "破"),
               react.createElement("span", null,
-                ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "3.6.0") + " · lipan1122 维护")),
+                ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "3.6.1") + " · lipan1122 维护")),
             react.createElement("div", { className: "gn-foot-links" },
               react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-btn gn-btn-ghost gn-btn-sm", style: { textDecoration: "none" } }, "GitHub 仓库"),
               react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-btn gn-btn-ghost gn-btn-sm", style: { textDecoration: "none" } }, "项目主页")))));
@@ -808,7 +809,7 @@ window.__ModuleLoader__.load({
             react.createElement("div", { className: "gn-hero-copy" },
               react.createElement("div", { className: "gn-hero-title-row" },
                 react.createElement("h2", null, "破晓引擎 · 融合层"),
-                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.0"))),
+                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.1"))),
               react.createElement("p", { className: "gn-hero-desc" }, "槽位库、伪证引擎、方法论知识库与专家编队统一由一组 nv_* 工具驱动。"))),
           react.createElement("div", { className: "gn-grid-3", style: { marginTop: 14 } },
             tiles.map(function (t) {
@@ -839,7 +840,7 @@ window.__ModuleLoader__.load({
         ["verify", "验证"],
         ["lab", "实验台"],
       ];
-      var version = info && info.version ? info.version : "3.6.0";
+      var version = info && info.version ? info.version : "3.6.1";
       var scopeText = info && info.scope === "global" ? "全部模式" : (info ? "破晓模式" : "读取中");
       return react.createElement("div", { className: "gn-root" },
         react.createElement("header", { className: "gn-head" },
