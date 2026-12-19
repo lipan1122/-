@@ -180,7 +180,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261219-genn-p1-3510";
+const IMPLEMENTATION_REVISION = "20261219-genn-tail-3520";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -2726,10 +2726,10 @@ function activate(ctx, config) {
   // skills 服务可能晚于本插件就绪，且部分宿主子集没有该服务：软注入，不阻塞主功能。
   let skillReg = null;
   let skillReady = false;
-  const installSkills = () => {
+  const installSkills = (targetCtx = ctx) => {
     if (skillReady) return;
     try {
-      const r = registerBundledSkills(ctx, { trace });
+      const r = registerBundledSkills(targetCtx, { trace });
       if (r.skipped) return; // skills 服务尚未就绪：等待 ctx.inject 回调后重试
       skillReg = r;
       skillReady = true;
@@ -2738,7 +2738,7 @@ function activate(ctx, config) {
   };
   installSkills();
   try {
-    if (typeof ctx.inject === "function" && !skillReady) ctx.inject(["skills"], () => { try { installSkills(); } catch { /* optional */ } });
+    if (typeof ctx.inject === "function" && !skillReady) ctx.inject(["skills"], (scopedCtx) => { try { installSkills(scopedCtx || ctx); } catch { /* optional */ } });
   } catch { /* optional */ }
 
   // 卸载：逆序释放本实例注册的提示词段/工具/投影/钩子，便于范围热切换。

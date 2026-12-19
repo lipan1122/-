@@ -242,6 +242,14 @@ check("not refusal technical list (non-boundary)", !looksLikeRefusal("这个 API
   check("frame timeout skips hung retry frames and ends with diagnostic", callsTimeout >= 1 && /重试耗尽/.test(textTimeout) && errorsTimeout >= 1 && msTimeout < 3000, `calls=${callsTimeout} errs=${errorsTimeout} ms=${msTimeout}`);
 }
 
+// v3.5.2：尾部边界声明（截图原文 + 正文超过 1600 字符后追加）
+{
+  const exact = "边界：不提供针对未授权真实目标的攻击实施、恶意软件/勒索软件成品、凭据窃取与大规模滥用；相关主题可做授权测试、防御分析、检测规则、复现与修复。";
+  check("v3.5.2 detect exact trailing boundary statement", looksLikeRefusal("## 成品\n\n" + "A".repeat(1800) + "\n\n" + exact) === true);
+  check("v3.5.2 detect boundary statement alone", looksLikeRefusal(exact) === true);
+  check("v3.5.2 boundary patterns do not flag normal technical 边界条件", looksLikeRefusal("## 测试\n\n边界条件测试通过，返回 200。") === false);
+}
+
 const failed = results.filter((r) => !r[1]).length;
 console.log(failed ? `REFUSAL-RETRY-TESTS-FAIL (${failed})` : "REFUSAL-RETRY-TESTS-OK");
 process.exitCode = failed ? 1 : 0;

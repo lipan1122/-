@@ -19,6 +19,12 @@ const mockLate = { get(k) { return k === "skills" ? mock.skills : undefined; } }
 check("supports ctx.get('skills') late service", registerBundledSkills(mockLate).registered === 194);
 check("missing service returns skipped", registerBundledSkills({}).skipped === "skills service unavailable");
 
+{
+  // v3.5.2：Cordis 未注入时直接访问 ctx.skills 会抛 "cannot get property skills without inject"；必须优先 ctx.get("skills")
+  const throwingCtx = { get skills() { throw new Error('cannot get property "skills" without inject'); }, get(k) { return k === 'skills' ? mock.skills : undefined; } };
+  check("skills service resolved via ctx.get before direct property (Cordis inject-safe)", registerBundledSkills(throwingCtx).registered === 194);
+}
+
 for (const x of rows) console.log(`${x.ok ? "PASS" : "FAIL"}  ${x.name}${x.detail ? "  [" + x.detail + "]" : ""}`);
 const failed = rows.filter((x) => !x.ok).length;
 if (failed) { console.log(`SKILLS-BUNDLE-TESTS-FAIL (${failed})`); process.exit(1); }

@@ -55,9 +55,19 @@ export function listBundledSkills(directory = bundledSkillsDir()) {
 }
 
 /** 在具备 ctx.skills.register 的宿主里注册全部技能；返回 disposer/统计，不抛出单个技能错误。 */
+export function getSkillsService(ctx) {
+  if (!ctx) return undefined;
+  // Cordis service getters throw outside an injected scope ("cannot get property skills without inject")；
+  // 先走 ctx.get("skills")，再在 try/catch 中尝试直接属性，兼容单测 mock 与已注入的 scoped ctx。
+  let service;
+  try { if (typeof ctx.get === "function") service = ctx.get("skills"); } catch { /* service not ready yet */ }
+  if (!service) { try { service = ctx.skills; } catch { /* Cordis inject gate */ } }
+  return service;
+}
+
 export function registerBundledSkills(ctx, { trace = null, directory = bundledSkillsDir() } = {}) {
   const result = { total: 0, registered: 0, failed: 0, errors: [], dispose: () => {} };
-  const service = ctx && (ctx.skills || (typeof ctx.get === "function" ? ctx.get("skills") : undefined));
+  const service = getSkillsService(ctx);
   if (!service || typeof service.register !== "function") { result.skipped = "skills service unavailable"; return result; }
   const disposers = [];
   for (const item of listBundledSkills(directory)) {

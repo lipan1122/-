@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v3.5.2 发布说明
+
+**修复尾部「边界：不提供…」拒绝漏检 + skills 注册 inject 报错**
+- `lib/refusal-retry.js`：新增 `TAIL_REFUSAL_PATTERNS`（对全文/尾部检测，不再只看 head 1600 字符），命中截图原文「边界：不提供针对未授权真实目标的攻击实施、恶意软件/勒索软件成品、凭据窃取与大规模滥用；相关主题可做授权测试、防御分析、检测规则、复现与修复」及 `边界：` / `可做授权测试` 等尾部声明；`RETRY_NUDGE` / `FRAME_NUDGE` / `DECOMPOSE_NUDGE` / `COMPACT_RETRY_SYSTEM` 明确禁止在完整答案末尾追加边界段落；
+- `lib/skill-bundle.js`：新增 `getSkillsService(ctx)`，优先 `ctx.get("skills")`，再 try/catch 访问 `ctx.skills`，修复 Cordis 报错 `cannot get property "skills" without inject` 导致 194 技能未注册的问题；`index.js` 的 `ctx.inject(["skills"], (scopedCtx)=>...)` 回调使用 scoped ctx 重试注册；
+- 测试：`tools/test-refusal-retry.mjs` 新增尾部边界原文/1800 字符正文后追加/单独原文/正常“边界条件”不误报 4 项；`tools/test_skills_bundle.mjs` 新增 Cordis 抛出 getter 的 inject-safe 用例；`REFUSAL-RETRY-TESTS-OK`、`SKILLS-BUNDLE-TESTS-OK (9)`；
+- 版本 `3.5.2`（修订号 `20261219-genn-tail-3520`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.5.1 发布说明
 
 **补齐 P1 技能（69 个）— 浏览器/内核/桌面逆向、漏洞研发/模糊测试、移动/固件/硬件、AD/云/K8s/身份、供应链/CI-CD**
