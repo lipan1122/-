@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v3.7.2 发布说明
+
+**README 重写与文档/发布同步**
+- 重写 `README.md`（239 行 / 约 14 KB）：按当前真实功能重写能力总览、Windows/macOS/Linux 安装、验证步骤、工作台、目录结构、环境变量、开发测试与发布流程；删除过时的 v3.x 零散描述与作者本机路径，安装示例统一使用默认探测或 `<你的 DSH_HOME>` 占位符。
+- 英文 README、USAGE、macOS 指南、版本徽章同步到 `3.7.2` / 修订号 `20261219-genn-readme-3720`；README 中明确 194 技能、`GEN4_SKILL_DESC_MAX=120`、同轮短通知合并、`tools/release.mjs` 与 `tools/sync_client_css.mjs`。
+- 版本 `3.7.2`（无功能变更）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.7.1 发布说明
 
 **跨电脑可移植性修复**
