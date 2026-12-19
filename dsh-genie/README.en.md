@@ -1,6 +1,6 @@
 # dsh-genie (破晓引擎)
 
-[![version](https://img.shields.io/badge/version-3.6.6-7c3aed)](./package.json)
+[![version](https://img.shields.io/badge/version-3.6.7-7c3aed)](./package.json)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3%2B%20%7C%200.3.x-0ea5e9)](https://github.com/deepseek-ai/deepseek-harness)
 [![node](https://img.shields.io/badge/node-%3E%3D20-339933)](./package.json)
 [![license](https://img.shields.io/badge/license-MIT-22c55e)](./LICENSE)
@@ -35,7 +35,7 @@ chmod +x install.sh uninstall.sh restart-dsh.sh tools/scope.sh tools/macos_setup
 ./restart-dsh.sh
 ```
 
-Verify in any session: `nv_verify` → `version: 3.6.6`, `implementationRevision: 20261219-genn-ui-3660`, `verdict: OK`; `skills-bundle` shows 194 skills. Restart DSH after install so the plugin and skills register.
+Verify in any session: `nv_verify` → `version: 3.6.7`, `implementationRevision: 20261219-genn-ui-3670`, `verdict: OK`; `skills-bundle` shows 194 skills. Restart DSH after install so the plugin and skills register.
 
 ## License
 

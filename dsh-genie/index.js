@@ -180,7 +180,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261219-genn-ui-3660";
+const IMPLEMENTATION_REVISION = "20261219-genn-ui-3670";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -557,6 +557,7 @@ let scopeRouteRegistered = false;
 // 实时生效状态（activate 写入；nv_status / GET /genn/status / 工作台「验证」页共用）。
 const LIVE = {
   active: false, startedAt: null, tools: [], prompts: [], hooks: {}, lastRoute: null,
+  skills: { state: "pending", total: 0, registered: 0, failed: 0, errors: [] },
   metrics: { turns: 0, refusals: 0, retries: 0, retryRecovered: 0, retryExhausted: 0, boundaryInject: 0, route: { hints: 0, categories: {}, stripped: 0 }, promptChars: 0, precommit: 0, deliveryGuard: { flagged: 0, corrected: 0 } },
 };
 
@@ -1394,6 +1395,16 @@ function declareArmorPreset(ctx) {
         return false;
       }
       try {
+        // v3.6.7：常驻实例与预设实例都会调用 declareArmorPreset；已存在同一 id 时直接复用，避免每次启动都打 Duplicate agent preset 错误日志。
+        try {
+          const existing = registry.definitions && typeof registry.definitions.get === "function" ? registry.definitions.get(ARMOR_PRESET.id) : undefined;
+          if (existing) {
+            trace("preset-declare", "already-present id=" + ARMOR_PRESET.id);
+            release = () => {};
+            noteDeclare(true, null, "already-present");
+            return true;
+          }
+        } catch { /* definitions unavailable: fall through to register */ }
         release = await registry.register({ ...ARMOR_PRESET, plugins: ROWS });
         // register resolve 不等于预设可用：activate 异步失败时只记 record.broken，
         // UI 会把 broken 预设整个过滤掉。必须再查 diagnostic 才知道真相。
@@ -1416,12 +1427,13 @@ function declareArmorPreset(ctx) {
         return true;
       } catch (error) {
         const message = String((error && error.message) || error);
-        trace("preset-declare-ERROR", message);
         if (/already|duplicate|exists|conflict/i.test(message)) {
+          trace("preset-declare", "duplicate-tolerated id=" + ARMOR_PRESET.id + " (" + message + ")");
           release = () => {};
           noteDeclare(true, null, "duplicate-tolerated");
           return true;
         }
+        trace("preset-declare-ERROR", message);
         noteDeclare(false, message);
         console.error("[dsh-genie] 预设登记失败:", error);
         return false;
@@ -1923,7 +1935,23 @@ function activate(ctx, config) {
       add("status-snapshot", typeof effectiveStatus === "function", "nv_status + GET /genn/status");
       add("route-and-diagnose", typeof classifyRequest === "function" && typeof withBoundaryPrefill === "function", "router + boundary-inject + nv_diagnose");
       add("prompt-slim", typeof slimSystemByRoute === "function", "mode=" + promptSlimMode() + " (security categories only when auto)");
-      add("skills-bundle", (() => { try { const l = listBundledSkills(); return l.length > 0 && l.every((x) => x.ok); } catch { return false; } })(), (() => { try { return listBundledSkills().length + " skills (" + bundledSkillsDir() + ")"; } catch { return "missing"; } })());
+      add("skills-bundle", (() => {
+        try {
+          const l = listBundledSkills();
+          const filesOk = l.length > 0 && l.every((x) => x.ok);
+          if (!filesOk) return false;
+          const st = LIVE.skills || {};
+          // 真实插件实例必须成功注册全部技能；无 skills 服务的宿主子集允许 pending/skipped。
+          if (st.state === "ready" || st.state === "partial") return st.registered === l.length && st.failed === 0;
+          return st.state === "pending" || st.state === "disposed" || !st.state;
+        } catch { return false; }
+      })(), (() => {
+        try {
+          const l = listBundledSkills();
+          const st = LIVE.skills || {};
+          return l.length + " skills (files ok; registered " + (st.registered || 0) + "/" + l.length + ", state=" + (st.state || "unknown") + "; " + bundledSkillsDir() + ")";
+        } catch { return "missing"; }
+      })());
       add("web-audit", typeof auditLogin === "function", "nv_web_audit + tools/web_auth_audit.mjs");
       add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py", "bin_strings.py", "bin_patch.py", "hash_crack.py", "dns_enum.py", "frida_hook_gen.py", "shellcode_xor.py", "web_dir_brute.mjs", "web_xss_scan.mjs", "web_ssrf_scan.mjs", "js_endpoint_extract.mjs", "phish_clone.mjs", "web_recon.mjs", "web_headers_scan.mjs", "web_crawl.mjs", "web_param_fuzz.mjs", "web_pentest.mjs", "web_api_probe.mjs", "wechat_qr_login.mjs", "mem_scan.py", "inject_dll.py", "keygen_engine.py", "packer_triage.py", "web_upload_scan.mjs", "web_idor_scan.mjs", "graphql_scan.mjs", "subnet_sweep.py", "service_banner.py", "revshell_gen.mjs", "web_xxe_scan.mjs", "web_deserialize_scan.mjs", "jwt_advanced.mjs", "apk_repack.py", "ad_attack.py", "tunnel_gen.mjs", "revshell_listen.mjs", "cloud_metadata.py", "k8s_enum.py", "mitm_addon.py", "captcha_ocr.py", "frida_ssl_bypass.js", "web_oauth_scan.mjs", "web_csrf_scan.mjs", "websocket_scan.mjs", "web_smuggle_scan.mjs", "mobile_frida_run.py", "web_cache_poison_scan.mjs", "web_proto_pollution_scan.mjs", "deser_chain.mjs", "cardkey_scan.mjs", "licmock_gen.mjs", "hwid.py", "license_locate.py", "serial_helper.py", "licflow.mjs", "electron_lic.mjs", "apk_lic_patch.py", "wxpack.py", "webfull.mjs", "web_spa_scan.mjs", "js_deep_scan.mjs", "web_race_scan.mjs", "nuclei_scan.mjs", "web_rag_query.mjs", "doc_weaponize.mjs", "crypto_attack.py", "crawl_pool.mjs", "fingerprint_forge.mjs", "ad_post.py", "evasion_loader.mjs", "web_admin_takeover.mjs"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))) && existsSync(fileURLToPath(new URL("./tools/pe_probe.py", import.meta.url))), "nv_attack + 77 scripts");
       add("prompt-braces-safe", !/\{\{/.test([PROMPT_TEXT, MAX_PROMPT_TEXT, WEB_PROMPT_TEXT, MOBILE_PROMPT_TEXT, NATIVE_PROMPT_TEXT, EVASION_PROMPT_TEXT].join("\n")), "no {{...}} template-variable syntax in injected prompts");
@@ -2726,15 +2754,23 @@ function activate(ctx, config) {
   // skills 服务可能晚于本插件就绪，且部分宿主子集没有该服务：软注入，不阻塞主功能。
   let skillReg = null;
   let skillReady = false;
+  let skillDisposed = false;
   const installSkills = (targetCtx = ctx) => {
-    if (skillReady) return;
+    if (skillReady || skillDisposed) return;
     try {
       const r = registerBundledSkills(targetCtx, { trace });
-      if (r.skipped) return; // skills 服务尚未就绪：等待 ctx.inject 回调后重试
+      if (r.skipped) { // skills 服务尚未就绪：记录状态，等待 ctx.inject 回调后重试
+        LIVE.skills = { state: "pending", total: r.total || 0, registered: 0, failed: 0, errors: [] };
+        return;
+      }
       skillReg = r;
       skillReady = true;
+      LIVE.skills = { state: r.failed > 0 ? "partial" : "ready", total: r.total, registered: r.registered, failed: r.failed, errors: r.errors.slice(0, 5) };
       if (r.registered > 0 || r.failed > 0) trace("skills", JSON.stringify({ total: r.total, registered: r.registered, failed: r.failed, errors: r.errors.slice(0, 3) }));
-    } catch (e) { trace("skills", "register error: " + String((e && e.message) || e)); }
+    } catch (e) {
+      LIVE.skills = { state: "error", total: 0, registered: 0, failed: 1, errors: [String((e && e.message) || e)] };
+      trace("skills", "register error: " + String((e && e.message) || e));
+    }
   };
   installSkills();
   try {
@@ -2743,8 +2779,10 @@ function activate(ctx, config) {
 
   // 卸载：逆序释放本实例注册的提示词段/工具/投影/钩子，便于范围热切换。
   return () => {
+    skillDisposed = true;
     try { skillReg?.dispose?.(); } catch { /* ignore */ }
     skillReg = null;
+    LIVE.skills = { state: "disposed", total: 0, registered: 0, failed: 0, errors: [] };
     LIVE.active = false;
     LIVE.tools = [];
     LIVE.prompts = [];

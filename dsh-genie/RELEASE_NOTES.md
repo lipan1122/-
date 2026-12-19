@@ -1,3 +1,14 @@
+# 破晓引擎（dsh-genie）v3.6.7 发布说明
+
+**审计修复：preset 重复声明噪声 + skills 真实注册状态校验 + 卸载竞态**
+- `index.js`：
+  - `declareArmorPreset` 注册前检查 `registry.definitions.get("armor")`，已存在直接复用，不再重复 register；对并发/竞态产生的 duplicate 错误降级为 `preset-declare duplicate-tolerated` 日志（不再写 `preset-declare-ERROR`）。
+  - `LIVE.skills` 记录真实注册结果 `{state,total,registered,failed,errors}`；`installSkills` 在 skipped 时保持 pending，成功后写 ready/partial；新增 `skillDisposed` 防止 activate 卸载后迟到的 `ctx.inject(["skills"])` 回调继续注册造成泄漏。
+  - `nv_verify` 的 `skills-bundle` 检查从「仅检查磁盘文件」升级为「磁盘文件合法 + 真实注册数 = 194 且 failed=0」（无 skills 服务宿主子集保持 pending 兼容），detail 输出 `registered N/194, state=ready`。
+- 版本 `3.6.7`（修订号 `20261219-genn-ui-3670`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.6.6 发布说明
 
 **修复工作台内容超出视口时无法向下滚动的问题**
