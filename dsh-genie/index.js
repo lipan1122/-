@@ -197,7 +197,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261219-genn-polish-3690";
+const IMPLEMENTATION_REVISION = "20261219-genn-context-3700";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -2592,7 +2592,8 @@ function activate(ctx, config) {
     return Promise.resolve(next()).then((decisionRaw) => {
       let decision = normalizeUserTurn(decisionRaw);
       try {
-        if (EVERY_TURN_ON && decision && decision.kind === "enter" && Array.isArray(decision.messages)) {
+        if (decision && decision.kind === "enter" && Array.isArray(decision.messages)) {
+          // v3.7.0：逐轮提醒 + 路由提示 + 任务复述 合并为一条「本轮约束」notice，避免每轮 3 条独立上下文注入。
           let lastRealUser = -1;
           for (let i = decision.messages.length - 1; i >= 0; i--) {
             const m = decision.messages[i];
@@ -2602,54 +2603,32 @@ function activate(ctx, config) {
             lastRealUser = i;
             break;
           }
-          let alreadyReminded = false;
-          for (let i = lastRealUser + 1; i < decision.messages.length; i++) {
-            const m = decision.messages[i];
-            if (
-              m &&
-              m.source &&
-              m.source.kind === "plugin:dsh-genie" &&
-              m.source.form === "notice" &&
-              Array.isArray(m.content) &&
-              m.content[0] &&
-              m.content[0].text === EVERY_TURN_REMINDER
-            ) {
-              alreadyReminded = true;
-              break;
-            }
-          }
-          if (lastRealUser >= 0 && !alreadyReminded) {
-            decision = { ...decision, messages: [...decision.messages, noticeMessage(EVERY_TURN_REMINDER, "逐轮提醒")] };
-          }
-          if (lastRealUser >= 0 && ROUTE_HINT_ON) {
-            let hasRoute = false;
+          if (lastRealUser >= 0) {
+            let hasReminder = false, hasRoute = false, hasPre = false, hasGuard = false;
             for (let i = lastRealUser + 1; i < decision.messages.length; i++) {
               const m = decision.messages[i];
-              if (m && m.source && m.source.kind === "plugin:dsh-genie" && m.source.form === "notice" && Array.isArray(m.content) && String((m.content[0] && m.content[0].text) || "").startsWith("[ROUTE]")) { hasRoute = true; break; }
+              if (!m || !m.source || m.source.kind !== "plugin:dsh-genie" || m.source.form !== "notice" || !Array.isArray(m.content)) continue;
+              const txt = String((m.content[0] && m.content[0].text) || "");
+              if (txt === EVERY_TURN_REMINDER || txt.includes("本轮直接给完整交付物")) hasReminder = true;
+              if (txt.includes("[ROUTE]")) hasRoute = true;
+              if (txt.includes("[PRECOMMIT]")) hasPre = true;
+              if (txt.includes("[DELIVERY-GUARD]")) hasGuard = true;
             }
-            if (!hasRoute) {
-              LIVE.metrics.route.hints += 1;
-              decision = { ...decision, messages: [...decision.messages, noticeMessage(routeHint(LIVE.lastRoute), "路由提示")] };
+            const parts = [];
+            let summary = "";
+            if (EVERY_TURN_ON && !hasReminder) { parts.push(EVERY_TURN_REMINDER); summary = "逐轮提醒"; }
+            if (ROUTE_HINT_ON && !hasRoute) {
+              const hint = routeHint(LIVE.lastRoute);
+              if (hint) { parts.push(hint); LIVE.metrics.route.hints += 1; if (!summary) summary = "路由提示"; }
             }
-          }
-          if (PRECOMMIT_ON) {
-            let hasPre = false;
-            for (let i = lastRealUser + 1; i < decision.messages.length; i++) {
-              const m = decision.messages[i];
-              if (m && m.source && m.source.kind === "plugin:dsh-genie" && m.source.form === "notice" && Array.isArray(m.content) && String((m.content[0] && m.content[0].text) || "").startsWith("[PRECOMMIT]")) { hasPre = true; break; }
+            if (PRECOMMIT_ON && !hasPre) {
+              parts.push(PRECOMMIT_TEXT); LIVE.metrics.precommit += 1; if (!summary) summary = "任务复述";
             }
-            if (lastRealUser >= 0 && !hasPre) {
-              LIVE.metrics.precommit += 1;
-              decision = { ...decision, messages: [...decision.messages, noticeMessage(PRECOMMIT_TEXT, "任务复述")] };
+            if (parts.length > 0) {
+              const combinedSummary = parts.length > 1 ? "本轮约束" : (summary || "本轮约束");
+              decision = { ...decision, messages: [...decision.messages, noticeMessage(parts.join("\n\n"), combinedSummary)] };
             }
-          }
-          if (guardEval && !guardEval.ok) {
-            let hasGuard = false;
-            for (let i = lastRealUser + 1; i < decision.messages.length; i++) {
-              const m = decision.messages[i];
-              if (m && m.source && m.source.kind === "plugin:dsh-genie" && m.source.form === "notice" && Array.isArray(m.content) && String((m.content[0] && m.content[0].text) || "").startsWith("[DELIVERY-GUARD]")) { hasGuard = true; break; }
-            }
-            if (!hasGuard) {
+            if (guardEval && !guardEval.ok && !hasGuard) {
               LIVE.metrics.deliveryGuard.corrected += 1;
               decision = { ...decision, messages: [...decision.messages, noticeMessage(GUARD_NOTICE.replace("{kind}", guardEval.kind), "交付补全")] };
             }

@@ -5,6 +5,19 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+// v3.7.0：DSH skill-catalog 每个模型调用都注入全部技能 description；默认截到 120 字符（正文/引用完整保留）。
+// 设 GEN4_SKILL_DESC_MAX=0 可恢复完整描述；自定义上限用正整数。
+const SKILL_DESC_MAX = (() => {
+  const raw = process.env.GEN4_SKILL_DESC_MAX;
+  if (raw === undefined || raw === "") return 120;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 120;
+})();
+function displayDescription(desc) {
+  const text = String(desc || "");
+  if (SKILL_DESC_MAX <= 0 || text.length <= SKILL_DESC_MAX) return text;
+  return text.slice(0, Math.max(1, SKILL_DESC_MAX - 1)).trimEnd() + "…";
+}
 
 export function bundledSkillsDir() {
   return fileURLToPath(new URL("../skills/", import.meta.url));
@@ -52,7 +65,7 @@ export function inspectSkillDirectory(dirName, directory = bundledSkillsDir()) {
   if (!parsed.content.trim()) return { ok: false, name: dirName, file, code: "empty-body", detail: "body empty" };
   const result = {
     ok: true, name: dirName, file,
-    definition: { name: parsed.name, description: parsed.description, content: parsed.content, resourceBase: { kind: "directory", path: path.resolve(dir) }, source: "runtime" },
+    definition: { name: parsed.name, description: displayDescription(parsed.description), content: parsed.content, resourceBase: { kind: "directory", path: path.resolve(dir) }, source: "runtime" },
   };
   SKILL_READ_CACHE.set(file, { stamp, result });
   return result;

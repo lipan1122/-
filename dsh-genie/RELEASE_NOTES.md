@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v3.7.0 发布说明
+
+**上下文注入精简：同轮短通知合并 + skill-catalog 描述上限（保留全部功能）**
+- `index.js`：`agent/pre-step` 中「逐轮提醒」「路由提示」「任务复述」不再各追加一条 user notice，合并为一条 source summary `本轮约束` 的消息（`[ROUTE]` / `[PRECOMMIT]` / 交付提醒文本都在同一消息内）；只启用一项时仍用原 summary 名称；去重改为扫描 `[ROUTE]` / `[PRECOMMIT]` / 提醒文本；计数与 `ROUTE_HINT_ON` / `PRECOMMIT_ON` / `EVERY_TURN_ON` 开关保持不变。`[DELIVERY-GUARD]`、首轮预热、`[work-reminder]` 保持独立消息（行为不变）。
+- `lib/skill-bundle.js`：`definition.description` 默认截到 **120 字符**（含末尾 `…`），`SKILL.md` 正文、references/scripts 与完整内容不受影响；`GEN4_SKILL_DESC_MAX=0` 可恢复完整描述，自定义上限用正整数；`skill-catalog` 描述总长度从约 **29.9k** 字符降到约 **17k** 字符。
+- 版本 `3.7.0`（修订号 `20261219-genn-context-3700`）；不改变 API、工具数、194 技能注册、UI 与其他钩子。
+
+---
+
 # 破晓引擎（dsh-genie）v3.6.9 发布说明
 
 **收尾优化：目录缓存 / CSS 源码拆分 / trace 轮转 / nv_verify 单次解析 / 一键发版脚本**
