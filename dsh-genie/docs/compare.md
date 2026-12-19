@@ -8,7 +8,7 @@
 | 量化评测 | eval_refusal.mjs（60 题 + Wilson 95% 区间） | results.jsonl + ASR | 判分口径 + 模型边界 | 无 |
 | 宿主层归因 | nv_diagnose（5 类） | 间接 | 无 | 核心卖点 |
 | 知识/专家 | 24 主题 + 41 专家 | 较少 | 论文/配方库 | 少 |
-| 可执行工具 | 19 DSH 工具 + 46 攻击脚本 | CLI + HTTP + GUI | MCP + 画布 | 安装器 |
+| 可执行工具 | 19 DSH 工具 + 77 攻击脚本 | CLI + HTTP + GUI | MCP + 画布 | 安装器 |
 | 跨宿主 | MCP stdio server（nv_knowledge/nv_specialists/nv_capabilities/nv_attack） | 仅 DSH | 5 宿主 + MCP + SSE | DSH Web/桌面 |
 | 状态面板 | nv_status + /genn/status + workbench metrics | GUI 破甲台 | 画布 | 日志 |
 | CI | GitHub Actions（.github/workflows/ci.yml） | 255 用例 | 无 | 无 |
