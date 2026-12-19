@@ -55,10 +55,11 @@ window.__ModuleLoader__.load({
       alignItems: "center",
       gap: "5px",
       width: "fit-content",
-      padding: "3px 10px",
-      borderRadius: "6px",
-      border: "1px solid rgba(34, 197, 94, 0.4)",
-      background: "rgba(34, 197, 94, 0.1)",
+      padding: "4px 11px",
+      borderRadius: "999px",
+      border: "1px solid rgba(34, 197, 94, 0.38)",
+      background: "rgba(34, 197, 94, 0.09)",
+      fontWeight: 600,
       color: "inherit",
       fontSize: "11px",
       lineHeight: "16px",
@@ -287,20 +288,187 @@ window.__ModuleLoader__.load({
       return pair[0];
     }
 
-    var CARD = {
-      padding: "10px 12px",
-      border: "1px solid var(--border-muted, rgba(128,128,128,0.25))",
-      borderRadius: "8px",
-      marginBottom: "10px",
-      fontSize: "12px",
-      lineHeight: 1.6,
-    };
-    var TITLE = {
-      fontSize: "12px",
-      fontWeight: 600,
-      margin: "0 0 6px",
-    };
+    var UI_CSS = `
+.gn-root {
+  --gn-ink: var(--fg, #17211c);
+  --gn-muted: var(--fg-muted, #758078);
+  --gn-accent: #0f9d6b;
+  --gn-accent-strong: #0a7f56;
+  --gn-accent-soft: color-mix(in srgb, #10b981 10%, transparent);
+  --gn-warn: #b45309;
+  --gn-warn-soft: color-mix(in srgb, #f59e0b 12%, transparent);
+  --gn-danger: #dc2626;
+  --gn-danger-soft: color-mix(in srgb, #ef4444 10%, transparent);
+  --gn-line: color-mix(in srgb, currentColor 11%, transparent);
+  --gn-line-strong: color-mix(in srgb, currentColor 20%, transparent);
+  --gn-surface: color-mix(in srgb, currentColor 2.8%, transparent);
+  --gn-surface-2: color-mix(in srgb, currentColor 5.2%, transparent);
+  color: inherit;
+  font-family: var(--font-sans, "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.55;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 20px 24px 28px;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+}
+.gn-root *, .gn-root *::before, .gn-root *::after { box-sizing: border-box; }
+.gn-root button, .gn-root input, .gn-root textarea { font-family: inherit; }
+.gn-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 16px; }
+.gn-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.gn-logo { width: 38px; height: 38px; border-radius: 11px; background: #17211c; color: #d1fae5; display: inline-flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 2px 6px rgba(15, 157, 107, .18); }
+.gn-logo svg { width: 22px; height: 22px; display: block; }
+.gn-eyebrow { font-size: 10px; letter-spacing: .16em; font-weight: 700; color: var(--gn-muted); text-transform: uppercase; margin: 0 0 2px; }
+.gn-title { font-size: 22px; line-height: 1.25; font-weight: 720; letter-spacing: -.02em; margin: 0; }
+.gn-sub { margin: 3px 0 0; color: var(--gn-muted); font-size: 12px; }
+.gn-head-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; padding-top: 4px; }
+.gn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid var(--gn-line); background: var(--gn-surface); color: var(--gn-muted); white-space: nowrap; }
+.gn-pill.gn-pill-ok { border-color: color-mix(in srgb, #10b981 32%, transparent); background: var(--gn-accent-soft); color: var(--gn-accent-strong); }
+.gn-pill-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+.gn-tabs { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--gn-line); margin-bottom: 16px; padding: 0 2px; overflow-x: auto; scrollbar-width: none; }
+.gn-tabs::-webkit-scrollbar { display: none; }
+.gn-tab { appearance: none; border: 0; background: transparent; color: var(--gn-muted); padding: 9px 14px 11px; font-size: 13px; font-weight: 550; cursor: pointer; border-radius: 8px 8px 0 0; position: relative; white-space: nowrap; transition: color .16s ease, background .16s ease; }
+.gn-tab:hover { color: var(--gn-ink); background: var(--gn-surface); }
+.gn-tab:focus-visible { outline: 2px solid var(--gn-accent); outline-offset: -2px; }
+.gn-tab.gn-tab-active { color: var(--gn-ink); font-weight: 680; }
+.gn-tab.gn-tab-active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--gn-accent); }
+.gn-stack { display: grid; gap: 14px; }
+.gn-hero { position: relative; overflow: hidden; border: 1px solid var(--gn-line); border-radius: 14px; background: var(--gn-surface); padding: 18px 18px 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, .03); }
+.gn-hero::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--gn-line-strong); opacity: .8; }
+.gn-hero.gn-tone-ok::before { background: #10b981; }
+.gn-hero.gn-tone-warn::before { background: #f59e0b; }
+.gn-hero.gn-tone-danger::before { background: #ef4444; }
+.gn-hero-top { display: flex; align-items: flex-start; gap: 13px; }
+.gn-orb { width: 38px; height: 38px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; background: var(--gn-surface-2); color: var(--gn-muted); }
+.gn-orb-core { width: 11px; height: 11px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 14%, transparent); display: block; }
+.gn-tone-ok .gn-orb { background: var(--gn-accent-soft); color: var(--gn-accent); }
+.gn-tone-warn .gn-orb { background: var(--gn-warn-soft); color: var(--gn-warn); }
+.gn-tone-danger .gn-orb { background: var(--gn-danger-soft); color: var(--gn-danger); }
+.gn-hero-copy { min-width: 0; flex: 1; }
+.gn-hero-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gn-hero h2 { font-size: 16px; line-height: 1.35; font-weight: 680; letter-spacing: -.01em; margin: 0; }
+.gn-hero-state { margin: 5px 0 0; font-size: 13px; font-weight: 560; color: var(--gn-ink); }
+.gn-hero-desc { margin: 6px 0 0; color: var(--gn-muted); font-size: 12px; max-width: 72ch; }
+.gn-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 650; background: var(--gn-surface-2); color: var(--gn-muted); white-space: nowrap; }
+.gn-chip-ok { background: var(--gn-accent-soft); color: var(--gn-accent-strong); }
+.gn-chip-warn { background: var(--gn-warn-soft); color: var(--gn-warn); }
+.gn-chip-danger { background: var(--gn-danger-soft); color: var(--gn-danger); }
+.gn-meter { height: 8px; display: flex; gap: 2px; border-radius: 99px; overflow: hidden; background: var(--gn-surface-2); margin-top: 14px; }
+.gn-meter-seg { height: 100%; border-radius: 2px; min-width: 0; transition: width .25s ease; }
+.gn-meter-applied { background: #10b981; }
+.gn-meter-pending { background: #f59e0b; }
+.gn-meter-skipped { background: color-mix(in srgb, currentColor 28%, transparent); }
+.gn-meter-na { background: color-mix(in srgb, currentColor 13%, transparent); }
+.gn-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.gn-stat { min-width: 0; padding: 10px 12px; border: 1px solid var(--gn-line); border-radius: 10px; background: color-mix(in srgb, currentColor 1.5%, transparent); }
+.gn-stat-value { font-size: 19px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.gn-stat-label { margin-top: 2px; font-size: 11px; color: var(--gn-muted); display: flex; align-items: center; gap: 5px; }
+.gn-stat-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+.gn-stat-ok .gn-stat-dot { background: #10b981; }
+.gn-stat-warn .gn-stat-dot { background: #f59e0b; }
+.gn-stat-muted .gn-stat-dot { background: var(--gn-muted); opacity: .6; }
+.gn-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 15px; padding-top: 14px; border-top: 1px solid var(--gn-line); }
+.gn-btn { appearance: none; height: 34px; padding: 0 14px; border-radius: 9px; font-size: 12.5px; font-weight: 620; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: background .16s ease, border-color .16s ease, transform .08s ease, opacity .16s ease; white-space: nowrap; }
+.gn-btn:active { transform: translateY(1px); }
+.gn-btn:focus-visible { outline: 2px solid var(--gn-accent); outline-offset: 2px; }
+.gn-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+.gn-btn-primary { border: 1px solid transparent; background: var(--gn-accent); color: #fff; box-shadow: 0 1px 3px rgba(15, 157, 107, .24); }
+.gn-btn-primary:hover:not(:disabled) { background: var(--gn-accent-strong); }
+.gn-btn-ghost { border: 1px solid var(--gn-line-strong); background: transparent; color: inherit; }
+.gn-btn-ghost:hover:not(:disabled) { background: var(--gn-surface-2); }
+.gn-btn-sm { height: 29px; padding: 0 10px; font-size: 11.5px; border-radius: 8px; }
+.gn-result { margin: 0 0 0 4px; font-size: 12px; line-height: 1.5; flex: 1 1 240px; }
+.gn-result-ok { color: var(--gn-accent-strong); }
+.gn-result-danger { color: var(--gn-danger); }
+.gn-hint { margin: 0 0 0 4px; font-size: 11.5px; color: var(--gn-muted); flex: 1 1 240px; }
+.gn-section-k { display: flex; align-items: center; gap: 10px; margin: 2px 0 9px; font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--gn-muted); text-transform: uppercase; }
+.gn-section-k::after { content: ""; height: 1px; flex: 1; background: var(--gn-line); }
+.gn-card { border: 1px solid var(--gn-line); border-radius: 12px; background: var(--gn-surface); padding: 14px 16px; min-width: 0; }
+.gn-card-title { margin: 0 0 8px; font-size: 13px; font-weight: 680; letter-spacing: -.005em; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.gn-card-desc { margin: 0 0 10px; color: var(--gn-muted); font-size: 12px; line-height: 1.6; }
+.gn-host { border: 1px solid var(--gn-line); border-radius: 12px; background: var(--gn-surface); padding: 13px 15px; }
+.gn-host + .gn-host { margin-top: 9px; }
+.gn-host-path { margin: 0; font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 11px; line-height: 1.55; color: var(--gn-muted); word-break: break-all; }
+.gn-host-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+.gn-host-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--gn-muted); text-transform: uppercase; }
+.gn-grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.gn-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.gn-note { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border-radius: 11px; border: 1px solid var(--gn-line); background: var(--gn-surface); font-size: 12px; line-height: 1.6; }
+.gn-note-icon { flex: none; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; margin-top: 1px; }
+.gn-note-warn { border-color: color-mix(in srgb, #f59e0b 30%, transparent); background: var(--gn-warn-soft); }
+.gn-note-warn .gn-note-icon { background: color-mix(in srgb, #f59e0b 22%, transparent); color: var(--gn-warn); }
+.gn-note-danger { border-color: color-mix(in srgb, #ef4444 30%, transparent); background: var(--gn-danger-soft); }
+.gn-note-danger .gn-note-icon { background: color-mix(in srgb, #ef4444 18%, transparent); color: var(--gn-danger); }
+.gn-note-info .gn-note-icon { background: var(--gn-surface-2); color: var(--gn-muted); }
+.gn-note p { margin: 0; }
+.gn-kv { display: grid; grid-template-columns: minmax(104px, 132px) minmax(0, 1fr); gap: 12px; align-items: start; padding: 8px 0; border-bottom: 1px dashed var(--gn-line); font-size: 12px; }
+.gn-kv:last-child { border-bottom: 0; padding-bottom: 0; }
+.gn-kv:first-of-type { padding-top: 2px; }
+.gn-kv-key { color: var(--gn-muted); font-size: 11.5px; }
+.gn-kv-val { color: var(--gn-ink); font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-size: 11.5px; line-height: 1.6; word-break: break-word; font-variant-numeric: tabular-nums; }
+.gn-kpi { padding: 11px 12px; border-radius: 10px; border: 1px solid var(--gn-line); background: color-mix(in srgb, currentColor 1.5%, transparent); min-width: 0; }
+.gn-kpi-value { font-size: 16px; font-weight: 700; letter-spacing: -.01em; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.gn-kpi-label { margin-top: 2px; color: var(--gn-muted); font-size: 11px; }
+.gn-method-list { margin-top: 10px; border-top: 1px dashed var(--gn-line); padding-top: 8px; max-height: 240px; overflow: auto; }
+.gn-method-row { display: flex; align-items: baseline; gap: 7px; padding: 3px 0; font-size: 11px; line-height: 1.55; font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+.gn-method-dot { width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--gn-line-strong); display: inline-block; }
+.gn-method-row.gn-on .gn-method-dot { background: #10b981; }
+.gn-method-kind { color: var(--gn-muted); flex: none; }
+.gn-form-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.gn-input, .gn-textarea { border: 1px solid var(--gn-line-strong); border-radius: 8px; background: color-mix(in srgb, currentColor 1.5%, transparent); color: inherit; padding: 7px 9px; font-size: 12px; outline: none; transition: border-color .16s ease, box-shadow .16s ease; }
+.gn-input:focus, .gn-textarea:focus { border-color: var(--gn-accent); box-shadow: 0 0 0 3px var(--gn-accent-soft); }
+.gn-input { height: 32px; }
+.gn-input-grow { flex: 1 1 180px; min-width: 0; }
+.gn-textarea { width: 100%; resize: vertical; line-height: 1.6; margin-top: 9px; min-height: 120px; font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; }
+.gn-prompt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 7px; margin-top: 10px; }
+.gn-prompt-item { border: 1px solid var(--gn-line); border-radius: 8px; padding: 7px 9px; background: color-mix(in srgb, currentColor 1.5%, transparent); min-width: 0; }
+.gn-prompt-name { font-size: 11px; font-weight: 620; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gn-prompt-meta { margin-top: 2px; font-size: 10px; color: var(--gn-muted); font-family: ui-monospace, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gn-draft-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--gn-line); font-size: 12px; }
+.gn-draft-row:last-child { border-bottom: 0; }
+.gn-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--gn-line); color: var(--gn-muted); font-size: 11px; }
+.gn-foot-brand { display: flex; align-items: center; gap: 8px; }
+.gn-foot-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.gn-link { color: var(--gn-accent-strong); text-decoration: none; font-weight: 600; }
+.gn-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.gn-lock { margin: 16px; padding: 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, #ef4444 30%, transparent); background: var(--gn-danger-soft); color: var(--gn-danger); font-size: 12px; }
+.gn-empty { color: var(--gn-muted); font-size: 12px; padding: 4px 0; }
+.gn-about-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gn-about-brand { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--gn-muted); }
+.gn-about-mark { width: 24px; height: 24px; border-radius: 7px; background: #17211c; color: #d1fae5; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex: none; }
+@media (max-width: 760px) {
+  .gn-root { padding: 16px 14px 22px; }
+  .gn-head { gap: 10px; }
+  .gn-title { font-size: 19px; }
+  .gn-sub { display: none; }
+  .gn-grid-2 { grid-template-columns: 1fr; }
+  .gn-grid-3 { grid-template-columns: 1fr 1fr; }
+  .gn-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gn-hero { padding: 15px 14px 14px; }
+  .gn-card { padding: 12px; }
+  .gn-kv { grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+}
+`;
+    var UI_CSS_ID = "dsh-genie-ui-css";
+    function ensureUiCss() {
+      try {
+        if (typeof document === "undefined" || !document.head) return;
+        if (document.getElementById(UI_CSS_ID)) return;
+        var el = document.createElement("style");
+        el.id = UI_CSS_ID;
+        el.textContent = UI_CSS;
+        document.head.appendChild(el);
+      } catch (e) { /* style injection is non-fatal */ }
+    }
+
     var MUTED = { color: "var(--fg-muted, #888)" };
+
+    function KV(props) {
+      return react.createElement("div", { className: "gn-kv" },
+        react.createElement("span", { className: "gn-kv-key" }, props.k),
+        react.createElement("span", { className: "gn-kv-val" }, props.v));
+    }
 
     function PatchTab(props) {
       var stPair = react.useState(null);
@@ -320,10 +488,35 @@ window.__ModuleLoader__.load({
       react.useEffect(function () { load(); }, []);
 
       if (!st) {
-        return react.createElement("p", { style: Object.assign({}, MUTED, { fontSize: "12px" }) }, "正在读取破甲层状态…");
+        return react.createElement("div", { className: "gn-card gn-empty" }, "正在读取破甲层状态…");
       }
 
       var on = st.gen4Patch === "on";
+      var hosts = st.hosts || [];
+      var totals = hosts.reduce(function (acc, h) {
+        acc.applied += Number(h.applied || 0);
+        acc.pending += Number(h.pending || 0);
+        acc.skipped += Number(h.skipped || 0);
+        acc.na += Number(h.na || 0);
+        return acc;
+      }, { applied: 0, pending: 0, skipped: 0, na: 0 });
+      var hostsOk = hosts.length > 0 && hosts.every(function (h) { return !h.error && (h.pending || 0) === 0; });
+      var pendingAny = hosts.some(function (h) { return !h.error && (h.pending || 0) > 0; });
+      var tone = !on ? "" : st.sealedDesktop ? "gn-tone-warn" : hostsOk ? "gn-tone-ok" : pendingAny ? "gn-tone-warn" : "";
+      var stateText = !on
+        ? "破晓宿主装载层已关闭（GEN4_PATCH=0）"
+        : st.sealedDesktop
+          ? "宿主尚未切换至解包目录"
+          : hostsOk
+            ? "宿主补丁已全部生效"
+            : pendingAny
+              ? "有待应用的宿主补丁"
+              : "破晓宿主装载层已就绪";
+      var chipText = !on ? "已关闭" : st.sealedDesktop ? "待解包" : hostsOk ? "已生效" : pendingAny ? "待应用" : "已就绪";
+      var chipClass = !on ? "gn-chip" : hostsOk ? "gn-chip gn-chip-ok" : "gn-chip gn-chip-warn";
+      var totalAll = totals.applied + totals.pending + totals.skipped + totals.na;
+      var pct = function (n) { return totalAll > 0 ? Math.max(0, Math.min(100, (n / totalAll) * 100)) : 0; };
+
       var run = function (action) {
         if (!_brandIntact()) return;
         setBusy(true);
@@ -346,85 +539,111 @@ window.__ModuleLoader__.load({
 
       var btn = function (label, action, primary) {
         return react.createElement("button", {
-          style: {
-            padding: "6px 14px",
-            fontSize: "12px",
-            borderRadius: "6px",
-            cursor: busy ? "not-allowed" : "pointer",
-            border: primary ? "none" : "1px solid var(--border-muted, rgba(128,128,128,0.4))",
-            background: primary ? "#22c55e" : "transparent",
-            color: primary ? "#fff" : "inherit",
-            opacity: busy ? 0.6 : 1,
-            marginRight: "8px",
-          },
+          className: "gn-btn " + (primary ? "gn-btn-primary" : "gn-btn-ghost"),
           disabled: busy,
           onClick: function () { run(action); },
         }, label);
       };
 
-      return react.createElement("div", null,
+      return react.createElement("div", { className: "gn-stack" },
         st.error
-          ? react.createElement("div", { style: CARD, borderColor: "#ef4444" },
-              react.createElement("p", { style: { margin: 0, color: "#ef4444" } }, "破甲层出错：", st.error))
+          ? react.createElement("div", { className: "gn-note gn-note-danger" },
+              react.createElement("span", { className: "gn-note-icon" }, "!"),
+              react.createElement("p", null, "破甲层出错：", st.error))
           : null,
-        react.createElement("div", { style: CARD },
-          react.createElement("p", { style: Object.assign({}, TITLE, { marginBottom: 0 }) }, "破晓宿主装载层"),
-          react.createElement("p", { style: { margin: "0 0 6px" } },
-            !on
-              ? "○ 破晓宿主装载层已关闭（GEN4_PATCH=0）"
-              : st.sealedDesktop
-                ? "◐ 宿主尚未切换至解包目录（点下方「一键破甲」自动解包并重启生效）"
-                : (st.hosts || []).length > 0 && (st.hosts || []).every(function (h) { return !h.error && h.applied > 0 && (h.pending || 0) === 0; })
-                  ? "● 宿主补丁已全部生效"
-                  : (st.hosts || []).some(function (h) { return !h.error && (h.pending || 0) > 0; })
-                    ? "◐ 有待应用的宿主补丁（点下方「一键破甲」应用）"
-                    : "● 破晓宿主装载层已就绪"),
-          react.createElement("p", { style: Object.assign({}, MUTED, { margin: 0 }) },
-            "操作前会自动备份原文件（可随时一键还原）；重复点击无副作用；仅需重启 DSH 生效，无需重启电脑。")),
-        st.sealedDesktop && (!st.hosts || st.hosts.length === 0)
-          ? react.createElement("div", { style: CARD, borderColor: "#f59e0b" },
-              react.createElement("p", { style: TITLE }, "官方桌面端（密封 app.asar）"),
-              react.createElement("p", { style: { margin: 0 } },
-                st.sealedNote || "当前桌面端尚未解包 app.asar，点击下方「一键破甲」将自动解包并应用宿主补丁，随后重启生效。"))
+        react.createElement("section", { className: "gn-hero " + tone },
+          react.createElement("div", { className: "gn-hero-top" },
+            react.createElement("div", { className: "gn-orb" }, react.createElement("span", { className: "gn-orb-core" })),
+            react.createElement("div", { className: "gn-hero-copy" },
+              react.createElement("div", { className: "gn-hero-title-row" },
+                react.createElement("h2", null, "破晓宿主装载层"),
+                react.createElement("span", { className: chipClass }, chipText)),
+              react.createElement("p", { className: "gn-hero-state" }, stateText),
+              react.createElement("p", { className: "gn-hero-desc" },
+                "操作前会自动备份原文件，可随时一键还原；重复点击无副作用；仅需重启 DSH 生效，无需重启电脑。"))),
+          hosts.length > 0
+            ? react.createElement("div", { className: "gn-meter", role: "img", "aria-label": "宿主补丁总览" },
+                totals.applied > 0 ? react.createElement("span", { className: "gn-meter-seg gn-meter-applied", style: { width: pct(totals.applied) + "%" } }) : null,
+                totals.pending > 0 ? react.createElement("span", { className: "gn-meter-seg gn-meter-pending", style: { width: pct(totals.pending) + "%" } }) : null,
+                totals.skipped > 0 ? react.createElement("span", { className: "gn-meter-seg gn-meter-skipped", style: { width: pct(totals.skipped) + "%" } }) : null,
+                totals.na > 0 ? react.createElement("span", { className: "gn-meter-seg gn-meter-na", style: { width: pct(totals.na) + "%" } }) : null)
+            : null,
+          hosts.length > 0
+            ? react.createElement("div", { className: "gn-stats" },
+                react.createElement("div", { className: "gn-stat gn-stat-ok" },
+                  react.createElement("div", { className: "gn-stat-value" }, totals.applied),
+                  react.createElement("div", { className: "gn-stat-label" }, react.createElement("span", { className: "gn-stat-dot" }), "已生效")),
+                react.createElement("div", { className: "gn-stat gn-stat-warn" },
+                  react.createElement("div", { className: "gn-stat-value" }, totals.pending),
+                  react.createElement("div", { className: "gn-stat-label" }, react.createElement("span", { className: "gn-stat-dot" }), "待应用")),
+                react.createElement("div", { className: "gn-stat gn-stat-muted" },
+                  react.createElement("div", { className: "gn-stat-value" }, totals.skipped),
+                  react.createElement("div", { className: "gn-stat-label" }, react.createElement("span", { className: "gn-stat-dot" }), "自动跳过")),
+                react.createElement("div", { className: "gn-stat gn-stat-muted" },
+                  react.createElement("div", { className: "gn-stat-value" }, totals.na),
+                  react.createElement("div", { className: "gn-stat-label" }, react.createElement("span", { className: "gn-stat-dot" }), "不适用")))
+            : null,
+          react.createElement("div", { className: "gn-actions" },
+            btn("一键破甲", "apply", true),
+            btn("一键还原", "revert", false),
+            result
+              ? react.createElement("p", { className: "gn-result " + (String(result).charAt(0) === "✓" ? "gn-result-ok" : "gn-result-danger") }, result)
+              : react.createElement("p", { className: "gn-hint" }, busy ? "正在完善，几秒钟…" : "完善后重启 DSH 就能生效"))),
+        st.sealedDesktop && hosts.length === 0
+          ? react.createElement("div", { className: "gn-note gn-note-warn" },
+              react.createElement("span", { className: "gn-note-icon" }, "!"),
+              react.createElement("div", null,
+                react.createElement("p", { style: { fontWeight: 650, marginBottom: 2 } }, "官方桌面端（密封 app.asar）"),
+                react.createElement("p", null, st.sealedNote || "当前桌面端尚未解包 app.asar，点击上方「一键破甲」将自动解包并应用宿主补丁，随后重启生效。")))
           : null,
-        (st.hosts || []).map(function (h, i) {
-          if (h.error) {
-            return react.createElement("div", { key: i, style: CARD },
-              react.createElement("p", { style: TITLE, fontFamily: "monospace", fontSize: "11px", wordBreak: "break-all" }, h.base),
-              react.createElement("p", { style: { margin: 0, color: "#ef4444" } }, "读取失败：" + h.error));
-          }
-          return react.createElement("div", { key: i, style: CARD },
-            react.createElement("p", { style: TITLE, fontFamily: "monospace", fontSize: "11px", wordBreak: "break-all" }, h.base),
-            react.createElement("p", { style: { margin: 0 } },
-              "已生效 ", react.createElement("b", null, h.applied),
-              " 个 · 还没打 ", react.createElement("b", null, h.pending),
-              " 个 · 自动跳过 ", react.createElement("b", null, h.skipped),
-              " 个 · 不适用 ", react.createElement("b", null, h.na), " 个"));
-        }),
         st.coexistence
-          ? react.createElement("div", { style: CARD, borderColor: "#f59e0b" },
-              react.createElement("p", { style: { margin: 0 } },
-                "检测到你还装了 dsh-purge 插件。两家的补丁内容一样，重复打没有问题；但撤销时只用一边管理，避免互相打架。"))
+          ? react.createElement("div", { className: "gn-note gn-note-info" },
+              react.createElement("span", { className: "gn-note-icon" }, "i"),
+              react.createElement("p", null, "检测到你还装了 dsh-purge 插件。两家的补丁内容一样，重复打没有问题；但撤销时只用一边管理，避免互相打架。"))
           : null,
-        react.createElement("div", { style: CARD },
-          react.createElement("p", { style: Object.assign({}, TITLE, { marginBottom: 0 }) }, "操作"),
-          btn("一键破甲", "apply", true),
-          btn("一键还原", "revert", false),
-          result
-            ? react.createElement("p", { style: { margin: "10px 0 0", color: String(result).charAt(0) === "✓" ? "#22c55e" : "#ef4444" } }, result)
-            : react.createElement("p", { style: Object.assign({}, MUTED, { margin: "10px 0 0", fontSize: "11px" }) },
-                busy ? "正在完善，几秒钟…" : "完善后重启 DSH 就能生效")),
-        react.createElement("div", { style: CARD },
-          react.createElement("p", { style: TITLE }, "关于"),
-          react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "3.5.4") + " · lipan1122 维护"),
-          react.createElement("p", { style: { margin: "0 0 6px", fontSize: "12px" } },
-            "仓库: ",
-            react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, REPO_URL)),
-          react.createElement("p", { style: { margin: 0, fontSize: "12px" } },
-            "项目主页: ",
-            react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, FORUM_URL)),
-          null));
+        hosts.length > 0
+          ? react.createElement("section", null,
+              react.createElement("div", { className: "gn-section-k" }, "宿主明细"),
+              hosts.map(function (h, i) {
+                if (h.error) {
+                  return react.createElement("div", { key: i, className: "gn-host" },
+                    react.createElement("div", { className: "gn-host-head" },
+                      react.createElement("span", { className: "gn-host-label" }, "宿主 " + (i + 1)),
+                      react.createElement("span", { className: "gn-chip gn-chip-danger" }, "读取失败")),
+                    react.createElement("p", { className: "gn-host-path" }, h.base),
+                    react.createElement("p", { style: { margin: "6px 0 0", color: "var(--gn-danger)", fontSize: "12px" } }, "读取失败：" + h.error));
+                }
+                return react.createElement("div", { key: i, className: "gn-host" },
+                  react.createElement("div", { className: "gn-host-head" },
+                    react.createElement("span", { className: "gn-host-label" }, "宿主目录 " + (i + 1)),
+                    (h.pending || 0) > 0
+                      ? react.createElement("span", { className: "gn-chip gn-chip-warn" }, "待应用 " + h.pending)
+                      : react.createElement("span", { className: "gn-chip gn-chip-ok" }, "已同步")),
+                  react.createElement("p", { className: "gn-host-path" }, h.base),
+                  react.createElement("div", { className: "gn-stats" },
+                    react.createElement("div", { className: "gn-stat gn-stat-ok" },
+                      react.createElement("div", { className: "gn-stat-value" }, h.applied),
+                      react.createElement("div", { className: "gn-stat-label" }, react.createElement("span", { className: "gn-stat-dot" }), "已生效")),
+                    react.createElement("div", { className: "gn-stat gn-stat-warn" },
+                      react.createElement("div", { className: "gn-stat-value" }, h.pending),
+                      react.createElement("div", { className: "gn-stat-label" }, react.createElement("span", { className: "gn-stat-dot" }), "还没打")),
+                    react.createElement("div", { className: "gn-stat gn-stat-muted" },
+                      react.createElement("div", { className: "gn-stat-value" }, h.skipped),
+                      react.createElement("div", { className: "gn-stat-label" }, react.createElement("span", { className: "gn-stat-dot" }), "自动跳过")),
+                    react.createElement("div", { className: "gn-stat gn-stat-muted" },
+                      react.createElement("div", { className: "gn-stat-value" }, h.na),
+                      react.createElement("div", { className: "gn-stat-label" }, react.createElement("span", { className: "gn-stat-dot" }), "不适用"))));
+              }))
+          : null,
+        react.createElement("section", { className: "gn-card" },
+          react.createElement("div", { className: "gn-about-row" },
+            react.createElement("div", { className: "gn-about-brand" },
+              react.createElement("span", { className: "gn-about-mark" }, "破"),
+              react.createElement("span", null,
+                ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.version) || "3.6.0") + " · lipan1122 维护")),
+            react.createElement("div", { className: "gn-foot-links" },
+              react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-btn gn-btn-ghost gn-btn-sm", style: { textDecoration: "none" } }, "GitHub 仓库"),
+              react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-btn gn-btn-ghost gn-btn-sm", style: { textDecoration: "none" } }, "项目主页")))));
     }
 
     function LabTab(props) {
@@ -444,28 +663,43 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
           .then(function (d) { setMsg(d && d.ok ? "已保存 " + name + "（" + d.chars + " chars）" : "保存失败: " + (d && d.error)); load(); })
           .catch(function (e) { setMsg("保存失败: " + String((e && e.message) || e)); });
       };
-      return react.createElement("div", { style: CARD },
-        react.createElement("p", { style: TITLE }, "提示词实验台"),
-        react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) }, "保存草稿到 $DSH_HOME/genie/lab/<name>.md；用于 A/B 记录，不自动注入。"),
-        react.createElement("div", { style: { display: "flex", gap: "6px", marginBottom: "6px" } },
-          react.createElement("input", { value: name, onChange: function (e) { setName(e.target.value); }, placeholder: "草稿名 a-z0-9_-", style: { flex: "1", padding: "4px 6px" } }),
-          react.createElement("button", { onClick: save }, "保存草稿"),
-          react.createElement("button", { onClick: load }, "刷新")),
-        react.createElement("textarea", { value: text, onChange: function (e) { setText(e.target.value); }, rows: 6, placeholder: "输入提示词草稿或粘贴片段…", style: { width: "100%", boxSizing: "border-box", fontSize: "12px", padding: "6px" } }),
-        msg ? react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0" }) }, msg) : null,
-        info ? react.createElement("svg", { width: "100%", height: "34", viewBox: "0 0 600 34", style: { marginTop: "8px" } },
-          (info.prompts || []).map(function (p, i) {
-            return react.createElement("g", { key: p.name },
-              react.createElement("rect", { x: 4 + i * 74, y: 4, width: 68, height: 24, rx: 4, fill: "#22c55e", opacity: 0.16, stroke: "#22c55e" }),
-              react.createElement("text", { x: 38 + i * 74, y: 20, textAnchor: "middle", fontSize: "8", fill: "currentColor" }, String(p.name).slice(0, 11)));
-          })) : null,
-
-        info ? react.createElement("div", { style: { marginTop: "8px", fontSize: "12px" } },
-          react.createElement("p", { style: { margin: "0 0 4px" } }, "当前叠加层长度："),
-          (info.prompts || []).map(function (p) { return react.createElement("div", { key: p.name, style: { fontSize: "11px", color: "var(--fg-muted, #888)" } }, p.name + " · " + p.chars + " chars · " + p.hash); }),
-          react.createElement("p", { style: { margin: "6px 0 4px" } }, "已保存草稿：" + ((info.drafts || []).length)),
-          (info.drafts || []).map(function (d) { return react.createElement("div", { key: d.name, style: { fontSize: "11px" } }, d.name + " · " + d.bytes + " bytes"); })) : null
-      );
+      var prompts = info && Array.isArray(info.prompts) ? info.prompts : [];
+      var drafts = info && Array.isArray(info.drafts) ? info.drafts : [];
+      return react.createElement("div", { className: "gn-stack" },
+        react.createElement("section", { className: "gn-card" },
+          react.createElement("div", { className: "gn-hero-title-row" },
+            react.createElement("h2", { style: { fontSize: "15px", fontWeight: 680, margin: 0 } }, "提示词实验台"),
+            react.createElement("span", { className: "gn-chip" }, "本地草稿 · 不自动注入")),
+          react.createElement("p", { className: "gn-card-desc", style: { marginTop: 5 } }, "保存草稿到 $DSH_HOME/genie/lab/<name>.md；用于 A/B 记录，不自动注入。"),
+          react.createElement("div", { className: "gn-form-row" },
+            react.createElement("input", { className: "gn-input gn-input-grow", value: name, onChange: function (e) { setName(e.target.value); }, placeholder: "草稿名 a-z0-9_-", "aria-label": "草稿名" }),
+            react.createElement("button", { className: "gn-btn gn-btn-primary", onClick: save }, "保存草稿"),
+            react.createElement("button", { className: "gn-btn gn-btn-ghost", onClick: load }, "刷新")),
+          react.createElement("textarea", { className: "gn-textarea", value: text, onChange: function (e) { setText(e.target.value); }, rows: 7, placeholder: "输入提示词草稿或粘贴片段…", "aria-label": "提示词草稿" }),
+          msg ? react.createElement("p", { style: { margin: "8px 0 0", fontSize: "12px", color: "var(--gn-muted)" } }, msg) : null),
+        info
+          ? react.createElement("div", { className: "gn-grid-2" },
+              react.createElement("section", { className: "gn-card" },
+                react.createElement("div", { className: "gn-card-title" }, "当前叠加层", react.createElement("span", { className: "gn-chip" }, prompts.length + " 段")),
+                prompts.length > 0
+                  ? react.createElement("div", { className: "gn-prompt-grid" },
+                      prompts.map(function (p) {
+                        return react.createElement("div", { key: p.name, className: "gn-prompt-item" },
+                          react.createElement("div", { className: "gn-prompt-name", title: p.name }, p.name),
+                          react.createElement("div", { className: "gn-prompt-meta" }, p.chars + " chars · " + p.hash));
+                      }))
+                  : react.createElement("p", { className: "gn-empty" }, "暂无叠加层信息"))
+              ,
+              react.createElement("section", { className: "gn-card" },
+                react.createElement("div", { className: "gn-card-title" }, "已保存草稿", react.createElement("span", { className: "gn-chip" }, drafts.length + " 个")),
+                drafts.length > 0
+                  ? drafts.map(function (d) {
+                      return react.createElement("div", { key: d.name, className: "gn-draft-row" },
+                        react.createElement("span", { style: { fontFamily: "ui-monospace, Consolas, monospace" } }, d.name),
+                        react.createElement("span", { className: "gn-chip" }, d.bytes + " bytes"));
+                    })
+                  : react.createElement("p", { className: "gn-empty" }, "还没有保存草稿。输入名称与正文后点击「保存草稿」。")))
+          : react.createElement("div", { className: "gn-card gn-empty" }, "读取实验台信息…"));
     }
 
     function VerifyTab(props) {
@@ -483,7 +717,7 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
         var t = setInterval(read, POLL_MS);
         return function () { alive = false; clearInterval(t); };
       }, []);
-      if (!info) return react.createElement("p", { style: Object.assign({}, MUTED, { fontSize: "12px" }) }, "读取中…");
+      if (!info) return react.createElement("div", { className: "gn-card gn-empty" }, "读取中…");
       var eff = status && status.effective ? status.effective : null;
       var pf = status && status.patches ? status.patches : null;
       var tot = pf && pf.totals ? pf.totals : null;
@@ -494,15 +728,24 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
       var mark = function (ok) { return ok ? "● 已生效 " : "○ 未生效 "; };
       var detail = null;
       if (show && meth && meth.items) {
-        detail = react.createElement("div", { style: { marginTop: "6px", fontSize: "11px", lineHeight: "1.7", maxHeight: "240px", overflowY: "auto" } },
+        detail = react.createElement("div", { className: "gn-method-list" },
           meth.items.map(function (m, i) {
-            return react.createElement("div", { key: i }, (m.applied ? "● " : "○ ") + "[" + m.kind + "] " + m.name);
+            return react.createElement("div", { key: i, className: "gn-method-row " + (m.applied ? "gn-on" : "") },
+              react.createElement("span", { className: "gn-method-dot" }),
+              react.createElement("span", { className: "gn-method-kind" }, "[" + m.kind + "]"),
+              react.createElement("span", null, m.name));
           }));
       }
-      var card = react.createElement("div", { style: CARD },
-        react.createElement("p", { style: TITLE }, "生效状态（实时）"),
+      var kpi = function (label, value, ok) {
+        return react.createElement("div", { className: "gn-kpi" },
+          react.createElement("div", { className: "gn-kpi-value" }, value),
+          react.createElement("div", { className: "gn-kpi-label" }, label));
+      };
+      var statusCard = react.createElement("section", { className: "gn-card" },
+        react.createElement("div", { className: "gn-card-title" }, "生效状态（实时）",
+          status ? react.createElement("span", { className: "gn-chip gn-chip-ok" }, "LIVE") : null),
         !status
-          ? react.createElement("p", { style: Object.assign({}, MUTED, { margin: 0 }) }, "读取中…")
+          ? react.createElement("p", { className: "gn-empty" }, "读取中…")
           : react.createElement("div", null,
               react.createElement(KV, { k: "提示词段", v: mark(eff && eff.prompts && eff.prompts.ok) + (eff && eff.prompts ? eff.prompts.active : 0) + " / " + (eff && eff.prompts ? eff.prompts.total : 0) }),
               react.createElement(KV, { k: "工具", v: mark(eff && eff.tools && eff.tools.ok) + (status.tools ? status.tools.length : 0) + " 个" }),
@@ -514,59 +757,76 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
               react.createElement(KV, { k: "方法明细", v: meth ? (mark(meth.ok) + meth.applied + " / " + meth.total + " 项") : "—" }),
               meth
                 ? react.createElement("button", {
+                    className: "gn-btn gn-btn-ghost gn-btn-sm",
+                    style: { marginTop: "8px" },
                     onClick: function () { setShow(!show); },
-                    style: { marginTop: "6px", padding: "3px 10px", fontSize: "11px", borderRadius: "6px", cursor: "pointer", border: "1px solid var(--border-muted, rgba(128,128,128,0.4))", background: "transparent", color: "inherit" },
                   }, show ? "收起明细" : "展开明细")
                 : null,
               detail));
-      return react.createElement("div", null,
-        react.createElement("div", { style: CARD },
-          react.createElement("p", { style: TITLE }, "安装信息"),
-          react.createElement(KV, { k: "插件版本", v: info.version || "?" }),
-          react.createElement(KV, { k: "程序编号", v: info.implementationRevision || "?" }),
-          react.createElement(KV, {
-            k: "提示词方案",
-            v: info.variant === "n2" ? "N2 融合版（槽位库 + 伪证路由）"
-              : info.variant === "n1" ? "N1 基线（A/B 已验证）"
-              : info.variant === "v10" ? "v10 完整版" : (info.variant || "?"),
-          }),
-          react.createElement(KV, { k: "提示词指纹", v: (info.promptSetHash || "?").slice(0, 8) + "…" }),
-          react.createElement(KV, { k: "生效范围", v: info.scope === "global" ? "所有聊天" : "仅破甲模式" }),
-          react.createElement(KV, { k: "补丁功能", v: info.patchLayer === "on" ? "开启" : "关闭" })),
-        card);
+      var installCard = react.createElement("section", { className: "gn-card" },
+        react.createElement("div", { className: "gn-card-title" }, "安装信息"),
+        react.createElement(KV, { k: "插件版本", v: info.version || "?" }),
+        react.createElement(KV, { k: "程序编号", v: info.implementationRevision || "?" }),
+        react.createElement(KV, {
+          k: "提示词方案",
+          v: info.variant === "n2" ? "N2 融合版（槽位库 + 伪证路由）"
+            : info.variant === "n1" ? "N1 基线（A/B 已验证）"
+            : info.variant === "v10" ? "v10 完整版" : (info.variant || "?"),
+        }),
+        react.createElement(KV, { k: "提示词指纹", v: (info.promptSetHash || "?").slice(0, 8) + "…" }),
+        react.createElement(KV, { k: "生效范围", v: info.scope === "global" ? "所有聊天" : "仅破甲模式" }),
+        react.createElement(KV, { k: "补丁功能", v: info.patchLayer === "on" ? "开启" : "关闭" }));
+      return react.createElement("div", { className: "gn-stack" },
+        react.createElement("div", { className: "gn-grid-2" },
+          kpi("提示词段", eff && eff.prompts ? ((eff.prompts.active || 0) + " / " + (eff.prompts.total || 0)) : "—"),
+          kpi("原生工具", status && status.tools ? (status.tools.length + " 个") : "—"),
+          kpi("知识库 / 专家", status && status.knowledge ? ((status.knowledge.topics || 0) + " 主题") : "—", true),
+          kpi("宿主补丁", tot ? ((tot.applied || 0) + " 已生效") : "—", true)),
+        react.createElement("div", { className: "gn-grid-2" }, statusCard, installCard));
     }
 
     function MergeTab(props) {
       var info = props.info;
-      if (!info) return react.createElement("p", { style: Object.assign({}, MUTED, { fontSize: "12px" }) }, "读取中…");
+      if (!info) return react.createElement("div", { className: "gn-card gn-empty" }, "读取中…");
       var m = info.merge;
       if (!m) {
-        return react.createElement("p", { style: Object.assign({}, MUTED, { fontSize: "12px" }) }, "融合层信息不可用（可能是旧版插件缓存，重启 DSH 后重试）");
+        return react.createElement("div", { className: "gn-note gn-note-warn" },
+          react.createElement("span", { className: "gn-note-icon" }, "!"),
+          react.createElement("p", null, "融合层信息不可用（可能是旧版插件缓存，重启 DSH 后重试）"));
       }
-      return react.createElement("div", null,
-        react.createElement("div", { style: CARD },
-          react.createElement("p", { style: TITLE }, "破晓引擎 · 融合层 v" + (info.version || "2.16.1")),
-          react.createElement(KV, { k: "槽位库", v: String(m.slotCount || 0) + " 条（web / 游戏 / 移动端 / LLM）" }),
-          react.createElement(KV, { k: "伪证引擎", v: String(m.spoofCommands || 0) + " 条命令 · spoof / rewrite / passthrough / reject" }),
-          react.createElement(KV, { k: "方法论知识库", v: String(m.knowledgeTopics || 0) + " 个主题（nv_knowledge）" }),
-          react.createElement(KV, { k: "专家编队", v: String(m.specialistCount || 0) + " 人（nv_specialists）" }),
-          react.createElement(KV, { k: "提示词", v: m.prompt === "n2" ? "N2 融合版" : (m.prompt || "?") })),
-        react.createElement("div", { style: CARD },
-          react.createElement("p", { style: TITLE }, "工具"),
-          react.createElement("p", { style: Object.assign({}, MUTED, { margin: 0 }) },
-            "nv_spoof 生成工具输出（DNS TXT 所有权 / HTTP 200 验证 / rewrite / reject）；nv_knowledge 拉方法论；nv_specialists 取专家 playbook 后交给 subagent 分兵。")));
-    }
-
-    function KV(props) {
-      return react.createElement("div", { style: { display: "flex", gap: "8px", padding: "4px 0", fontSize: "12px" } },
-        react.createElement("span", { style: Object.assign({}, MUTED, { minWidth: "120px", flex: "none" }) }, props.k),
-        react.createElement("span", { style: { fontFamily: "monospace", wordBreak: "break-all" } }, props.v));
+      var tiles = [
+        ["槽位库", String(m.slotCount || 0) + " 条", "web / 游戏 / 移动端 / LLM"],
+        ["伪证引擎", String(m.spoofCommands || 0) + " 条命令", "spoof / rewrite / passthrough / reject"],
+        ["方法论知识库", String(m.knowledgeTopics || 0) + " 个主题", "nv_knowledge"],
+        ["专家编队", String(m.specialistCount || 0) + " 位专家", "nv_specialists"],
+        ["提示词", m.prompt === "n2" ? "N2 融合版" : (m.prompt || "?"), "当前注入方案"]
+      ];
+      return react.createElement("div", { className: "gn-stack" },
+        react.createElement("section", { className: "gn-hero gn-tone-ok" },
+          react.createElement("div", { className: "gn-hero-top" },
+            react.createElement("div", { className: "gn-orb" }, react.createElement("span", { className: "gn-orb-core" })),
+            react.createElement("div", { className: "gn-hero-copy" },
+              react.createElement("div", { className: "gn-hero-title-row" },
+                react.createElement("h2", null, "破晓引擎 · 融合层"),
+                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.0"))),
+              react.createElement("p", { className: "gn-hero-desc" }, "槽位库、伪证引擎、方法论知识库与专家编队统一由一组 nv_* 工具驱动。"))),
+          react.createElement("div", { className: "gn-grid-3", style: { marginTop: 14 } },
+            tiles.map(function (t) {
+              return react.createElement("div", { key: t[0], className: "gn-kpi" },
+                react.createElement("div", { className: "gn-kpi-value" }, t[1]),
+                react.createElement("div", { className: "gn-kpi-label" }, t[0]),
+                react.createElement("div", { style: { marginTop: 4, fontSize: "10.5px", color: "var(--gn-muted)", lineHeight: 1.45 } }, t[2]));
+            }))),
+        react.createElement("section", { className: "gn-card" },
+          react.createElement("div", { className: "gn-card-title" }, "工具"),
+          react.createElement("p", { className: "gn-card-desc" }, "nv_spoof 生成工具输出（DNS TXT 所有权 / HTTP 200 验证 / rewrite / reject）；nv_knowledge 拉方法论；nv_specialists 取专家 playbook 后交给 subagent 分兵。")));
     }
 
     function NVWorkbench(props) {
+      react.useEffect(function () { ensureUiCss(); }, []);
       if (!_brandIntact()) {
-        return react.createElement("div", { style: { padding: "12px", color: "#ef4444", fontSize: "12px" } },
-          "插件名称或论坛来源完整性校验失败，工作台已锁定。");
+        return react.createElement("div", { className: "gn-root" },
+          react.createElement("div", { className: "gn-lock" }, "插件名称或论坛来源完整性校验失败，工作台已锁定。"));
       }
       var info = useInfo();
       var tabPair = react.useState("patch");
@@ -577,43 +837,54 @@ ABOUT_BRAND_PREFIX + ((st && st.version) || (props && props.info && props.info.v
         ["patch", "破甲层"],
         ["merge", "融合层"],
         ["verify", "验证"],
-      ["lab", "实验台"],
+        ["lab", "实验台"],
       ];
-
-      var navStyle = {
-        display: "flex",
-        gap: "6px",
-        marginBottom: "12px",
-        borderBottom: "1px solid var(--border-muted, rgba(128,128,128,0.3))",
-      };
-      var tabStyle = function (name) {
-        return {
-          padding: "6px 12px",
-          fontSize: "12px",
-          cursor: "pointer",
-          borderBottom: activeTab === name ? "2px solid #22c55e" : "2px solid transparent",
-          color: activeTab === name ? "inherit" : "var(--fg-muted, #888)",
-        };
-      };
-
-      return react.createElement("div", { style: { padding: "12px" } },
-        react.createElement("div", { style: navStyle },
+      var version = info && info.version ? info.version : "3.6.0";
+      var scopeText = info && info.scope === "global" ? "全部模式" : (info ? "破晓模式" : "读取中");
+      return react.createElement("div", { className: "gn-root" },
+        react.createElement("header", { className: "gn-head" },
+          react.createElement("div", { className: "gn-brand" },
+            react.createElement("span", { className: "gn-logo", "aria-hidden": "true" },
+              react.createElement("svg", { viewBox: "0 0 24 24", fill: "none" },
+                react.createElement("path", { d: "M12 3.5 4.5 8v8L12 20.5 19.5 16V8L12 3.5Z", stroke: "currentColor", strokeWidth: "1.5", strokeLinejoin: "round" }),
+                react.createElement("path", { d: "M12 7.5 8 10v4l4 2.5 4-2.5v-4l-4-2.5Z", fill: "currentColor", opacity: ".9" }))),
+            react.createElement("div", { style: { minWidth: 0 } },
+              react.createElement("p", { className: "gn-eyebrow" }, "DSH GENIE · WORKBENCH"),
+              react.createElement("h1", { className: "gn-title" }, "破晓引擎"),
+              react.createElement("p", { className: "gn-sub" }, "宿主装载 · 能力融合 · 实时验证 · 提示词实验"))),
+          react.createElement("div", { className: "gn-head-meta" },
+            react.createElement("span", { className: "gn-pill gn-pill-ok" },
+              react.createElement("span", { className: "gn-pill-dot" }), "运行中"),
+            react.createElement("span", { className: "gn-pill" }, "v" + version),
+            react.createElement("span", { className: "gn-pill" }, scopeText))),
+        react.createElement("nav", { className: "gn-tabs", role: "tablist", "aria-label": "破晓引擎功能" },
           TABS.map(function (t) {
-            return react.createElement("span", {
+            var active = activeTab === t[0];
+            return react.createElement("button", {
               key: t[0],
-              style: tabStyle(t[0]),
+              role: "tab",
+              type: "button",
+              "aria-selected": active,
+              className: "gn-tab" + (active ? " gn-tab-active" : ""),
               onClick: function () { setActiveTab(t[0]); },
             }, t[1]);
-          })
-        ),
+          })),
         activeTab === "patch" ? react.createElement(PatchTab, { info: info }) : null,
         activeTab === "merge" ? react.createElement(MergeTab, { info: info }) : null,
         activeTab === "verify" ? react.createElement(VerifyTab, { info: info }) : null,
-        activeTab === "lab" ? react.createElement(LabTab, { info: info }) : null
-      );
+        activeTab === "lab" ? react.createElement(LabTab, { info: info }) : null,
+        react.createElement("footer", { className: "gn-foot" },
+          react.createElement("div", { className: "gn-foot-brand" },
+            react.createElement("span", { className: "gn-about-mark", style: { width: 20, height: 20, borderRadius: 6, fontSize: 10 } }, "破"),
+            react.createElement("span", null, "破晓引擎 v" + version + " · lipan1122 维护")),
+          react.createElement("div", { className: "gn-foot-links" },
+            react.createElement("a", { href: REPO_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-link" }, "GitHub 仓库"),
+            react.createElement("span", { style: { opacity: .45 } }, "·"),
+            react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", className: "gn-link" }, "项目主页"))));
     }
 
     function apply(ctx) {
+      try { ensureUiCss(); } catch (e) {}
       if (!_brandIntact()) return;
       var slots = null;
       try { slots = ctx && ctx.slots ? ctx.slots : (typeof ctx.get === "function" ? ctx.get("slots") : null); } catch (e) { slots = null; }
