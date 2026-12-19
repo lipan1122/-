@@ -85,18 +85,27 @@
 
 ## 安装与启用
 
+### 先拿到代码（朋友/新电脑照这个来）
+
+仓库根目录名是 `-`，插件在子目录 `dsh-genie/`。推荐直接克隆到自定义目录名：
+
+```powershell
+git clone --depth 1 https://github.com/lipan1122/-.git dsh-genie-src
+Set-Location .\dsh-genie-src\dsh-genie
+```
+
+也可以从 GitHub Releases 下载 `dsh-genie-3.6.7.zip`，解压后 `Set-Location .\dsh-genie`。要求：DeepSeek Harness 0.2.3–0.3.x、Node.js >= 20；首次安装会复制插件并注册 194 个技能，装完必须重启 DSH。
+
 ### Windows（PowerShell）
 
 ```powershell
-cd dsh-genie
 .\install.ps1 -DshHome D:\dsh-home -Profile desktop
-powershell -ExecutionPolicy Bypass -File .\restart-dsh.ps1
+powershell -ExecutionPolicy Bypass -File .\restart-dsh.ps1 -Exe "D:\13067\新建文件夹\DeepSeek Harness.exe"
 ```
 
 ### macOS / Linux
 
 ```bash
-cd dsh-genie
 chmod +x install.sh uninstall.sh restart-dsh.sh tools/scope.sh tools/macos_setup.sh
 ./install.sh                 # 自动探测 DSH_HOME（~/.dsh 或 ~/Library/Application Support/DeepSeek Harness/dsh-home 等）
 ./restart-dsh.sh             # osascript 退出 + open/mdfind 重启 DeepSeek Harness，并显示 trace tail
