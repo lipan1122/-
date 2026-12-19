@@ -25,7 +25,7 @@ const top = [
   "uninstall.ps1", "uninstall.sh", "restart-dsh.ps1", "restart-dsh.sh", "一键安装.bat", "一键卸载.bat", "LICENSE", "README.md", "RELEASE_NOTES.md", "USAGE.md", "DISCLAIMER.md",
   "SECURITY.md", "PLAN.md", "llms.txt",
 ];
-const dirs = ["prompts", join("tools"), "lib", "spoof-engine", "knowledge", "specialists"];
+const dirs = ["prompts", join("tools"), "lib", "spoof-engine", "knowledge", "specialists", "skills", "docs"];
 const files = [];
 for (const f of top) files.push(join(ROOT, f));
 for (const d of dirs) {

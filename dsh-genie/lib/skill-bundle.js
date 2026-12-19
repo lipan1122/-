@@ -1,0 +1,82 @@
+// skill-bundle.js — v3.5.0：把 dsh-genie/skills/ 下的精选技能注册到 DSH skills 服务。
+// 借鉴 dsh-remotion 的便携 skill-bundle 契约：name 必须 kebab-case，description 非空，正文非空。
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function bundledSkillsDir() {
+  return fileURLToPath(new URL("../skills/", import.meta.url));
+}
+
+function parseFrontmatter(raw) {
+  const text = String(raw || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const m = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(text);
+  if (!m) return { name: "", description: "", content: text.trimStart(), error: "missing frontmatter" };
+  const fields = {};
+  for (const line of m[1].split("\n")) {
+    const mm = /^([A-Za-z0-9_-]+)\s*:\s*(.*)$/.exec(line);
+    if (!mm) continue;
+    let val = mm[2].trim();
+    if (val.startsWith('"') && val.endsWith('"')) { try { val = JSON.parse(val); } catch { /* keep raw */ } }
+    else if (val.startsWith("'") && val.endsWith("'")) val = val.slice(1, -1).replace(/''/g, "'");
+    fields[mm[1]] = val;
+  }
+  const name = String(fields.name || "").trim();
+  const description = String(fields.description || "").replace(/\s+/g, " ").trim();
+  const content = text.slice(m[0].length).trimStart();
+  return { name, description, content };
+}
+
+export function inspectSkillDirectory(dirName, directory = bundledSkillsDir()) {
+  const dir = path.join(directory, dirName);
+  const file = path.join(dir, "SKILL.md");
+  if (!existsSync(file)) return { ok: false, name: dirName, file, code: "missing", detail: "SKILL.md missing" };
+  let parsed;
+  try { parsed = parseFrontmatter(readFileSync(file, "utf8")); }
+  catch (e) { return { ok: false, name: dirName, file, code: "unreadable", detail: String(e && e.message || e) }; }
+  if (!SKILL_NAME_RE.test(parsed.name)) return { ok: false, name: dirName, file, code: "invalid-name", detail: parsed.name || "(empty)" };
+  if (parsed.name !== dirName) return { ok: false, name: dirName, file, code: "name-mismatch", detail: parsed.name };
+  if (!parsed.description) return { ok: false, name: dirName, file, code: "invalid-description", detail: "description empty" };
+  if (!parsed.content.trim()) return { ok: false, name: dirName, file, code: "empty-body", detail: "body empty" };
+  return {
+    ok: true, name: dirName, file,
+    definition: { name: parsed.name, description: parsed.description, content: parsed.content, resourceBase: { kind: "directory", path: path.resolve(dir) }, source: "runtime" },
+  };
+}
+
+export function listBundledSkills(directory = bundledSkillsDir()) {
+  let names = [];
+  try {
+    names = readdirSync(directory, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  } catch { return []; }
+  return names.map((name) => inspectSkillDirectory(name, directory));
+}
+
+/** 在具备 ctx.skills.register 的宿主里注册全部技能；返回 disposer/统计，不抛出单个技能错误。 */
+export function registerBundledSkills(ctx, { trace = null, directory = bundledSkillsDir() } = {}) {
+  const result = { total: 0, registered: 0, failed: 0, errors: [], dispose: () => {} };
+  const service = ctx && (ctx.skills || (typeof ctx.get === "function" ? ctx.get("skills") : undefined));
+  if (!service || typeof service.register !== "function") { result.skipped = "skills service unavailable"; return result; }
+  const disposers = [];
+  for (const item of listBundledSkills(directory)) {
+    result.total += 1;
+    if (!item.ok) { result.failed += 1; result.errors.push(item.name + ": " + item.code + " " + item.detail); continue; }
+    try {
+      const remove = service.register(item.definition);
+      if (typeof remove !== "function") throw new Error("skills.register returned no disposer");
+      disposers.push(remove);
+      result.registered += 1;
+    } catch (e) {
+      result.failed += 1;
+      const msg = item.name + ": " + String(e && e.message || e);
+      result.errors.push(msg);
+      if (trace) { try { trace("skills", msg); } catch { /* ignore */ } }
+    }
+  }
+  result.dispose = () => {
+    for (const d of disposers.splice(0).reverse()) { try { d(); } catch { /* ignore */ } }
+  };
+  return result;
+}

@@ -40,6 +40,7 @@ jobs:
           node tools/test_prompt_slicer.mjs
           node tools/test_preflight_state.mjs
           node tools/test_opt_268.mjs
+          node tools/test_skills_bundle.mjs
           bash tools/shellcheck.sh
           node tools/check_merge.mjs
           node tools/test_portability.mjs

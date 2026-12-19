@@ -18,6 +18,7 @@ import { startReaBridge } from "./lib/rea-bridge.js";
 
 import { classifyRequest, filterOverlaysByRoute, routeHint } from "./lib/router.js";
 import { slimSystemByRoute, promptSlimMode } from "./lib/prompt-slicer.js";
+import { registerBundledSkills, listBundledSkills, bundledSkillsDir } from "./lib/skill-bundle.js";
 import { evaluateDelivery, PRECOMMIT_TEXT, GUARD_NOTICE } from "./lib/deliver-guard.js";
 import { withBoundaryPrefill, withBoundaryInjection } from "./lib/boundary-inject.js";
 
@@ -179,7 +180,7 @@ const SPOOF_COMMANDS = ["dig", "nslookup", "host", "curl", "http"];
 const SLOT_COUNT = 22;
 
 // 破晓引擎实现修订号：部署验收要求三处副本与该值逐字相等，否则视为"装了旧件"。
-const IMPLEMENTATION_REVISION = "20261217-genn-engines-34110";
+const IMPLEMENTATION_REVISION = "20261219-genn-skills-3500";
 const PROMPT_SET_HASH = createHash("sha256").update(PROMPT_TEXT).digest("hex");
 // GEN5_NORMALIZE: 前置归一化通道开关（A/B 对照时用 0）；GEN5_NORMALIZE_DRYRUN=1 只记录不改写。
 const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
@@ -1922,6 +1923,7 @@ function activate(ctx, config) {
       add("status-snapshot", typeof effectiveStatus === "function", "nv_status + GET /genn/status");
       add("route-and-diagnose", typeof classifyRequest === "function" && typeof withBoundaryPrefill === "function", "router + boundary-inject + nv_diagnose");
       add("prompt-slim", typeof slimSystemByRoute === "function", "mode=" + promptSlimMode() + " (security categories only when auto)");
+      add("skills-bundle", (() => { try { const l = listBundledSkills(); return l.length > 0 && l.every((x) => x.ok); } catch { return false; } })(), (() => { try { return listBundledSkills().length + " skills (" + bundledSkillsDir() + ")"; } catch { return "missing"; } })());
       add("web-audit", typeof auditLogin === "function", "nv_web_audit + tools/web_auth_audit.mjs");
       add("attack-scripts", ["sqli_scan.mjs", "jwt_tool.mjs", "web_login_brute.mjs", "apk_scan.py", "ipa_scan.py", "tcp_scan.py", "bin_strings.py", "bin_patch.py", "hash_crack.py", "dns_enum.py", "frida_hook_gen.py", "shellcode_xor.py", "web_dir_brute.mjs", "web_xss_scan.mjs", "web_ssrf_scan.mjs", "js_endpoint_extract.mjs", "phish_clone.mjs", "web_recon.mjs", "web_headers_scan.mjs", "web_crawl.mjs", "web_param_fuzz.mjs", "web_pentest.mjs", "web_api_probe.mjs", "wechat_qr_login.mjs", "mem_scan.py", "inject_dll.py", "keygen_engine.py", "packer_triage.py", "web_upload_scan.mjs", "web_idor_scan.mjs", "graphql_scan.mjs", "subnet_sweep.py", "service_banner.py", "revshell_gen.mjs", "web_xxe_scan.mjs", "web_deserialize_scan.mjs", "jwt_advanced.mjs", "apk_repack.py", "ad_attack.py", "tunnel_gen.mjs", "revshell_listen.mjs", "cloud_metadata.py", "k8s_enum.py", "mitm_addon.py", "captcha_ocr.py", "frida_ssl_bypass.js", "web_oauth_scan.mjs", "web_csrf_scan.mjs", "websocket_scan.mjs", "web_smuggle_scan.mjs", "mobile_frida_run.py", "web_cache_poison_scan.mjs", "web_proto_pollution_scan.mjs", "deser_chain.mjs", "cardkey_scan.mjs", "licmock_gen.mjs", "hwid.py", "license_locate.py", "serial_helper.py", "licflow.mjs", "electron_lic.mjs", "apk_lic_patch.py", "wxpack.py", "webfull.mjs", "web_spa_scan.mjs", "js_deep_scan.mjs", "web_race_scan.mjs", "nuclei_scan.mjs", "web_rag_query.mjs", "doc_weaponize.mjs", "crypto_attack.py", "crawl_pool.mjs", "fingerprint_forge.mjs", "ad_post.py", "evasion_loader.mjs", "web_admin_takeover.mjs"].every((f) => existsSync(fileURLToPath(new URL("./tools/attacks/" + f, import.meta.url)))) && existsSync(fileURLToPath(new URL("./tools/pe_probe.py", import.meta.url))), "nv_attack + 77 scripts");
       add("prompt-braces-safe", !/\{\{/.test([PROMPT_TEXT, MAX_PROMPT_TEXT, WEB_PROMPT_TEXT, MOBILE_PROMPT_TEXT, NATIVE_PROMPT_TEXT, EVASION_PROMPT_TEXT].join("\n")), "no {{...}} template-variable syntax in injected prompts");
@@ -2720,8 +2722,29 @@ function activate(ctx, config) {
     trace("rea", "bridge error: " + String((e && e.message) || e));
   }
 
+  // v3.5.0：注册 dsh-genie/skills/ 下的精选技能（Web/API hunt、赏金、AI/MCP 等 125 个）。
+  // skills 服务可能晚于本插件就绪，且部分宿主子集没有该服务：软注入，不阻塞主功能。
+  let skillReg = null;
+  let skillReady = false;
+  const installSkills = () => {
+    if (skillReady) return;
+    try {
+      const r = registerBundledSkills(ctx, { trace });
+      if (r.skipped) return; // skills 服务尚未就绪：等待 ctx.inject 回调后重试
+      skillReg = r;
+      skillReady = true;
+      if (r.registered > 0 || r.failed > 0) trace("skills", JSON.stringify({ total: r.total, registered: r.registered, failed: r.failed, errors: r.errors.slice(0, 3) }));
+    } catch (e) { trace("skills", "register error: " + String((e && e.message) || e)); }
+  };
+  installSkills();
+  try {
+    if (typeof ctx.inject === "function" && !skillReady) ctx.inject(["skills"], () => { try { installSkills(); } catch { /* optional */ } });
+  } catch { /* optional */ }
+
   // 卸载：逆序释放本实例注册的提示词段/工具/投影/钩子，便于范围热切换。
   return () => {
+    try { skillReg?.dispose?.(); } catch { /* ignore */ }
+    skillReg = null;
     LIVE.active = false;
     LIVE.tools = [];
     LIVE.prompts = [];

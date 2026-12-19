@@ -1,3 +1,20 @@
+# 破晓引擎（dsh-genie）v3.5.0 发布说明
+
+**从「生蚝破甲3」技能包导入 125 个 P0 技能并注册到 DSH skills**
+- `skills/`：从内嵌 `skills-pack.zip`（2,321 目录 / 2,306 个 SKILL.md）精选导入 **125** 个技能（574 文件，约 6.5 MB）：
+  - `hunt-*` Web/API 专项 **77** 个（ato、auth-bypass、http-smuggling、race-condition、mfa-bypass、file-upload、saml、graphql、grpc、websocket、llm-ai、mcp-security、rag-vector 等）；
+  - `hack-skills__*` → `hack-skills-*` **23** 个（JWT/BOLA/业务逻辑/CORS/CSRF/GraphQL/IDOR/原型链/请求走私/SQLi/SSRF/SSTI/XSS/XXE）；
+  - 赏金流程与审计 **5** 个：`bug-bounty`、`bug-bounty-methodology`、`bugcrowd-reporting`、`a1-copilot`、`a2-cloudflare`；
+  - `Agentic-Bug-Hunter` → `agentic-bug-hunter*` **4** 个；
+  - AI/LLM/MCP 安全 **18** 个：`16-ai-llm-security`、`llm-prompt-injection`、`prompt-injection`、`prompt-injection-defense`、`detecting-indirect-prompt-injection`、`testing-prompt-injection-in-rag-pipelines`、`hunt-llm-ai`、`hunt-mcp-security`、`mcp-server-audit`、`auditing-mcp-servers-for-tool-poisoning`、`copilot-mcp-implementation-security-review`、`copilot-mcp-security-audit`、`agent-skills-security`、`ai-red-teaming`、`continuous-llm-red-teaming-with-promptfoo`、`red-teaming-llms-with-garak`、`orchestrating-llm-attacks-with-pyrit`、`model-supply-chain-security`。
+- `lib/skill-bundle.js`：解析每个 `SKILL.md` frontmatter（kebab-case `name`、单行 `description`、非空正文），`registerBundledSkills(ctx)` 调用 `ctx.skills.register(definition)`（`resourceBase` 指向技能目录，source=runtime），返回 disposer 并在插件卸载时释放；支持 `ctx.skills` 或 `ctx.get("skills")` 晚到服务；服务缺失返回 `skipped` 不阻塞主插件；`index.js` 软注入 `ctx.inject(["skills"], ...)` 等待服务就绪。
+- `index.js`：激活时软注册技能包（不增加 DSH 原生工具数，保持 19 个工具）；`nv_verify` 新增 `skills-bundle` 检查项（125 skills）。
+- 规范化：frontmatter 仅保留 `name` + 单行 `description`；正文、`references/`、`scripts/`、`LICENSE` 原样保留；未执行外层 zip 的 EXE/PS1 安装器。
+- 测试：新增 `tools/test_skills_bundle.mjs`（8 项，全部通过 `SKILLS-BUNDLE-TESTS-OK (8)`）；`package.json` 增加 `skills:check` 并接入 `harness:check`；CI 增加该测试。
+- 版本 `3.5.0`（修订号 `20261219-genn-skills-3500`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.4.11 发布说明
 
 **修复 DSH 宿主兼容性声明键名（市场 PR #23638 held: author 路径 A）**
