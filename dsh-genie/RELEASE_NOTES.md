@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v3.6.6 发布说明
+
+**修复工作台内容超出视口时无法向下滚动的问题**
+- `client.js`：`.gn-root` 增加 `height: 100%; max-height: calc(100vh - 96px); min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-gutter: stable;` + 细滚动条样式（`scrollbar-width: thin` / webkit 8px emerald 灰）；底部 `padding-bottom: 32px`，确保最下方操作按钮、宿主明细、品牌页脚可滚动可见。
+- 同时略微压缩纵向密度：`.gn-lead-card` padding 16px 18px、`.gn-matrix` gap 8px、`.gn-kpi` padding 11px 14px，首屏能看到更多内容。
+- 版本 `3.6.6`（修订号 `20261219-genn-ui-3660`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.6.5 发布说明
 
 **修复工作台底部「关于」区域重复渲染**

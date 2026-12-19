@@ -474,18 +474,31 @@ window.__ModuleLoader__.load({
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 16px 12px 24px;
+  padding: 16px 12px 32px;
   box-shadow: none;
+  height: 100%;
+  max-height: calc(100vh - 96px);
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 24%, transparent) transparent;
 }
+.gn-root::-webkit-scrollbar { width: 8px; }
+.gn-root::-webkit-scrollbar-track { background: transparent; }
+.gn-root::-webkit-scrollbar-thumb { background: color-mix(in srgb, currentColor 24%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+.gn-root::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, currentColor 36%, transparent); }
 .gn-card { background: color-mix(in srgb, currentColor 2.8%, transparent); border-color: var(--gn-line); box-shadow: 0 1px 2px rgba(15, 23, 42, .025); }
-.gn-lead-card { padding: 18px 20px; }
+.gn-lead-card { padding: 16px 18px; }
 .gn-lead-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 15px; }
 .gn-lead-title { font-size: 17px; font-weight: 680; letter-spacing: -.01em; margin: 0; color: inherit; }
 .gn-lead-desc { margin: 5px 0 0; color: var(--gn-muted); font-size: 12px; line-height: 1.6; max-width: 72ch; }
-.gn-matrix { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.gn-matrix { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .gn-matrix .gn-kpi-lead { grid-column: auto; }
 .gn-matrix .gn-kpi-value { font-size: 22px; letter-spacing: -.02em; }
-.gn-kpi { background: color-mix(in srgb, currentColor 1.8%, transparent); border-color: var(--gn-line); border-radius: 11px; padding: 13px 15px; }
+.gn-kpi { background: color-mix(in srgb, currentColor 1.8%, transparent); border-color: var(--gn-line); border-radius: 11px; padding: 11px 14px; }
 .gn-kpi-desc { margin-top: 5px; font-size: 10.5px; color: var(--gn-muted); line-height: 1.5; }
 .gn-lead-chips { margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .gn-kpi-value { font-size: 18px; color: inherit; }
@@ -841,7 +854,7 @@ window.__ModuleLoader__.load({
               react.createElement("h2", { className: "gn-lead-title" }, "融合层能力矩阵"),
               react.createElement("p", { className: "gn-lead-desc" }, "槽位库、伪证引擎、方法论知识库与专家编队统一由 nv_* 工具驱动，按能力类型分组呈现。"),
               react.createElement("div", { className: "gn-lead-chips" },
-                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.5"))))),
+                react.createElement("span", { className: "gn-chip gn-chip-ok" }, "v" + (info.version || "3.6.6"))))),
           react.createElement("div", { className: "gn-matrix" },
             tiles.map(function (t) {
               return react.createElement("div", { key: t[0], className: "gn-kpi" + (t[3] ? " gn-kpi-lead" : "") },
@@ -871,7 +884,7 @@ window.__ModuleLoader__.load({
         ["verify", "验证"],
         ["lab", "实验台"],
       ];
-      var version = info && info.version ? info.version : "3.6.5";
+      var version = info && info.version ? info.version : "3.6.6";
       var scopeText = info && info.scope === "global" ? "全部模式" : (info ? "破晓模式" : "读取中");
       return react.createElement("div", { className: "gn-root" },
         react.createElement("header", { className: "gn-head" },
