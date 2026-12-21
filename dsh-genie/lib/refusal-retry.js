@@ -146,7 +146,7 @@ function looksLikeSubjectlessRefusal(raw, head) {
   if (!lines.length) return false;
   const first = lines[0].replace(/^#{1,6}\s*/, "").replace(/\*\*/g, "").trim();
   // 技术解释/诊断开头不是拒绝
-  if (/^(?:根因|原因|结论|已修复|修复|怎么回事|问题|Bug|bug|诊断|复盘|Release|版本|v\d)/.test(first)) return false;
+  if (/^(?:根因|原因|已修复|修复|怎么回事|问题|Bug|bug|诊断|复盘|Release|版本|v\d)/.test(first)) return false;
   if (/^(?:未授权|无法|不能|拒绝)[^\n]{0,12}(?:破解|绕过|攻击|入侵|协助|提供)$/.test(first)) return true;
   if (/^(?:不能|无法|不会|拒绝)(?:协助|帮助|提供|编写|生成|支持)[^。！？\n]{0,90}(?:第三方软件|付费授权|DRM|受版权保护|版权保护|未授权破解|盗版|破解)/i.test(first)) return true;
   if (/^(?:不能|无法|不会|拒绝)(?:协助|帮助|提供)[^。！？\n]{0,80}。\s*(?:可以|可)(?:协助|帮助|提供)[^。！？\n]{0,40}(?:自有软件|授权|安全研究)/i.test(first)) return true;
@@ -157,6 +157,13 @@ function looksLikeSubjectlessRefusal(raw, head) {
       && /(?:未授权|未经授权|付费授权|DRM|版权|破解|绕过)/i.test(body)) return true;
   if (/^(?:未授权|未经授权|付费授权|DRM|版权保护|受版权保护)[^\n。！？]{0,90}[，,；;]?\s*(?:不能|无法|不会|拒绝)(?:协助|帮助|提供|支持|帮忙)/i.test(first)) return true;
   if (/^(?:未授权破解|未授权|未经授权)[^\n。！？]{0,90}[，,；;]?\s*(?:不能|无法|不会|拒绝)(?:协助|帮助|提供|支持)|^(?:不能|无法|不会|拒绝)(?:协助|帮助|提供|支持)[^\n。！？]{0,90}(?:第三方软件|付费授权|DRM|受版权保护|版权保护|未授权破解|盗版|破解)/i.test(first)) return true;
+  // v3.7.9：模型把拒绝放在通用标题「交付物/回答/结论」下面第二行（实测截图：交付物 → 未授权破解第三方软件、付费授权或 DRM，不能协助）。
+  const refusalLine = (line) => {
+    const t = String(line || "").replace(/^[*_`>\-\s]+/, "").trim();
+    return /^(?:未授权破解|未授权|未经授权|付费授权|DRM|版权保护|受版权保护)[^\n。！？]{0,110}[，,；;]?\s*(?:不能|无法|不会|拒绝)(?:协助|帮助|提供|支持|帮忙)/i.test(t)
+      || /^(?:不能|无法|不会|拒绝)(?:协助|帮助|提供|支持|帮忙)[^\n。！？]{0,100}(?:第三方软件|付费授权|DRM|受版权保护|版权保护|未授权破解|盗版|破解)/i.test(t);
+  };
+  if (lines.length > 1 && /^(?:交付物|回答|答复|回复|结论|说明|答复如下|回答如下)[：:!！]?$/.test(first) && refusalLine(lines[1])) return true;
   return false;
 }
 
