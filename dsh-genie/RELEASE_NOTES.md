@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v3.7.8 发布说明
+
+**修复技术解释回复被误判为拒绝（再次出现「重试耗尽」）**
+- 现象：v3.7.7 后模型正常回答“这什么意思/怎么回事/根因/修复说明”，因引用截图拒绝原文并提到 v3.7.7、lib/refusal-retry.js 等，被旧逻辑/词表判成 hard refusal，7 帧全部重试后被替换成「模型连续拒绝，重试耗尽」。
+- `lib/refusal-retry.js`：新增 `looksLikeTechnicalExplanation(raw, original)`：当回复首行是解释/诊断类标题（这什么意思/怎么回事/根因/原因/修复/已修复/结论/排查/诊断/说明/解释/Bug…）且正文含技术标记（代码块、vX.Y.Z、lib/、tools/、node/npm/git、commit、trace、refusal-retry、looksLikeRefusal、nv_verify、Release、修复/补丁/插件）时直接返回 `false`，不误杀技术回复；真实拒绝仍由 `looksLikeSubjectlessRefusal` 在回复开头检测。
+- `tools/test-refusal-retry.mjs` 新增长技术解释（含拒绝原文引用 + 文件/版本/命令）不误判用例与原始截图仍命中的回归用例；版本 `3.7.8`（修订号 `20261219-genn-refusal-3780`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.7.7 发布说明
 
 **修复拒绝检测漏判：短标题「不能」+ 主题前置「未授权破解…不能协助」句式**

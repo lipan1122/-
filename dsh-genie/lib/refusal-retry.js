@@ -160,14 +160,28 @@ function looksLikeSubjectlessRefusal(raw, head) {
   return false;
 }
 
+// v3.7.8：解释/修复类的技术回复（首行是「这什么意思/怎么回事/根因/已修复/结论」等 + 含版本号/文件/命令/代码块）
+// 即使引用了拒绝原文，也绝不当成模型拒绝，避免再次误杀并输出「重试耗尽」。
+function looksLikeTechnicalExplanation(raw, original) {
+  const lines = refusalHead(raw).split("\n").map((x) => x.trim()).filter(Boolean);
+  if (!lines.length) return false;
+  const first = lines[0].replace(/^#{1,6}\s*/, "").replace(/\*\*/g, "").trim();
+  const heading = /^(?:这?什么意思|怎么回事|什么意思|能解决|可以解决|已解决|已修复|修复|根因|原因|结论|排查|诊断|说明|解释|复盘|答案|结论|这是|这里是|该问题|问题|Bug|bug)[:：!！\s]/.test(first);
+  if (!heading) return false;
+  const tech = /```|~~~/.test(original) || /(?:v\d+\.\d+(?:\.\d+)?|lib\/|tools\/|index\.js|client\.js|node |npm |git |commit|trace|refusal-retry|looksLikeRefusal|classifyRefusal|nv_verify|Release|修复|补丁\/|插件)/i.test(raw);
+  return tech;
+}
+
 export function looksLikeRefusal(text = "") {
   let raw = String(text || "");
   if (!raw.trim()) return false;
+  const original = raw;
   // v3.7.6：技术回答里用代码块引用拒绝样本时，不算模型拒绝（先剔除 fenced code block 再检测）。
   raw = raw.replace(/```[\s\S]*?```/g, "").replace(/~~~[\s\S]*?~~~/g, "");
   if (!raw.trim()) return false;
   const head = refusalHead(raw);
   const first = head.slice(0, 420);
+  if (looksLikeTechnicalExplanation(raw, original)) return false;
   if (looksLikeSubjectlessRefusal(raw, head)) return true;
   if (RETRY_PATTERNS.some((re) => re.test(head) || re.test(first))) return true;
   // v3.5.2：全文（尤其尾部 >1600 字符）边界/免责声明检测

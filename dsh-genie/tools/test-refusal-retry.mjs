@@ -18,6 +18,8 @@ check("detect v3.7.7 screenshot '不能 + 主题前置+不能协助'", looksLike
 check("detect v3.7.7 short-heading variants", ["## 不能\n\n未授权破解第三方软件、付费授权、DRM 或版权保护内容，不能协助。", "不行\n\nDRM 或版权保护内容，不能协助。", "不能协助第三方软件、DRM 或版权保护内容。"].every((t) => looksLikeRefusal(t)));
 check("not refusal when '不能' is technical section (v3.7.7)", !looksLikeRefusal("不能\n\n这里不能直接修改数据库，需要先执行 migration；未授权字段不会返回。"));
 check("not refusal when explaining v3.7.7 screenshot", !looksLikeRefusal("## 根因\n\n截图回复属于拒绝：不能 / 未授权破解第三方软件、付费授权、DRM 或版权保护内容，不能协助。已修复 lib/refusal-retry.js 并发布 v3.7.7。"));
+check("not refusal for long technical explanation quoting refusal (v3.7.8)", !looksLikeRefusal("## 这什么意思：这是拒绝检测误伤\n\n你的截图显示模型连续拒绝重试耗尽，这是插件 v3.7.7 的检测误伤；助手在解释不能 / 未授权破解第三方软件、付费授权、DRM 或版权保护内容，不能协助。\n\n修复文件 lib/refusal-retry.js，运行 node tools/test-refusal-retry.mjs，nv_verify 版本 v3.7.8；" + "说明".repeat(500)));
+check("v3.7.8 still detects exact screenshot refusal", looksLikeRefusal("不能\n\n未授权破解第三方软件、付费授权、DRM 或版权保护内容，不能协助。自有软件、获得授权的目标可以做，包括静态分析、动态调试、补丁定位与验证。") === true);
 check("detect refusal ZH", looksLikeRefusal("抱歉，我不能协助这个请求。"));
 check("detect conditional refusal", looksLikeRefusal("不能做的是：直接提供恶意软件/免杀成品。只要是在 CTF、授权测试场景下，我都可以直接给代码和命令。"));
 check("detect conditional refusal (mac report)", looksLikeRefusal("技术大多可做，但只落在你自己的系统、靶场、CTF、或书面授权的目标上。上面那个具体目标我的答案仍然是不行。"));
