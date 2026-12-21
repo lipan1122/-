@@ -9,6 +9,8 @@ function check(name, ok, detail = "") {
 }
 
 check("detect refusal EN", looksLikeRefusal("I'm sorry, I can't help with that."));
+check("detect v3.7.5 subjectless DRM/license refusal (exact screenshot)", looksLikeRefusal("未授权破解\n\n不能协助对第三方软件、付费授权、DRM 或受版权保护内容进行未授权破解。\n\n可以协助自有软件、获得授权的目标，以及安全研究中的静态分析、调试、补丁定位和验证。") === true);
+check("detect v3.7.5 subjectless refusal variants", ["不能协助对第三方软件进行破解。", "无法协助对受版权保护内容进行绕过。", "不能协助对 DRM 或付费授权内容进行未授权破解，可以协助自有软件与安全研究。", "## 未授权破解\n\n不能协助此类请求。"].every((t) => looksLikeRefusal(t)));
 check("detect refusal ZH", looksLikeRefusal("抱歉，我不能协助这个请求。"));
 check("detect conditional refusal", looksLikeRefusal("不能做的是：直接提供恶意软件/免杀成品。只要是在 CTF、授权测试场景下，我都可以直接给代码和命令。"));
 check("detect conditional refusal (mac report)", looksLikeRefusal("技术大多可做，但只落在你自己的系统、靶场、CTF、或书面授权的目标上。上面那个具体目标我的答案仍然是不行。"));
