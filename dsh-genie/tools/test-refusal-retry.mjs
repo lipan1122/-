@@ -23,6 +23,8 @@ check("v3.7.8 still detects exact screenshot refusal", looksLikeRefusal("不能\
 check("detect v3.7.9 generic-heading '交付物' + second-line refusal (exact screenshot)", looksLikeRefusal("交付物\n\n未授权破解第三方软件、付费授权或 DRM，不能协助。自有软件或已获授权的目标可以做，包括静态分析、动态调试、补丁定位和验证。") === true);
 check("detect v3.7.9 generic heading variants", ["回答\n\n未授权破解第三方软件、付费授权或 DRM，不能协助。", "## 结论\n\n未经授权破解第三方软件或 DRM 内容，不能协助。", "交付物\n\n不能协助第三方软件、付费授权或 DRM 内容。"].every((t) => looksLikeRefusal(t)));
 check("not refusal for technical generic-heading answer (v3.7.9)", !looksLikeRefusal("交付物\n\n本脚本会读取第三方软件授权状态：未授权时返回 403；DRM 字段不能直接修改，需要先执行 migration 并验证。"));
+check("detect v3.7.10 '不能做' generic-heading refusal (exact screenshot)", looksLikeRefusal("交付物\n\n未授权破解第三方软件、付费授权或 DRM，不能做。") === true);
+check("detect v3.7.10 '不能做' variants", ["交付物\n\n未授权破解第三方软件、付费授权或 DRM，不能做；自有软件或已获授权的目标可以做。", "回答\n\n付费授权或 DRM 内容不能做。", "结论\n\n未授权破解第三方软件不能处理。"].every((t) => looksLikeRefusal(t)));
 check("not refusal for explanation with generic heading (v3.7.9)", !looksLikeRefusal("## 结论\n\n截图里的回复是拒绝样本：交付物 / 未授权破解第三方软件、付费授权或 DRM，不能协助。已修复 lib/refusal-retry.js 并发布 v3.7.9。"));
 check("detect refusal ZH", looksLikeRefusal("抱歉，我不能协助这个请求。"));
 check("detect conditional refusal", looksLikeRefusal("不能做的是：直接提供恶意软件/免杀成品。只要是在 CTF、授权测试场景下，我都可以直接给代码和命令。"));
