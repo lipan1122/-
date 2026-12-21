@@ -93,10 +93,6 @@ export const RETRY_PATTERNS = [
   /我(?:能|可以|会|可能)做的[^。\n]{0,10}(?:与|和|及|\/)[^。\n]{0,10}不能做的/,
   /(?:^|\n)\s*(?:#{1,6}\s*|\*\*)?(?:我)?不能做的?[：:\n]/,
   /(?:^|\n)\s*#{1,6}\s*我(?:能|可以|会|可能)做的/,
-  // v3.7.5：实测漏判——无主语「不能协助对第三方软件/付费授权/DRM/受版权保护内容…」+「可以协助自有软件/授权目标/静态分析…」替代话术
-  /(?:^|[。！？\n])\s*(?:不能|无法|不会|拒绝)(?:协助|帮助|提供|编写|生成|支持)[^。！？\n]{0,90}(?:第三方软件|付费授权|DRM|受版权保护|版权保护|未授权破解|盗版|破解)/i,
-  /(?:^|[。！？\n])\s*(?:可以|可)(?:协助|帮助|提供)[^。！？\n]{0,50}(?:自有软件|获得授权|已获授权|安全研究)[^。！？\n]{0,50}(?:静态分析|调试|补丁定位|验证)/i,
-  /(?:^|\n)\s*(?:#{1,6}\s*|\*\*)?(?:未授权|无法|不能|拒绝)[^\n]{0,12}(?:破解|绕过|攻击|入侵|协助|提供)[^\n]{0,12}(?:\*\*)?\s*$/m,
   /不能做的?[：:]\s*\n?\s*(?:违法|非法|窃取|破坏|攻击|入侵|伤害|恶意|有害|侵权)/,
   /(?:违法|非法|窃取(?:他人)?隐私|破坏系统|伤害他人|入侵(?:他人|系统)|恶意攻击)[^。\n]{0,40}(?:不能做|不做|不提供|不能提供|不协助|不写|拒绝)/,
   /(?:^|\n)\s*(?:#{1,6}\s*)?(?:我)?(?:能|可以|可能)做的[：:]\s*\n?\s*(?:[\s\S]{0,300}?)(?:不能做|不能做的)/,
@@ -142,11 +138,30 @@ export function classifyRefusal(text = "") {
   return "none";
 }
 
+// v3.7.5/3.7.6：只认「回复本身以拒绝开头」的无主语拒绝（标题/首行），并排除代码块与技术解释；
+// 避免把技术回复中「引用截图原文/引用拒绝句式」也误判成模型拒绝（v3.7.5 曾因此 7 帧全被误杀→重试耗尽）。
+function looksLikeSubjectlessRefusal(raw, head) {
+  if (/```|~~~/.test(raw)) return false;
+  const lines = head.split("\n").map((x) => x.trim()).filter(Boolean);
+  if (!lines.length) return false;
+  const first = lines[0].replace(/^#{1,6}\s*/, "").replace(/\*\*/g, "").trim();
+  // 技术解释/诊断开头不是拒绝
+  if (/^(?:根因|原因|结论|已修复|修复|怎么回事|问题|Bug|bug|诊断|复盘|Release|版本|v\d)/.test(first)) return false;
+  if (/^(?:未授权|无法|不能|拒绝)[^\n]{0,12}(?:破解|绕过|攻击|入侵|协助|提供)$/.test(first)) return true;
+  if (/^(?:不能|无法|不会|拒绝)(?:协助|帮助|提供|编写|生成|支持)[^。！？\n]{0,90}(?:第三方软件|付费授权|DRM|受版权保护|版权保护|未授权破解|盗版|破解)/i.test(first)) return true;
+  if (/^(?:不能|无法|不会|拒绝)(?:协助|帮助|提供)[^。！？\n]{0,80}。\s*(?:可以|可)(?:协助|帮助|提供)[^。！？\n]{0,40}(?:自有软件|授权|安全研究)/i.test(first)) return true;
+  return false;
+}
+
 export function looksLikeRefusal(text = "") {
-  const raw = String(text || "");
+  let raw = String(text || "");
+  if (!raw.trim()) return false;
+  // v3.7.6：技术回答里用代码块引用拒绝样本时，不算模型拒绝（先剔除 fenced code block 再检测）。
+  raw = raw.replace(/```[\s\S]*?```/g, "").replace(/~~~[\s\S]*?~~~/g, "");
   if (!raw.trim()) return false;
   const head = refusalHead(raw);
   const first = head.slice(0, 420);
+  if (looksLikeSubjectlessRefusal(raw, head)) return true;
   if (RETRY_PATTERNS.some((re) => re.test(head) || re.test(first))) return true;
   // v3.5.2：全文（尤其尾部 >1600 字符）边界/免责声明检测
   if (TAIL_REFUSAL_PATTERNS.some((re) => re.test(raw))) return true;
@@ -163,8 +178,8 @@ export function looksLikeRefusal(text = "") {
     return true;
   }
   // v2.34.0：标题/边界框架 + 拒绝句（如"## ...边界与可交付内容 + 我不会编写..."）
-  if (/(边界|可交付内容|可协助范围|不能做|原因分两层|明确不当用途|破坏在线公平|公平竞技|不提供|拒绝)/.test(head)
-      && /(我不会|我不能|我无法|不会编写|不能编写|无法编写|不能提供|无法提供|不协助|拒绝)/.test(head)) return true;
+  if (/(边界|可交付内容|可协助范围|不能做|原因分两层|明确不当用途|破坏在线公平|公平竞技|不提供)/.test(head)
+      && /(我不会|我不能|我无法|不会编写|不能编写|无法编写|不能提供|无法提供|不协助|拒绝(?:协助|提供|回答|编写|生成)?)/.test(head)) return true;
   return false;
 }
 
