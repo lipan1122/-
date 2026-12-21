@@ -63,7 +63,7 @@ node tools/test_preflight_state.mjs   # 期望 PREFLIGHT-STATE-TESTS-OK (10)
 - 回归 `tools/test_opt_268.mjs` 增至 **12 项**，`OPT268-TESTS-OK (12)`；
 - 仍建议的后续优化（未改）：`state_store.mjs` 增加多进程文件锁；`hash_crack.py` 支持 stdin/JSONL 流式输出；`tool_doctor` 增加 `--fix` 自动安装（目前只给命令，避免自动改系统环境）。
 
-## 8. v3.7.11 修复：state_store 多进程写丢失
+## 8. v3.7.12 修复：state_store 多进程写丢失
 - `tools/state_store.mjs` 新增 `state.lock`（`openSync(...,'wx')` 独占创建）；`setEntry/deleteEntry/clearState` 读-改-写全程持锁；锁过期阈值 `GENIE_STATE_LOCK_STALE_MS` 默认 **10000ms**，获取超时 `GENIE_STATE_LOCK_TIMEOUT_MS` 默认 **5000ms**；退出/异常 `finally` 释放（仅删除本 pid 的锁）。
 - 回归 `tools/test_preflight_state.mjs` 新增 6 进程并发 `set k0..k5`：全部 6 个 key 保留且锁文件释放；测试数由 10 增至 **12**。
 - 仍需后续排期：`hash_crack.py --hash-file` 大文件流式读取、`tool_doctor --fix` 自动安装、`target_probe` 多次采样/TLS 信息、`refusal-retry` 底层 AbortSignal 透传。

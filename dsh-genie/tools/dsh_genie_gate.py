@@ -80,12 +80,16 @@ def machine_fingerprint() -> str:
 
 
 def default_pubkey(state_dir: Path = STATE_DIR) -> bytes:
-    raw = os.environ.get("GENIE_PUBKEY_HEX")
-    if raw:
-        return bytes.fromhex(raw)
-    pub_file = state_dir / "pubkey.hex"
-    if pub_file.exists():
-        return bytes.fromhex(pub_file.read_text().strip())
+    # v3.7.12：非法 hex 不再抛出未捕获异常，按“无可用公钥”处理并由 verify 返回 valid=false。
+    try:
+        raw = os.environ.get("GENIE_PUBKEY_HEX")
+        if raw:
+            return bytes.fromhex(raw.strip())
+        pub_file = state_dir / "pubkey.hex"
+        if pub_file.exists():
+            return bytes.fromhex(pub_file.read_text().strip())
+    except Exception:
+        return b""
     return b""
 
 
@@ -261,7 +265,8 @@ class LicenseGate:
         result["source"] = "local-token"
         return result
 
-    def _remote(self, url: str, local_reasons: list[str]) -> dict[str, Any]:
+    def _remote(self, url: str, local_reasons: list[str], attempt: int = 0,
+                max_retries: int = 3) -> dict[str, Any]:
         import urllib.error
         import urllib.request
 
@@ -280,9 +285,16 @@ class LicenseGate:
             if exc.code in (401, 403):
                 return {"valid": False, "source": f"upstream-{exc.code}", "reasons": local_reasons}
             if exc.code == 429:
+                # v3.7.12：429 重试有上限（默认 3 次），非法 Retry-After 不会抛 ValueError，也不递归到栈溢出。
+                if attempt >= max_retries:
+                    return {"valid": False, "source": "upstream-429", "reasons": local_reasons + [f"429 retry exhausted ({max_retries})"]}
                 retry = exc.headers.get("Retry-After") if exc.headers else None
-                time.sleep(min(float(retry), 30) if retry else 2.0)
-                return self._remote(url, local_reasons)
+                try:
+                    delay = float(retry) if retry else 2.0 * (attempt + 1)
+                except (TypeError, ValueError):
+                    delay = 2.0 * (attempt + 1)
+                time.sleep(min(max(delay, 0.1), 30.0))
+                return self._remote(url, local_reasons, attempt + 1, max_retries)
             raise
 
     @classmethod
@@ -311,6 +323,15 @@ def selftest() -> int:
         assert not verify("enterprise", "unit-test-passphrase", sd, pub)["valid"]
         install("enterprise", "unit-test-passphrase", int(now()) - 10, sd)
         assert not verify("enterprise", "unit-test-passphrase", sd, pub)["valid"]
+        bad = verify("enterprise", "unit-test-passphrase", sd, b"bad")
+        assert not bad["valid"]
+        old_env = os.environ.get("GENIE_PUBKEY_HEX")
+        os.environ["GENIE_PUBKEY_HEX"] = "zzzz"
+        try:
+            assert not verify("enterprise", "unit-test-passphrase", sd, None)["valid"]
+        finally:
+            if old_env is None: os.environ.pop("GENIE_PUBKEY_HEX", None)
+            else: os.environ["GENIE_PUBKEY_HEX"] = old_env
         print("SELFTEST-OK", json.dumps({
             "edition": ok["edition"], "exp": ok["expires_at"], "machine": ok["machine"],
             "override": ok["override_present"], "negative_cases": 3,

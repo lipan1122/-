@@ -1,3 +1,13 @@
+# 破晓引擎（dsh-genie）v3.7.12 发布说明
+
+**审计修复：dsh_genie_gate.py 健壮性**
+- `default_pubkey`：非法 `GENIE_PUBKEY_HEX` 或损坏的 `pubkey.hex` 不再抛出未捕获 `ValueError`，按无可用公钥处理并返回 `valid=false`。
+- `LicenseGate._remote`：HTTP 429 增加最多 3 次重试上限，非法/缺失 `Retry-After` 安全回退到线性退避，不再无限递归或抛 `ValueError`；耗尽后返回 `upstream-429` 与原因。
+- `selftest` 新增非法字节公钥、非法环境变量公钥的负例；`SELFTEST-OK` 仍覆盖正常/错口令/篡改/过期/坏公钥。
+- 版本 `3.7.12`（修订号 `20261219-genn-gate-37120`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.7.11 发布说明
 
 **项目新增 tools/dsh_genie_gate.py 本地授权门模块**
