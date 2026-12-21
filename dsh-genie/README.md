@@ -1,6 +1,6 @@
 # 破晓引擎 · dsh-genie
 
-[![version](https://img.shields.io/badge/version-3.7.10-7c3aed)](./package.json)
+[![version](https://img.shields.io/badge/version-3.7.11-7c3aed)](./package.json)
 [![dsh](https://img.shields.io/badge/DeepSeek%20Harness-0.2.3%2B%20%7C%200.3.x-0ea5e9)](https://github.com/deepseek-ai/deepseek-harness)
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)](./docs/macos.md)
 [![node](https://img.shields.io/badge/node-%3E%3D20-339933)](./package.json)
@@ -8,8 +8,8 @@
 
 **dsh-genie（破晓引擎）** 是 DeepSeek Harness（DSH）的提示层 + 工程工具链插件。安装一次，任意会话直接获得：提示词叠加层、拒绝自动重试、194 个内置技能、42 位专家 playbook、26 个知识主题、19 个 DSH 原生工具、77 个可执行工具脚本、宿主补丁/权限清洗、全宽工作台 UI，以及 Windows / macOS / Linux 跨平台安装脚本。
 
-- 当前版本：**3.7.10**
-- 实现修订号：`20261219-genn-refusal-37100`
+- 当前版本：**3.7.11**
+- 实现修订号：`20261219-genn-license-37110`
 - 插件 ID：`dsh-genie`
 - 仓库：[lipan1122/- · dsh-genie](https://github.com/lipan1122/-/tree/main/dsh-genie)
 - 更新记录：[RELEASE_NOTES.md](./RELEASE_NOTES.md) · 详细用法：[USAGE.md](./USAGE.md) · macOS：[docs/macos.md](./docs/macos.md)
@@ -116,7 +116,7 @@ git clone --depth 1 https://github.com/lipan1122/-.git dsh-genie-src
 Set-Location .\dsh-genie-src\dsh-genie
 ```
 
-或从 GitHub Releases 下载对应平台包：Windows 用 `dsh-genie-3.7.10-windows.zip`，macOS 用 `dsh-genie-3.7.10-macos.tar.gz`，Linux 用 `dsh-genie-3.7.10-linux.tar.gz`（通用 `dsh-genie-3.7.10.zip` / `.tar.gz` 也保留），解压后进入 `dsh-genie/`；`SHA256SUMS.txt` 可校验下载完整性。
+或从 GitHub Releases 下载对应平台包：Windows 用 `dsh-genie-3.7.11-windows.zip`，macOS 用 `dsh-genie-3.7.11-macos.tar.gz`，Linux 用 `dsh-genie-3.7.11-linux.tar.gz`（通用 `dsh-genie-3.7.11.zip` / `.tar.gz` 也保留），解压后进入 `dsh-genie/`；`SHA256SUMS.txt` 可校验下载完整性。
 
 **环境要求**：DeepSeek Harness `0.2.3–0.3.x`、Node.js `>=20`。核心插件与纯 Node/Python 脚本不依赖第三方包；外部 CLI（nmap/sqlmap/ffuf/nuclei/hashcat/john/frida/apktool/jadx 等）仅在调用对应脚本时需要，可用 `nv_capabilities` 检查。
 
@@ -170,8 +170,8 @@ nv_verify
 期望看到：
 
 ```text
-version: 3.7.10
-implementationRevision: 20261219-genn-refusal-37100
+version: 3.7.11
+implementationRevision: 20261219-genn-license-37110
 skills-bundle: 194 skills (files ok; registered 194/194, state=ready; ...)
 verdict: OK
 ```
@@ -243,6 +243,7 @@ skills/                   194 个内置技能（每个目录含 SKILL.md）
 tools/attacks/            77 个攻击/工具脚本与共享模块
 tools/game/               WDM 驱动读写、外挂/反作弊工具链与文档
 tools/mcp-server.mjs      零依赖 MCP stdio 服务
+tools/dsh_genie_gate.py  本地授权门模块（离线令牌/持久化/校验旁路）
 tools/sync_client_css.mjs CSS 同步脚本（--check 校验）
 tools/release.mjs         一键发版脚本（--dry-run / --publish）
 tools/test_*.mjs          回归测试（portability/skills/refusal/prompt/...）

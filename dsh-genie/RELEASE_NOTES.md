@@ -1,3 +1,12 @@
+# 破晓引擎（dsh-genie）v3.7.11 发布说明
+
+**项目新增 tools/dsh_genie_gate.py 本地授权门模块**
+- 新增 `tools/dsh_genie_gate.py`：AES-GCM 离线令牌（PBKDF2 200k 次）、Ed25519 本地签名校验、机器指纹绑定、有效期检查、`LicenseGate` 短路入口、429 退避与 401/403 立即失败的远端回退；提供 `issue / verify / show / selftest` 四个子命令。
+- 修复自动读取 `%GENIE_STATE_DIR%/pubkey.hex`，CLI `verify` 无需手动传 `--pubkey-hex`；`selftest` 覆盖正常令牌、错误口令、篡改信封、过期令牌四个分支。
+- `package.json` 新增 `license-gate:selftest` 脚本；README 目录结构补充该模块；版本 `3.7.11`（修订号 `20261219-genn-license-37110`）。
+
+---
+
 # 破晓引擎（dsh-genie）v3.7.10 发布说明
 
 **修复拒绝检测漏判：通用标题「交付物」+「未授权破解…不能做」**
